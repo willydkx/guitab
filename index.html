@@ -876,8 +876,17 @@ async function loadFile(f,cover){
     save(); startApp();
   }catch(err){ console.error(err); show('home'); $('#err').textContent='No he podido leer este archivo. Prueba con un MP3, WAV o M4A.'; }
 }
-function save(){ try{localStorage.setItem(S.cacheKey,JSON.stringify({an:S.an,edits:S.edits,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb}}));}
-  catch(e){ try{ Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey).forEach(k=>localStorage.removeItem(k)); }catch(e2){} } }
+// caché de análisis: si no cabe, borra solo las canciones que llevas más tiempo sin abrir, de una en una
+function save(){
+  const v=JSON.stringify({an:S.an,edits:S.edits,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb}});
+  let lru; try{ lru=JSON.parse(localStorage.getItem('acordes:lru')||'[]'); }catch(e){ lru=[]; }
+  lru=lru.filter(k=>k!==S.cacheKey);
+  const others=Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey);
+  const victims=[...others.filter(k=>!lru.includes(k)),...lru.filter(k=>others.includes(k))];
+  for(;;){ try{ localStorage.setItem(S.cacheKey,v); break; }
+    catch(e){ const x=victims.shift(); if(!x) return; localStorage.removeItem(x); lru=lru.filter(k=>k!==x); } }
+  lru.push(S.cacheKey); try{ localStorage.setItem('acordes:lru',JSON.stringify(lru)); }catch(e){}
+}
 function startApp(){ S.key=estimateKey(S.an); show('app'); recompute(); $('#sheetcol').scrollTop=0; }
 function recompute(){
   const fine=decodeFine(S.an,{sevenths:S.sevenths,sens:S.sens,key:S.key,bpb:S.bpb});
