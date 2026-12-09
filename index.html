@@ -113,16 +113,14 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .stage-main{display:grid;grid-template-columns:minmax(380px,32%) 1fr;gap:34px;align-items:center}
 /* la hoja del acorde que suena */
 .nowsheet{padding:30px 30px 20px;transform:rotate(-1.2deg)}
-.nowrow{display:flex;align-items:flex-start;gap:18px;justify-content:space-between}
+.nowrow{position:relative;display:flex;align-items:flex-start;gap:18px;justify-content:space-between}
 #curName{font:156px/.92 var(--marker);margin:6px 0 10px;white-space:nowrap}
-#curName.write{animation:write .12s var(--ease-out)}
-@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .q{font-family:var(--ui);font-weight:800;font-size:.62em;letter-spacing:-.01em;margin-left:.04em}
 .beatdots{display:flex;gap:10px}
 .beatdots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);opacity:.35}
 .beatdots i.one{opacity:.6}
 .beatdots i.on{background:var(--ink);opacity:1}
-.nextrow{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:2px solid #15141218}
+.nextrow{position:relative;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:2px solid #15141218}
 #nxtName{font:46px/1 var(--marker)}
 #nxtIn{color:var(--ink2);font-size:14px}
 .pdia{display:none;width:104px;flex:none}
@@ -226,7 +224,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
 #toast{position:fixed;bottom:26px;left:50%;background:var(--tape);color:var(--ink);font:19px/1 var(--marker);padding:11px 22px 9px;opacity:0;transform:translate(-50%,10px) rotate(-1.5deg);transition:opacity .22s var(--ease-out),transform .22s var(--ease-out);pointer-events:none;z-index:30;box-shadow:0 4px 10px #0007}
 #toast.show{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
 @media (prefers-reduced-motion:reduce){
-  #curName.write,.dot,.str.strum,.str.strum.big{animation:none}
+    .dot,.str.strum,.str.strum.big{animation:none}
   #toast{transition:opacity .22s ease;transform:translate(-50%,0) rotate(-1.5deg)}
 }
 @media (max-width:1100px){.stage-main{grid-template-columns:minmax(320px,38%) 1fr;gap:22px}#curName{font-size:120px}}
@@ -495,7 +493,21 @@ function analyze(chs, sr, prog){
 var KMAJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88], KMIN=[6.33,2.68,3.52,5.38,2.60,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
 function _zn(v){ var m=0,i; for(i=0;i<v.length;i++) m+=v[i]; m/=v.length; var s=0; for(i=0;i<v.length;i++){v[i]-=m; s+=v[i]*v[i];} s=Math.sqrt(s); if(s>0) for(i=0;i<v.length;i++) v[i]/=s; return s; }
 function _corr(a,b){ var s=0; for(var i=0;i<12;i++) s+=a[i]*b[i]; return s; }
+// tonalidad: primero saca los acordes sin tonalidad y busca la escala en la que encajan más tiempos
+// (con las notas sueltas se colaba la quinta de arriba: Stand By Me salía en Mi en vez de La)
 function estimateKey(an){
+  var k0=_keyChroma(an), seq;
+  try{ seq=decodeChords(an,{sevenths:false,sens:3,bpb:4}); }catch(e){ return k0; }
+  var w=0; seq.forEach(function(c){ if(c) w++; }); if(w<16) return k0;
+  var best=-1, out=k0;
+  for(var r=0;r<12;r++) for(var mi=0;mi<2;mi++){ var key={root:r,minor:!!mi}, s=0;
+    seq.forEach(function(c){ if(!c) return; if(_diatonic(c.r,c.q,key)) s+=1;
+      if(c.r===r&&(c.q==='min'||c.q==='m7')===!!mi) s+=0.35; });
+    s=s/w+(k0.root===r&&k0.minor===!!mi?0.02:0);
+    if(s>best){ best=s; out=key; } }
+  return out;
+}
+function _keyChroma(an){
   var tot=new Array(12).fill(0);
   an.segs.forEach(function(s){ var d=s.e-s.s; for(var k=0;k<12;k++) tot[k]+=s.c[k]*d; });
   _zn(tot); var best=-2, r=0, mn=false;
@@ -529,7 +541,7 @@ function _viterbi(em, NS, tauAt){
   return path;
 }
 function _decodeCore(an, opt){
-  var T=Object.assign({beta:7, bw:1.0, bnon:0.6, kb:0.3, sp:0.55, side:null, bar:true, rep:1, ctx:16, K:10, thr:0.7, sig:2, half:0.6, nh:0.65, nhW:4, nhRun:8, nhSrc:'smooth', nhG:0.08}, opt.tune||{});
+  var T=Object.assign({beta:7, bw:1.0, bnon:0.6, kb:0.3, sp:0.55, side:null, bar:true, rep:1, ctx:16, K:10, thr:0.7, sig:2, half:0.6, nh:0.65, nhW:4, nhRun:8, nhSrc:'smooth', nhG:0.08, thin:0.35, thinF:0.4}, opt.tune||{});
   var st=_templates(opt.sevenths?['maj','min','7','m7']:['maj','min']), i, s, k;
   var S=st.length, NS=S+1, segs=an.segs, n=segs.length;
   var rmsS=segs.map(function(x){return x.rms;}).sort(function(a,b){return a-b;}), med=rmsS[rmsS.length>>1]||0;
@@ -568,6 +580,15 @@ function _decodeCore(an, opt){
     CH=CH2; BS=BS2;
   }
   if(T.nhSrc==='smooth') _markNH(CH);
+  // cortes de voz casi sola: la música baja a menos de un tercio y lo que queda no se parece a un acorde
+  // (la melodía de la voz da notas sueltas que, si no, se leen como acordes raros). Basta con 2 tiempos.
+  if(T.thin>0){ var rmM=med, fitR=segs.map(function(x){ var m=-9; for(var q=0;q<S;q++){ var v=_corr(x.c,st[q].t); if(v>m) m=v; } return m; });
+    var fS=fitR.slice().sort(function(p,q){return p-q;}), fM=fS[fS.length>>1]||0, TH=new Array(n), q2, j2;
+    for(q2=0;q2<n;q2++) TH[q2]=!SIL[q2]&&segs[q2].rms<T.thin*rmM&&fitR[q2]<T.thinF*fM;
+    for(q2=0;q2<n;){ j2=q2; while(j2+1<n&&TH[j2+1]===TH[q2]) j2++;
+      if(TH[q2]&&j2-q2+1>=2){ for(var k3=q2;k3<=j2;k3++) NH[k3]=true;
+        if(q2>0&&fitR[q2-1]<T.thinF*fM) NH[q2-1]=true; if(j2<n-1&&fitR[j2+1]<T.thinF*fM) NH[j2+1]=true; }
+      q2=j2+1; } }
   var em=new Array(n);
   for(i=0;i<n;i++){ var c=CH[i], b=BS[i], e=new Float64Array(NS), silent=SIL[i], btop=b.indexOf(1);
     for(s=0;s<S;s++){ var X=st[s];
@@ -925,6 +946,19 @@ function renderAll(){
   S.cur=-2; S.neckKey=null; S.tabKey=null; S.tabG=null; tick(true);
 }
 function idxAt(t){ const sg=S.U; let lo=0,hi=sg.length-1; while(lo<hi){const m=(lo+hi+1)>>1; if(sg[m].s<=t) lo=m; else hi=m-1;} return lo; }
+/* cambio de nombre: el viejo sube y se desvanece mientras el nuevo entra desde abajo; sin huecos en blanco */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function swapName(el,html,col,anim){
+  if(anim&&el.isConnected&&el.offsetParent){
+    const g=el.cloneNode(true); g.removeAttribute('id'); g.setAttribute('aria-hidden','true');
+    Object.assign(g.style,{position:'absolute',left:el.offsetLeft+'px',top:el.offsetTop+'px',margin:'0',pointerEvents:'none'});
+    el.parentNode.appendChild(g);
+    const ease='cubic-bezier(0.23,1,0.32,1)', d=RM.matches?0:1;
+    g.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-14*d}px)`}],{duration:180,easing:ease,fill:'forwards'}).onfinish=()=>g.remove();
+    el.animate([{opacity:0,transform:`translateY(${14*d}px)`},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:ease});
+  }
+  el.innerHTML=html; el.style.color=col;
+}
 function strum(big){
   $$('#neck .str').forEach((g,k)=>{ const i=+g.dataset.s; if(g.querySelector('.s').getAttribute('opacity')!=='1') return;
     g.classList.remove('strum','big'); void g.getBBox(); g.style.animationDelay=(i*22)+'ms'; g.classList.add('strum'); if(big) g.classList.add('big'); });
@@ -942,11 +976,11 @@ function updateNow(i,beatOnly){
   }
   const key=(tabMode()?'tab|':'')+label(c)+'|'+(nx===undefined?'':label(nx))+'|'+S.inst+'|'+capoEff();
   if(key===S.neckKey) return false;
-  const changed=!S.neckKey||S.neckKey.split('|')[0]!==label(c);
+  /* el nombre solo se toca si de verdad cambia el acorde (antes, al avanzar la tablatura, se reescribía cada compás) */
+  const lc=label(c), ln=nx===undefined?'Fin':label(nx), changed=S.curLbl!==undefined&&S.curLbl!==lc;
   S.neckKey=key;
-  const cn=$('#curName'); cn.innerHTML=labH(c); cn.style.color=c?'':'#8b877d';
-  if(changed){ cn.classList.remove('write'); void cn.offsetWidth; cn.classList.add('write'); }
-  $('#nxtName').innerHTML=nx===undefined?'Fin':labH(nx); $('#nxtName').style.color=nx?'':'#8b877d';
+  if(S.curLbl!==lc){ swapName($('#curName'),labH(c),c?'':'#8b877d',S.curLbl!==undefined); S.curLbl=lc; }
+  if(S.nxtLbl!==ln){ swapName($('#nxtName'),nx===undefined?'Fin':labH(nx),nx?'':'#8b877d',S.nxtLbl!==undefined); S.nxtLbl=ln; }
   $('.stage').classList.toggle('tabmode-on',tabMode());
   if(tabMode()){ const sc=shown(c), sn=nx?shown(nx):null; $('#curDia').innerHTML=sc?paperGuitar(sc):''; $('#curDia').style.visibility=sc?'':'hidden'; $('#nxtDia').innerHTML=sn?paperGuitar(sn):''; $('#nxtDia').style.visibility=sn?'':'hidden'; }
   if(!tabMode()) $('#neck').innerHTML=S.inst==='piano'?pianoBig(shown(c),nx?shown(nx):null):neckSVG(shown(c),nx?shown(nx):null,capoEff());
