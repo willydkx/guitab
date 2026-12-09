@@ -1,0 +1,48 @@
+<p align="center"><img src="assets/guitab-icono.png" width="128" alt="guitab"></p>
+
+# guitab
+
+Saca los acordes de cualquier canción y te los enseña en la guitarra mientras suena. El nombre viene de **gui**tarra y **tab**latura.
+
+Busca una canción (o pega un enlace de YouTube o Spotify, o arrastra un MP3) y guitab:
+
+- Escucha el audio y saca el tempo, el compás y los acordes, incluidos los acordes de paso cortos y las partes sin acordes (N.C.). Todo se calcula en tu ordenador a partir del sonido; no copia los acordes de ninguna web.
+- Te enseña en grande el acorde que suena y el siguiente, para leerlo con la guitarra en la mano.
+- Te da la forma del acorde en el mástil, en tablatura o en el piano, y la canción entera como cancionero que avanza solo.
+- Te deja cambiar el tono, poner cejilla (y te sugiere dónde), elegir entre C D E y Do Re Mi, bajar la velocidad, poner un metrónomo y corregir a mano cualquier acorde con el clic derecho.
+
+## Descargar
+
+Ve a [Releases](../../releases/latest), baja `guitab-windows.zip`, descomprímelo y abre `guitab.exe`. Es para Windows 10 y 11; no hace falta instalar nada más.
+
+Windows puede avisar de que el programa no es conocido, porque no está firmado: pulsa «Más información» y «Ejecutar de todas formas».
+
+## Ejecutarlo desde el código
+
+Con Python 3.12 o más nuevo:
+
+```
+pip install -r requirements.txt
+python app.py
+```
+
+Para compilar el .exe:
+
+```
+pip install pyinstaller
+pyinstaller --noconfirm --windowed --onedir --name guitab --icon guitab.ico --add-data "index.html;." app.py
+```
+
+## Cómo está hecho
+
+- **`index.html`:** toda la interfaz y el análisis del audio (Web Audio, un Web Worker y un decodificador de Viterbi para los acordes).
+- **`server.py`:** un servidor local que sirve la interfaz, busca canciones (catálogo de Apple y YouTube) y baja el audio con yt-dlp.
+- **`app.py`:** abre todo en una ventana propia con pywebview.
+
+## Créditos
+
+Desarrollado por [willydkx](https://github.com/willydkx), apoyándome en [Claude](https://claude.ai) (Anthropic) como asistente de programación. La letra de rotulador es [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) (licencia Apache 2.0).
+
+## Licencia
+
+[MIT](LICENSE)

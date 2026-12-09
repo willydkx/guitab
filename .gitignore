@@ -1,0 +1,9 @@
+# compilado
+dist/
+build/
+*.spec
+__pycache__/
+*.pyc
+# notas internas de diseño (impeccable)
+.impeccable/
+PRODUCT.md

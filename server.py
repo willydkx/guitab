@@ -1,0 +1,346 @@
+"""Motor local de guitab: sirve la interfaz, busca canciones y baja su audio.
+
+Solo escucha en 127.0.0.1 y cada petición lleva una clave que solo conoce la ventana de
+la app. Spotify no deja bajar su audio: se lee el título y el artista del enlace y se busca
+la misma canción en YouTube. El buscador de "Canciones" usa el catálogo público de Apple.
+"""
+import html
+import json
+import os
+import re
+import secrets
+import sys
+import threading
+import urllib.parse
+import urllib.request
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+PORT = 8770
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+YT_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be"}
+SP_HOSTS = {"open.spotify.com", "spotify.link"}
+MAX_SECONDS = 20 * 60
+CACHE_FILES = 40
+TOKEN = secrets.token_urlsafe(16)
+WEB_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "Acordes")
+AUDIO_DIR = os.path.join(DATA_DIR, "audio")
+os.makedirs(AUDIO_DIR, exist_ok=True)
+
+
+def _cargar_yt_dlp():
+    """Usa el yt-dlp instalado con pip si existe (se actualiza sin rehacer el .exe)."""
+    import importlib.util
+    base = os.path.join(os.environ.get("APPDATA", ""), "Python")
+    for d in sorted(os.listdir(base), reverse=True) if os.path.isdir(base) else []:
+        init = os.path.join(base, d, "site-packages", "yt_dlp", "__init__.py")
+        if os.path.isfile(init) and getattr(sys, "frozen", False):
+            try:
+                spec = importlib.util.spec_from_file_location("yt_dlp", init, submodule_search_locations=[os.path.dirname(init)])
+                mod = importlib.util.module_from_spec(spec)
+                sys.modules["yt_dlp"] = mod
+                spec.loader.exec_module(mod)
+                return mod
+            except Exception:  # noqa: BLE001
+                for k in [k for k in sys.modules if k == "yt_dlp" or k.startswith("yt_dlp.")]:
+                    del sys.modules[k]
+    import yt_dlp
+    return yt_dlp
+
+
+yt_dlp = _cargar_yt_dlp()
+
+
+class Fallo(Exception):
+    pass
+
+
+def leer(url, ua="curl/8"):
+    # Spotify solo da los datos de la canción a clientes sencillos; a un navegador le da la web vacía
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept-Language": "en"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return r.geturl(), r.read().decode("utf-8", "replace")
+
+
+# ---------------------------------------------------------------- búsqueda
+def buscar_apple(q):
+    url = "https://itunes.apple.com/search?" + urllib.parse.urlencode({"term": q, "entity": "song", "limit": 24, "country": "ES"})
+    _, txt = leer(url, UA)
+    out, vistos = [], set()
+    for r in json.loads(txt).get("results", []):
+        clave = (r.get("artistName", "").lower(), r.get("trackName", "").lower())
+        if clave in vistos:
+            continue
+        vistos.add(clave)
+        out.append({
+            "title": r.get("trackName", ""),
+            "artist": r.get("artistName", ""),
+            "album": r.get("collectionName", ""),
+            "cover": (r.get("artworkUrl100") or "").replace("100x100bb", "200x200bb"),
+            "dur": round((r.get("trackTimeMillis") or 0) / 1000),
+        })
+    return out
+
+
+def buscar_yt(q, n=16):
+    opts = {"quiet": True, "no_warnings": True, "extract_flat": "in_playlist", "skip_download": True}
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(f"ytsearch{n}:{q}", download=False)
+    out = []
+    for e in (info or {}).get("entries") or []:
+        if not e or not e.get("id") or e.get("ie_key") not in (None, "Youtube"):
+            continue
+        out.append({
+            "id": e["id"],
+            "title": e.get("title") or "",
+            "channel": e.get("channel") or e.get("uploader") or "",
+            "dur": round(e.get("duration") or 0),
+            "thumb": f"https://i.ytimg.com/vi/{e['id']}/mqdefault.jpg",
+        })
+    return out
+
+
+MALAS = ("live", "en vivo", "directo", "cover", "karaoke", "remix", "sped up", "slowed", "8d", "instrumental",
+         "nightcore", "reverb", "tutorial", "lesson", "reaction", "1 hour", "1 hora", "acoustic", "acústic")
+
+
+def mejor_video(q, dur):
+    """Elige el vídeo de YouTube que más se parece a la canción buscada."""
+    cand = buscar_yt(q, 8)
+    if not cand:
+        raise Fallo("No he encontrado esa canción en YouTube.")
+    ql = q.lower()
+
+    def nota(c):
+        t = (c["title"] + " " + c["channel"]).lower()
+        s = 0.0
+        if dur and c["dur"]:
+            s -= min(abs(c["dur"] - dur), 120) / 4
+        elif dur:
+            s -= 10
+        s -= sum(8 for m in MALAS if m in t and m not in ql)
+        if c["channel"].endswith(" - Topic"):
+            s += 6
+        if "official audio" in t or "audio oficial" in t or "(audio)" in t:
+            s += 3
+        return s
+
+    return max(cand, key=nota)
+
+
+# ---------------------------------------------------------------- Spotify
+def spotify_a_busqueda(url):
+    final, page = leer(url)
+    m = re.search(r"/track/([A-Za-z0-9]{10,})", final)
+    if not m:
+        raise Fallo("Ese enlace de Spotify no es de una canción. Abre la canción y copia su enlace (Compartir > Copiar enlace).")
+    titulo = artista = ""
+    dur = 0
+    try:  # 1) reproductor incrustado: trae título, artistas y duración en JSON
+        _, emb = leer(f"https://open.spotify.com/embed/track/{m.group(1)}", UA)
+        t = re.search(r'"title":"((?:[^"\\]|\\.)*)"', emb)
+        a = re.search(r'"artists":\[\{"name":"((?:[^"\\]|\\.)*)"', emb)
+        d = re.search(r'"duration":(\d+)', emb)
+        if t:
+            titulo = json.loads(f'"{t.group(1)}"')
+        if a:
+            artista = json.loads(f'"{a.group(1)}"')
+        if d:
+            dur = int(d.group(1)) / 1000
+    except Exception:  # noqa: BLE001
+        pass
+    if not titulo:  # 2) título de la página: "Canción - Song ... by Artista | Spotify"
+        tm = re.search(r"<title>(.*?)</title>", page, re.S)
+        t = html.unescape(tm.group(1)).strip() if tm else ""
+        m2 = re.match(r"(.*?) - (?:song|single).*? by (.*?) \| Spotify", t, re.I)
+        if m2:
+            titulo, artista = m2.group(1), m2.group(2)
+    if not titulo:
+        raise Fallo("No he podido leer el título de esa canción de Spotify.")
+    nombre = f"{artista} - {titulo}" if artista else titulo
+    return f"{artista} {titulo}".strip(), dur, nombre
+
+
+def id_de_youtube(url):
+    p = urllib.parse.urlparse(url)
+    host = (p.hostname or "").lower()
+    if host == "youtu.be":
+        vid = p.path.strip("/").split("/")[0]
+    else:
+        vid = urllib.parse.parse_qs(p.query).get("v", [""])[0]
+        if not vid:
+            m = re.match(r"/(?:shorts|embed|live)/([\w-]{11})", p.path)
+            vid = m.group(1) if m else ""
+    if not re.fullmatch(r"[\w-]{11}", vid or ""):
+        raise Fallo("No reconozco ese enlace de YouTube.")
+    return vid
+
+
+# ---------------------------------------------------------------- audio
+_titulos_path = os.path.join(DATA_DIR, "titulos.json")
+_lock = threading.Lock()
+
+
+def _titulos():
+    try:
+        with open(_titulos_path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _en_cache(vid):
+    for f in os.listdir(AUDIO_DIR):
+        if f.startswith(vid + ".") and not f.endswith(".part"):
+            return os.path.join(AUDIO_DIR, f)
+    return None
+
+
+def _limpiar_cache():
+    fs = sorted((os.path.join(AUDIO_DIR, f) for f in os.listdir(AUDIO_DIR)), key=os.path.getmtime, reverse=True)
+    for f in fs[CACHE_FILES:]:
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+
+
+def conseguir_audio(params):
+    """Devuelve (ruta, título, id) del audio pedido, bajándolo si no está guardado."""
+    nombre = None
+    if params.get("url"):
+        url = params["url"]
+        host = (urllib.parse.urlparse(url).hostname or "").lower()
+        if host in SP_HOSTS:
+            q, dur, nombre = spotify_a_busqueda(url)
+            vid = mejor_video(q, dur)["id"]
+        elif host in YT_HOSTS:
+            vid = id_de_youtube(url)
+        else:
+            raise Fallo("Solo acepto enlaces de YouTube o de Spotify.")
+    elif params.get("q"):
+        try:
+            dur = float(params.get("dur") or 0)
+        except ValueError:
+            dur = 0
+        v = mejor_video(params["q"], dur)
+        vid = v["id"]
+    elif params.get("id"):
+        vid = params["id"]
+        if not re.fullmatch(r"[\w-]{11}", vid):
+            raise Fallo("Canción no válida.")
+    else:
+        raise Fallo("Falta la canción.")
+
+    ruta = _en_cache(vid)
+    titulos = _titulos()
+    if not ruta:
+        def filtro(info, *, incomplete):
+            d = info.get("duration")
+            return "La canción dura más de 20 minutos." if d and d > MAX_SECONDS else None
+
+        opts = {
+            "format": "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio",
+            "outtmpl": os.path.join(AUDIO_DIR, "%(id)s.%(ext)s"),
+            "noplaylist": True, "quiet": True, "no_warnings": True,
+            "match_filter": filtro, "max_filesize": 80 * 1024 * 1024,
+        }
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(f"https://www.youtube.com/watch?v={vid}", download=True)
+        except yt_dlp.utils.DownloadError as e:
+            msg = str(e)
+            if "rivate" in msg:
+                raise Fallo("Ese vídeo es privado.")
+            if "Sign in" in msg:
+                raise Fallo("YouTube pide iniciar sesión para ese vídeo (restricción de edad).")
+            if "20 minutos" in msg:
+                raise Fallo("La canción dura más de 20 minutos.")
+            raise Fallo("YouTube no ha dejado bajar ese vídeo. Prueba con otro.")
+        ruta = _en_cache(vid)
+        if not ruta:
+            raise Fallo("No se ha podido bajar el audio.")
+        with _lock:
+            titulos = _titulos()
+            titulos[vid] = nombre or (info or {}).get("title") or "Canción"
+            with open(_titulos_path, "w", encoding="utf-8") as f:
+                json.dump(titulos, f, ensure_ascii=False)
+        _limpiar_cache()
+    else:
+        os.utime(ruta)
+    return ruta, nombre or titulos.get(vid) or "Canción", vid
+
+
+# ---------------------------------------------------------------- HTTP
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k):
+        super().__init__(*a, directory=WEB_DIR, **k)
+
+    def log_message(self, fmt, *args):
+        pass
+
+    def do_GET(self):
+        p = urllib.parse.urlparse(self.path)
+        if p.path.startswith("/api/"):
+            if p.path != "/api/ping" and self.headers.get("X-Token") != TOKEN:
+                return self.json(403, {"error": "Abre la canción desde el programa guitab."})
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(p.query).items()}
+            try:
+                if p.path == "/api/ping":
+                    return self.json(200, {"ok": True})
+                if p.path == "/api/search":
+                    texto = (q.get("q") or "").strip()[:200]
+                    if not texto:
+                        return self.json(200, {"items": []})
+                    items = buscar_apple(texto) if q.get("src") != "yt" else buscar_yt(texto)
+                    return self.json(200, {"items": items})
+                if p.path == "/api/audio":
+                    ruta, titulo, vid = conseguir_audio(q)
+                    with open(ruta, "rb") as f:
+                        datos = f.read()
+                    ext = os.path.splitext(ruta)[1].lstrip(".")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "audio/mp4" if ext == "m4a" else f"audio/{ext}")
+                    self.send_header("Content-Length", str(len(datos)))
+                    self.send_header("X-Title", urllib.parse.quote(titulo))
+                    self.send_header("X-Id", vid)
+                    self.end_headers()
+                    self.wfile.write(datos)
+                    return
+            except Fallo as e:
+                return self.json(400, {"error": str(e)})
+            except urllib.error.URLError:
+                return self.json(502, {"error": "No hay conexión a internet."})
+            except Exception as e:  # noqa: BLE001
+                sys.stderr.write(f"Error: {e!r}\n")
+                return self.json(500, {"error": "Algo ha fallado. Prueba otra vez o con otra canción."})
+            return self.send_error(404)
+        if p.path not in ("/", "/index.html", "/favicon.ico"):
+            return self.send_error(404)
+        return super().do_GET()
+
+    def json(self, code, obj):
+        b = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+
+def arrancar(port=PORT):
+    """Arranca el servidor en segundo plano y devuelve la dirección para la ventana."""
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{port}/?t={TOKEN}"
+
+
+if __name__ == "__main__":  # modo desarrollo: abre en el navegador
+    import time
+    import webbrowser
+    u = arrancar()
+    print("guitab (modo desarrollo):", u)
+    if "--no-browser" not in sys.argv:
+        webbrowser.open(u)
+    while True:
+        time.sleep(3600)
