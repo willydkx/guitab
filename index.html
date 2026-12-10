@@ -1077,7 +1077,7 @@ async function loadFile(f,cover){
   S.orig=false; S.vsel=null; $('#orig').dataset.u=''; S.stab=null; S.ug=null; S.ugOff={}; $('#ugStage').dataset.u='';
   // los guardados antes de separar los graves se vuelven a analizar (se conservan correcciones y ajustes)
   const old=cached&&cached.an&&!((cached.an.segs||[])[0]||{}).ch?cached:null; if(old) cached=null;
-  if(cached&&cached.an){ S.vpick={}; S.raw=cached.an; S.lows=(cached.st&&cached.st.lows)||'menos'; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.vers=cached.vers; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet;
+  if(cached&&cached.an){ S.vpick={}; S.raw=cached.an; S.lows=(cached.st&&cached.st.lows)||'menos'; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.vers=cached.vers; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet; S.lrc=cached.lrc;
     S.lows=S.lows||'menos'; S.an=mixAn(S.raw,S.lows);
     if(S.tab&&!S.capoSet&&S.capo&&S.capo===S.tab.cejilla) S.capo=0;
     applyTab();
@@ -1093,7 +1093,7 @@ async function loadFile(f,cover){
     const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
     const rb=await off.startRendering(), x=[rb.getChannelData(0),rb.getChannelData(1)];
     S.raw=await runAnalysis(x,sr);
-    Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true,capoSet:false,lows:'menos',vpick:{}});
+    Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true,capoSet:false,lows:'menos',vpick:{},lrc:undefined});
     if(old){ S.edits=old.edits||{}; Object.assign(S,old.st||{}); S.lows=S.lows||'menos'; }
     S.an=mixAn(S.raw,S.lows);
     setProg(1,'Mirando si hay partitura en internet'); const d=await tabP; S.tab=d&&d.tab; S.vers=d?d.versiones||[]:undefined; applyTab();
@@ -1112,7 +1112,7 @@ function mixAn(raw,lows){
 function vsw(c){ const L=voicings(c.r,c.q); if(L.length<2) return ''; const i=Math.min((S.vpick||{})[c.r+c.q]|0,L.length-1);
   return `<div class="vs" data-k="${c.r+c.q}" data-n="${L.length}"><button data-d="-1" aria-label="Posición anterior">‹</button><span>${i+1}/${L.length}</span><button data-d="1" aria-label="Posición siguiente">›</button></div>`; }
 function save(){
-  const v=JSON.stringify({an:S.raw||S.an,edits:S.edits,tab:S.tab,vers:S.vers,useTab:S.useTab,capoSet:S.capoSet,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb,lows:S.lows,vpick:S.vpick}});
+  const v=JSON.stringify({an:S.raw||S.an,lrc:S.lrc,edits:S.edits,tab:S.tab,vers:S.vers,useTab:S.useTab,capoSet:S.capoSet,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb,lows:S.lows,vpick:S.vpick}});
   let lru; try{ lru=JSON.parse(localStorage.getItem('acordes:lru')||'[]'); }catch(e){ lru=[]; }
   lru=lru.filter(k=>k!==S.cacheKey);
   const others=Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey);
@@ -1121,7 +1121,12 @@ function save(){
     catch(e){ const x=victims.shift(); if(!x) return; localStorage.removeItem(x); lru=lru.filter(k=>k!==x); } }
   lru.push(S.cacheKey); try{ localStorage.setItem('acordes:lru',JSON.stringify(lru)); }catch(e){}
 }
-function startApp(){ S.key=estimateKey(S.an); show('app'); recompute(); $('#sheetcol').scrollTop=0; $('.lower').scrollTop=0;
+// la letra sincronizada, una vez por canción (si falla la conexión, se vuelve a intentar la próxima vez)
+function fetchLyrics(){ if(S.lrc!==undefined||!hasServer||!S.an) return; const key=S.cacheKey, t=S.tab||{};
+  api('/api/lyrics?'+new URLSearchParams({artist:t.artista||'',title:t.cancion||'',name:S.name||'',dur:Math.round(S.an.dur)})).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||S.cacheKey!==key) return; S.lrc=d; if(!(d.lineas||[]).length) return save();
+    S.ssec=null; $('#orig').dataset.u=''; $('#ugStage').dataset.u=''; renderAll(); save(); }).catch(()=>{}); }
+function startApp(){ fetchLyrics(); S.key=estimateKey(S.an); show('app'); recompute(); $('#sheetcol').scrollTop=0; $('.lower').scrollTop=0;
   if(TOUCH&&!localStorage.getItem('acordes:tip')){ try{localStorage.setItem('acordes:tip','1');}catch(e){} setTimeout(()=>toast('Toca un compás para saltar ahí; mantén pulsado para corregirlo',4500),900); } }
 /* ---------- partitura de internet ----------
    Si la canción está en Ultimate Guitar, el análisis solo se fía de sus acordes (en el tono de la grabación) y los coloca
@@ -1355,7 +1360,7 @@ function sheetSecs(){
     if(h&&!/\[ch\]/.test(l)){ ns++; names.push(h[1]); return; }
     if(REPEAT.test(l.replace(/\[ch\][^\[]*\[\/ch\]/g,''))) xN[ns]=1;
     const re=/\[ch\]([^\[]*)\[\/ch\]/g; let m; while((m=re.exec(l))){ ch.push(parseChord(m[1])); sec.push(ns); } });
-  const r=alignCore(ch,sec,xN,S.guide.k), list=[];
+  const r=alignCore(ch,sec,xN,S.guide.k,anchorsFor(S.tab.texto,ch,S.guide.k)), list=[];
   if(r){ const seen={}; for(let j=0;j<r.RS.length;j++){ const i=r.RI[j]; if(i<0) continue; const sx=sec[i]; if(seen[sx]) continue; seen[sx]=1; list.push({sx,name:names[sx]||'',t:r.RS[j]}); }
     list.sort((a,b)=>a.sx-b.sx); }
   S.ssec={seq:S.seq,url:S.tab.url,list}; return list;
@@ -1429,7 +1434,7 @@ function renderUG(){
     // acordes: la hoja entera, en grande, que baja sola y marca el acorde que suena
     if(k==='acordes'){ const pap=$('#ugStage .ugpaper'), kk=sheetK(v,t), d=kk===null?null:mod(kk+shift()), real=d!==null&&!S.osheet&&(d!==0||S.latin);
       pap.innerHTML=`<div class="ugsheet">${fmtTab(t.texto,real?d:null)}</div>`;
-      S.usync=kk===null?null:buildSync(pap,kk);
+      S.usync=kk===null?null:buildSync(pap,kk,t.texto);
       if(!S.usync) pap.insertAdjacentHTML('afterbegin','<div class="ugmsg">Esta hoja no encaja con lo que suena: no puede seguir la canción.</div>');
       return; }
     const p=parseUG(t.texto), pap=$('#ugStage .ugpaper');
@@ -1475,26 +1480,32 @@ $('#ugStage').addEventListener('wheel',()=>stopFollow(),{passive:true});
    repeticiones y el audio tener acordes de paso), así se sabe cuándo suena cada uno; se marca con el fluorescente y la hoja baja sola.
    Sin acordes (solos, riffs, bajo): baja a velocidad fija mientras suena, la que se elija. */
 const fam=q=>q==='min'||q==='m7'?'m':q==='5'?'5':'M';
-function buildSync(root,k){
+function buildSync(root,k,texto){
   const els=[], sec=[], xN={}; let ns=0; root.querySelectorAll('h4, pre').forEach(e=>{ if(e.tagName==='H4'){ ns++; return; }
     if(REPEAT.test(e.textContent)) xN[ns]=1; e.querySelectorAll('b').forEach(b=>{ els.push(b); sec.push(ns); }); });
   if(els.length<8) return null;
-  const r=alignCore(els.map(e=>parseChord(e.dataset.o||e.textContent)),sec,xN,k); if(!r) return null;
+  const ch=els.map(e=>parseChord(e.dataset.o||e.textContent)), r=alignCore(ch,sec,xN,k,texto?anchorsFor(texto,ch,k):null); if(!r) return null;
   els.forEach((e,x)=>{ e.dataset.t=r.T[x].toFixed(2); e.title='Saltar aquí'; });
   return {els,T:r.T,RS:r.RS,RI:r.RI,cur:-1};
 }
-function alignOrig(){ S.osync=null; const b=$('#origBody'); if(b&&curVer()[1]) S.osync=buildSync(b,S.ok); }
+function alignOrig(){ S.osync=null; const b=$('#origBody'), v=curVer()[1]; if(b&&v){ const t=txtCache.get(v.url)||(S.tab&&S.tab.url===v.url?S.tab:null); S.osync=buildSync(b,S.ok,t&&t.texto); } }
 // ch: acordes de la hoja (como están escritos); sec: sección de cada uno; xN: secciones marcadas x2...; k: semitonos hasta la grabación.
 // Seguimiento tiempo a tiempo: cada tiempo de la canción se compara con el acorde de la hoja (su croma contra la plantilla), y se
 // recorre la hoja en orden con un HMM. Cada acorde dura al menos unos tiempos (así no corre aunque se parezcan), se puede saltar
 // uno que no suene, repetir una sección (más barato si pone x2) o, caro, saltar a otra sección.
-function alignCore(ch,sec,xN,k){
+function alignCore(ch,sec,xN,k,anc){
   if(ch.filter(Boolean).length<8||k===null||k===undefined||!S.an) return null;
+  // la letra solo rescata: si el seguimiento normal ya cae donde se canta cada palabra (mediana de menos de 5 s), se queda;
+  // si se ha perdido, se rehace con la letra (la hora de cada palabra dentro de su línea es aproximada y afinaría peor)
+  if(anc){ const r0=alignCore(ch,sec,xN,k,null); if(!r0) return null; const P0=Object.assign({gate:5},window.ALN||{});
+    const by=new Map(); anc.forEach((a,x)=>{ if(a) a.forEach(([t])=>{ const q=t.toFixed(2); if(!by.has(q)) by.set(q,[t,new Set()]); by.get(q)[1].add(x); }); });
+    const n0=r0.RI.length, d=[]; by.forEach(([t,xs])=>{ let m=1e9; for(let i=0;i<n0;i++) if(xs.has(r0.RI[i])&&(i===0||r0.RI[i-1]!==r0.RI[i])) m=Math.min(m,Math.abs(r0.RS[i]-t)); d.push(Math.min(m,60)); });
+    d.sort((p,q)=>p-q); if(!d.length||d[d.length>>1]<=P0.gate) return r0; }
   const A=[], g0=[], gsec=[], gcnt=[];
   ch.forEach((c,x)=>{ const a=c&&{r:(c.r+k)%12,f:fam(c.q)}, p=A[A.length-1];
     if(p&&gsec[gsec.length-1]===sec[x]&&(!a||(p.a&&p.a.r===a.r&&p.a.f===a.f))){ gcnt[gcnt.length-1]++; return; }
     A.push({a}); g0.push(x); gsec.push(sec[x]); gcnt.push(1); });
-  const P=Object.assign({adv:0.05,skip:0.5,st1:1.5,st2:3,jump:3,rep:1.2,repx:0.5,dm:0.35,end:0.8},window.ALN||{});
+  const P=Object.assign({adv:0.05,skip:0.5,st1:1.5,st2:3,jump:3,rep:1.2,repx:0.5,dm:0.35,end:0.8,aw:2,bar:0.1,half:0.05},window.ALN||{});
   const segs=S.an.segs, n=segs.length, m=A.length; if(n<8||m<2) return null;
   const st=_templates(['maj','min']), tpl=(r,q)=>st.find(X=>X.r===r&&X.q===q).t;
   const rms=segs.map(x=>x.rms).sort((a,b)=>a-b), med=rms[n>>1]||0, Z=segs.map(x=>{ const c=x.c.slice(); return _zn(c)<1e-6||x.rms<0.15*med?null:c; });
@@ -1506,19 +1517,29 @@ function alignCore(ch,sec,xN,k){
   const sound=Z.filter(Boolean).length, bar=Math.max(1,Math.min(16,sound/m)), D=Math.max(1,Math.min(6,Math.floor(bar*P.dm)));
   const first=new Uint8Array(m), lastOf={}; for(let g=0;g<m;g++){ if(g===0||gsec[g-1]!==gsec[g]) first[g]=1; lastOf[gsec[g]]=g; }
   const firstOf={}; for(let g=m-1;g>=0;g--) if(first[g]) firstOf[gsec[g]]=g;
+  // empezar un acorde fuera del principio de compás cuesta un poco (algo menos a mitad de compás)
+  const bpb=S.bpb||4, ph=Math.round((S.phase||0)/2), BP=new Float32Array(n);
+  for(let i=0;i<n;i++){ const r=mod(i-ph,bpb); BP[i]=r===0?0:(bpb%2===0&&r===bpb/2)?P.half:P.bar; }
+  const ent=(g,i)=>BP[i];
+  // anclas de la letra: en el tiempo en que se canta la palabra hay que estar en su acorde (al lado cuesta la mitad, lejos entero)
+  const grpOf=new Int32Array(ch.length); for(let g=0;g<m;g++) for(let x=g0[g];x<g0[g]+gcnt[g];x++) grpOf[x]=g;
+  const AN=new Array(n).fill(null);
+  if(anc) anc.forEach((a,x)=>{ if(!a) return; a.forEach(([t,w])=>{ let lo=0,hi=n-1; while(lo<hi){ const md=(lo+hi+1)>>1; if(segs[md].s<=t) lo=md; else hi=md-1; }
+    (AN[lo]=AN[lo]||[]).push([grpOf[x],w]); }); });
+  const anCost=(g,i)=>{ const L2=AN[i]; if(!L2) return 0; let c=1e9; for(const [ga,w] of L2){ const d=g===ga?0:Math.abs(g-ga)===1?0.5:1; if(d*w<c) c=d*w; } return P.aw*c; };
   const NS=m*D, L=D-1, back=new Int32Array(n*NS); let cost=new Float64Array(NS).fill(1e9), nxt=new Float64Array(NS);
-  for(let g=0;g<m;g++) cost[g*D]=(g===0?0:first[g]?P.st1:P.st2)+(E[g]?E[g][0]:0.35);
+  for(let g=0;g<m;g++) cost[g*D]=(g===0?0:first[g]?P.st1:P.st2)+(E[g]?E[g][0]:0.35)+ent(g,0)+anCost(g,0);
   for(let i=1;i<n;i++){
     let gb=0; for(let g=1;g<m;g++) if(cost[g*D+L]<cost[gb*D+L]) gb=g;
-    for(let g=0;g<m;g++){ const e=E[g]?E[g][i]:0.35;
+    for(let g=0;g<m;g++){ const e=(E[g]?E[g][i]:0.35)+anCost(g,i);
       for(let d=0;d<D;d++){ const sIdx=g*D+d; let bc, bp;
         if(d>0){ bc=cost[sIdx-1]; bp=sIdx-1; if(d===L&&cost[sIdx]<bc){ bc=cost[sIdx]; bp=sIdx; } }
         else { bc=1e9; bp=-1;
-          if(D===1&&cost[sIdx]<bc){ bc=cost[sIdx]; bp=sIdx; }
           if(g>0&&cost[(g-1)*D+L]+P.adv<bc){ bc=cost[(g-1)*D+L]+P.adv; bp=(g-1)*D+L; }
           if(g>1&&cost[(g-2)*D+L]+P.skip<bc){ bc=cost[(g-2)*D+L]+P.skip; bp=(g-2)*D+L; }
           if(first[g]){ const e2=lastOf[gsec[g]], rc=xN[gsec[g]]?P.repx:P.rep; if(cost[e2*D+L]+rc<bc){ bc=cost[e2*D+L]+rc; bp=e2*D+L; }
-            if(cost[gb*D+L]+P.jump<bc){ bc=cost[gb*D+L]+P.jump; bp=gb*D+L; } } }
+            if(cost[gb*D+L]+P.jump<bc){ bc=cost[gb*D+L]+P.jump; bp=gb*D+L; } }
+          bc+=ent(g,i); if(D===1&&cost[sIdx]<bc){ bc=cost[sIdx]; bp=sIdx; } }
         nxt[sIdx]=bc+e; back[i*NS+sIdx]=bp; } }
     const t=cost; cost=nxt; nxt=t; }
   // la canción acaba con la hoja: terminar lejos del final cuesta (si no, se quedaría en el acorde que más suena)
@@ -1539,6 +1560,51 @@ function alignCore(ch,sec,xN,k){
   for(let i=0;i<n;i++){ if(RI[i]>mx){ for(let x=mx+1;x<=RI[i];x++) T[x]=RS[i]; mx=RI[i]; } }
   for(let x=0;x<M2;x++) if(T[x]===null) T[x]=RS[n-1];
   return {RS,RI,T};
+}
+/* ---------- la letra sincronizada (LRCLIB) ----------
+   La hoja pone cada acorde encima de una palabra; la letra sincronizada dice en qué segundo se canta cada línea. Cruzándolas,
+   cada acorde cantado tiene una hora aproximada ("ancla"), que el seguimiento procura respetar. Solo si la letra es de la
+   misma grabación (duración parecida); si va desplazada unos segundos, se corrige con lo que suena. */
+const _nly=x=>(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
+function _tri(x){ const m=new Map(); x='  '+x+' '; for(let i=0;i+3<=x.length;i++){ const k=x.substr(i,3); m.set(k,(m.get(k)||0)+1); } return m; }
+function _dice(A,B){ let i=0,a=0,b=0; A.forEach(v=>a+=v); B.forEach(v=>b+=v); A.forEach((v,k)=>{ const w=B.get(k); if(w) i+=Math.min(v,w); }); return a+b?2*i/(a+b):0; }
+// por cada acorde de la hoja (en orden), las horas en que se canta la palabra que tiene debajo. Se compara por palabras
+// (la palabra y las 3 siguientes), así da igual que la hoja y la letra partan las frases en sitios distintos.
+function lyricAnchors(texto){
+  const L=S.lrc&&S.lrc.lineas; if(!L||L.length<4||!S.an||Math.abs((S.lrc.dur||0)-S.an.dur)>8) return null;
+  const lines=texto.replace(/\[\/?tab\]/g,'').split(/\r?\n/).map(l=>{ const ch=[]; let out='', last=0; const re=/\[ch\]([^\[]*)\[\/ch\]/g; let m;
+    while((m=re.exec(l))){ out+=l.slice(last,m.index); ch.push(out.length); out+=m[1]; last=re.lastIndex; } out+=l.slice(last); return {txt:out,ch}; });
+  let idx=0; lines.forEach(x=>x.ix=x.ch.map(()=>idx++)); const nch=idx;
+  const words=(t)=>{ const o=[]; const re=/\S+/g; let m; while((m=re.exec(t))){ const n=_nly(m[0]); if(n) o.push({n,c:m.index,e:m.index+m[0].length}); } return o; };
+  // las palabras de la letra de la hoja, seguidas; y qué palabra cae debajo de cada acorde
+  const SW=[], at=new Array(nch).fill(-1);
+  lines.forEach((x,i)=>{ const p=lines[i-1]; if(x.ch.length||!p||!p.ch.length||/^\s*\[[^\]]*\]\s*$/.test(x.txt)) return;
+    if(p.txt.replace(/\S+/g,w=>parseChord(w)?'':w).replace(/[\s|\-x×\d().:]/gi,'').length>2) return;
+    const W=words(x.txt); if(!W.length) return; const base=SW.length; W.forEach(w=>SW.push(w.n));
+    p.ch.forEach((c,z)=>{ let q=W.findIndex(w=>w.e>c); if(q<0) return; if(W[q].c>c+3&&q>0&&c-W[q-1].e<2) q--; at[p.ix[z]]=base+q; }); });
+  if(at.filter(v=>v>=0).length<4) return null;
+  // las palabras cantadas, cada una con su hora (repartiendo la línea según la posición de la letra)
+  const LW=[], LT=[];
+  L.forEach((l,j)=>{ const W=words(l[1]); if(!W.length) return; const len=Math.max(1,l[1].length), t=l[0], e=Math.min(j+1<L.length?L[j+1][0]:t+6, t+0.35*len+1.5);
+    W.forEach(w=>{ LW.push(w.n); LT.push(t+(e-t)*0.92*w.c/len); }); });
+  if(LW.length<12) return null;
+  const key=(A,i)=>A.slice(i,i+4).join(''), LK=LW.map((_,i)=>_tri(key(LW,i)));
+  const anc=new Array(nch).fill(null); let hits=0, tried=0;
+  at.forEach((q,x)=>{ if(q<0) return; tried++; const k=_tri(key(SW,q)), sim=LK.map(T=>_dice(k,T));
+    const ok=[]; for(let i=0;i<sim.length;i++) if(sim[i]>=0.72&&(i===0||sim[i]>=sim[i-1])&&(i+1>=sim.length||sim[i]>sim[i+1])) ok.push(i);
+    if(ok.length&&ok.length<=8){ hits++; anc[x]=ok.map(i=>[LT[i],1]); } });
+  return hits>=Math.max(4,tried*0.3)?anc:null;
+}
+// la letra puede ir unos segundos adelantada o atrasada respecto a esta grabación: el desfase con el que mejor suenan los acordes
+function anchorsFor(texto,ch,k){ if(window.NOANC) return null; const a=lyricAnchors(texto); if(!a||a.length!==ch.length) return null;
+  const o=lyricShift(a,ch,k); return o?a.map(x=>x&&x.map(v=>[v[0]+o,v[1]])):a; }
+function lyricShift(anc,ch,k){
+  const segs=S.an.segs, n=segs.length, st=_templates(['maj','min']), pts=[];
+  anc.forEach((a,x)=>{ const c=ch[x]; if(!a||!c) return; const t=st.find(X=>X.r===(c.r+k)%12&&X.q===(fam(c.q)==='m'?'min':'maj')).t; a.forEach(v=>pts.push([v[0],t])); });
+  if(pts.length<6) return 0;
+  const bAt=t=>{ let lo=0,hi=n-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(segs[m].s<=t) lo=m; else hi=m-1; } return lo; };
+  const score=o=>{ let s=0; pts.forEach(([v,t])=>{ const b=bAt(v+o); for(let q=b;q<Math.min(n,b+2);q++){ const c=segs[q].c.slice(); if(_zn(c)>1e-6) s+=_corr(c,t); } }); return s/pts.length; };
+  let bo=0, bs=score(0)+0.04; for(let o=-3;o<=3;o+=0.25){ const v=score(o); if(v>bs){ bs=v; bo=o; } } return bo;
 }
 const REPEAT=/(^|[\s(])[x×]\s?\d+\b|\b\d+\s?[x×](\s|$|\))|\brepeat|\brepite|\(bis\)/i;
 // marca el acorde que suena y desplaza su hoja para tenerlo a un tercio de altura

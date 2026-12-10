@@ -199,6 +199,8 @@ class MainActivity : Activity() {
                 }
                 "/api/tab" -> json(200, partituras.buscar((q["name"] ?: "").take(300)))
                 "/api/tabtxt" -> json(200, partituras.texto(q["url"] ?: ""))
+                "/api/lyrics" -> json(200, partituras.letra((q["artist"] ?: "").take(200), (q["title"] ?: "").take(200),
+                    (q["name"] ?: "").take(300), q["dur"]?.toDoubleOrNull() ?: 0.0))
                 "/api/audio" -> {
                     val a = api.conseguirAudio(q)
                     WebResourceResponse(a.mime, null, 200, "OK", mapOf(

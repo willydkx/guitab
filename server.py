@@ -405,6 +405,43 @@ def texto_partitura(url):
     return _textos[url]
 
 
+# ---------------------------------------------------------------- letra sincronizada (LRCLIB)
+LRC_UA = "guitab (https://github.com/willydkx/guitab)"  # LRCLIB pide que cada programa diga quién es
+_letras = {}
+
+
+def letra(artista, titulo, nombre, dur):
+    """La letra con el segundo en que empieza cada línea, de lrclib.net: [[segundos, texto], ...] y su duración."""
+    pares = [(artista, titulo)] if titulo else []
+    pares += [p for p in _limpiar(nombre) if p not in pares]
+    clave = repr((pares[:1], round(dur or 0)))
+    if clave in _letras:
+        return _letras[clave]
+    mejor = None
+    for a, t in pares[:3]:
+        q = {"track_name": t}
+        if a:
+            q["artist_name"] = a
+        _, txt = leer("https://lrclib.net/api/search?" + urllib.parse.urlencode(q), LRC_UA)
+        cand = [x for x in json.loads(txt) if x.get("syncedLyrics") and not x.get("instrumental")]
+        if dur:
+            cand = [x for x in cand if abs((x.get("duration") or 0) - dur) <= 8]
+        if cand:
+            mejor = min(cand, key=lambda x: abs((x.get("duration") or 0) - (dur or 0)))
+            break
+    out = {"lineas": [], "dur": 0}
+    if mejor:
+        for l in mejor["syncedLyrics"].splitlines():
+            m = re.match(r"^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$", l)
+            if m:
+                out["lineas"].append([round(int(m.group(1)) * 60 + float(m.group(2)), 2), m.group(3).strip()[:200]])
+        out["dur"] = mejor.get("duration") or 0
+    _letras[clave] = out
+    if len(_letras) > 60:
+        _letras.pop(next(iter(_letras)))
+    return out
+
+
 # ---------------------------------------------------------------- HTTP
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
@@ -431,6 +468,12 @@ class Handler(SimpleHTTPRequestHandler):
                 if p.path == "/api/tab":
                     tab, versiones = buscar_partitura((q.get("name") or "")[:300])
                     return self.json(200, {"tab": tab, "versiones": versiones})
+                if p.path == "/api/lyrics":
+                    try:
+                        dur = float(q.get("dur") or 0)
+                    except ValueError:
+                        dur = 0
+                    return self.json(200, letra((q.get("artist") or "")[:200], (q.get("title") or "")[:200], (q.get("name") or "")[:300], dur))
                 if p.path == "/api/tabtxt":
                     return self.json(200, texto_partitura(q.get("url") or ""))
                 if p.path == "/api/audio":

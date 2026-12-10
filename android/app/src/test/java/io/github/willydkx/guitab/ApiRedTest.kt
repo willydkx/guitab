@@ -66,4 +66,13 @@ class ApiRedTest {
         assertEquals(listOf("The Beatles" to "Let It Be", "Let It Be" to "The Beatles"), Partituras.limpiar("The Beatles - Let It Be (Official Video) [Remastered]"))
         assertEquals("a&b\"c'", Partituras.entidades("a&amp;b&quot;c&#39;"))
     }
+
+    @Test fun letra() { red()
+        val p = Partituras(Files.createTempDirectory("guitab").toFile())
+        val r = p.letra("The Beatles", "Let It Be", "", 243.0)
+        val l = r.getJSONArray("lineas")
+        println("lrc: ${l.length()} lineas, dur ${r.getDouble("dur")}, primera ${l.getJSONArray(0)}")
+        assertTrue(l.length() > 20)
+        assertEquals(243.0, r.getDouble("dur"), 8.0)
+    }
 }

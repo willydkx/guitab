@@ -65,6 +65,40 @@ class Partituras(dataDir: File) {
         return o
     }
 
+    private val letras = object : LinkedHashMap<String, JSONObject>() {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, JSONObject>) = size > 60
+    }
+
+    /** La letra con el segundo de cada línea, de lrclib.net (como letra() de server.py): {lineas: [[s, texto]...], dur}. */
+    fun letra(artista: String, titulo: String, nombre: String, dur: Double): JSONObject {
+        val pares = ArrayList<Pair<String, String>>()
+        if (titulo.isNotEmpty()) pares.add(artista to titulo)
+        limpiar(nombre).forEach { if (it !in pares) pares.add(it) }
+        val clave = "${pares.firstOrNull()}|${Math.round(dur)}"
+        synchronized(letras) { letras[clave]?.let { return it } }
+        var mejor: JSONObject? = null
+        for ((a, t) in pares.take(3)) {
+            var url = "https://lrclib.net/api/search?track_name=${Api.enc(t)}"
+            if (a.isNotEmpty()) url += "&artist_name=${Api.enc(a)}"
+            val (_, txt) = leer(url, LRC_UA)
+            val arr = try { JSONArray(txt) } catch (_: Exception) { JSONArray() }
+            val cand = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
+                .filter { it.optString("syncedLyrics").isNotEmpty() && !it.optBoolean("instrumental") }
+                .filter { dur <= 0 || Math.abs(it.optDouble("duration", 0.0) - dur) <= 8 }
+            if (cand.isNotEmpty()) { mejor = cand.minBy { Math.abs(it.optDouble("duration", 0.0) - dur) }; break }
+        }
+        val lineas = JSONArray()
+        mejor?.optString("syncedLyrics")?.lines()?.forEach { l ->
+            Regex("""^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$""").find(l)?.let { m ->
+                val t = m.groupValues[1].toInt() * 60 + m.groupValues[2].toDouble()
+                lineas.put(JSONArray().put(Math.round(t * 100) / 100.0).put(m.groupValues[3].trim().take(200)))
+            }
+        }
+        val o = JSONObject().put("lineas", lineas).put("dur", mejor?.optDouble("duration", 0.0) ?: 0)
+        synchronized(letras) { letras[clave] = o }
+        return o
+    }
+
     private fun cache(): JSONObject = synchronized(lock) { try { JSONObject(cacheFile.readText()) } catch (_: Exception) { JSONObject() } }
 
     private fun datos(url: String): JSONObject {
@@ -111,6 +145,7 @@ class Partituras(dataDir: File) {
 
     companion object {
         // lo que es texto (Guitar Pro, Power y los vídeos solo se ven con su reproductor)
+        const val LRC_UA = "guitab (https://github.com/willydkx/guitab)" // LRCLIB pide que cada programa diga quién es
         val TIPOS = mapOf("Chords" to "acordes", "Tabs" to "tab", "Bass Tabs" to "bajo", "Ukulele Chords" to "ukelele")
         private val RUIDO = Regex("\\s*[(\\[][^)\\]]*[)\\]]")
         private val COLA = Regex("\\s+-\\s+(remaster(ed)?|live|en vivo|ac[uú]stic|single|radio edit|version|versi[oó]n).*$", RegexOption.IGNORE_CASE)
