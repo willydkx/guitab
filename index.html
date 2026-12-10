@@ -343,20 +343,32 @@ function fft(re, im){
       re[b]=re[a]-tr; im[b]=im[a]-ti; re[a]+=tr; im[a]+=ti; } } }
 }
 function stft(x, N, hop, nb, cb, pcb){
-  var frames=Math.floor(x.length/hop)+1, win=new Float64Array(N), i, k;
+  // la señal es real: se mete en una FFT compleja de N/2 (pares en la parte real, impares en la imaginaria) y se separa al final
+  var frames=Math.floor(x.length/hop)+1, M=N>>1, win=new Float64Array(N), i, k, xl=x.length;
   for(i=0;i<N;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/N);
-  var re=new Float64Array(N), im=new Float64Array(N);
+  var re=new Float64Array(M), im=new Float64Array(M), W=_twid(N), wc=W.c, ws=W.s;
   for(var t=0;t<frames;t++){ var st=t*hop-N/2;
-    for(i=0;i<N;i++){ var j=st+i; re[i]=(j>=0&&j<x.length)?x[j]*win[i]:0; im[i]=0; }
+    if(st>=0&&st+N<=xl){ for(i=0;i<M;i++){ var j=st+2*i; re[i]=x[j]*win[2*i]; im[i]=x[j+1]*win[2*i+1]; } }
+    else for(i=0;i<M;i++){ var j0=st+2*i, j1=j0+1; re[i]=(j0>=0&&j0<xl)?x[j0]*win[2*i]:0; im[i]=(j1>=0&&j1<xl)?x[j1]*win[2*i+1]:0; }
     fft(re,im);
-    var m=new Float32Array(nb); for(k=0;k<nb;k++) m[k]=Math.sqrt(re[k]*re[k]+im[k]*im[k]);
+    var m=new Float32Array(nb);
+    for(k=0;k<nb;k++){ var q=k?M-k:0, ar=re[k], ai=im[k], br=re[q], bi=im[q];
+      var er=0.5*(ar+br), ei=0.5*(ai-bi), or_=0.5*(ai+bi), oi=-0.5*(ar-br), wr=wc[k], wi=ws[k];
+      var xr=er+wr*or_-wi*oi, xi=ei+wr*oi+wi*or_; m[k]=Math.sqrt(xr*xr+xi*xi); }
     cb(t,m);
     if(pcb && t%150===0) pcb(t/frames);
   }
 }
-function _median(buf, n){ // ordena in situ los n primeros
-  for(var i=1;i<n;i++){ var v=buf[i], j=i-1; while(j>=0&&buf[j]>v){buf[j+1]=buf[j];j--;} buf[j+1]=v; }
-  return buf[n>>1];
+function _medFilt(src, n, hw, out, buf){
+  // mediana deslizante: la ventana [i-hw, i+hw] se mantiene ordenada; en cada paso sale un valor y entra otro
+  var c=0, i, j, v, e=Math.min(n-1,hw);
+  for(i=0;i<=e;i++){ v=src[i]; j=c-1; while(j>=0&&buf[j]>v){buf[j+1]=buf[j];j--;} buf[j+1]=v; c++; }
+  for(i=0;i<n;i++){
+    out[i]=buf[c>>1];
+    var a=i+1+hw, r=i-hw;
+    if(r>=0){ v=src[r]; j=0; while(j<c-1&&buf[j]!==v) j++; for(;j<c-1;j++) buf[j]=buf[j+1]; c--; }
+    if(a<n){ v=src[a]; j=c-1; while(j>=0&&buf[j]>v){buf[j+1]=buf[j];j--;} buf[j+1]=v; c++; }
+  }
 }
 function _harmChroma(y, sr, cfg, prog, p0, p1, label){
   // espectrograma -> separación armónico/percusivo -> cromagrama de 12 notas + cromagrama de bajos
@@ -364,11 +376,13 @@ function _harmChroma(y, sr, cfg, prog, p0, p1, label){
   stft(y,N,H,nb,function(t,m){Sx.push(m);}, function(p){prog(p0+(p1-p0)*0.45*p,label);});
   var T=Sx.length, hwT=cfg.hwT, hwF=cfg.hwF, buf=new Float32Array(2*Math.max(hwT,hwF)+1), Hm=new Array(T);
   for(t=0;t<T;t++) Hm[t]=new Float32Array(nb);
-  for(k=0;k<nb;k++){ for(t=0;t<T;t++){ var c=0; for(var u=Math.max(0,t-hwT);u<=Math.min(T-1,t+hwT);u++) buf[c++]=Sx[u][k]; Hm[t][k]=_median(buf,c); }
+  var col=new Float32Array(T), colM=new Float32Array(T);
+  for(k=0;k<nb;k++){ for(t=0;t<T;t++) col[t]=Sx[t][k];
+    _medFilt(col,T,hwT,colM,buf); for(t=0;t<T;t++) Hm[t][k]=colM[t];
     if(k%80===0) prog(p0+(p1-p0)*(0.45+0.25*k/nb),label); }
-  for(t=0;t<T;t++){ var fr=Sx[t], hm=Hm[t];
-    for(k=0;k<nb;k++){ var c2=0; for(var u2=Math.max(0,k-hwF);u2<=Math.min(nb-1,k+hwF);u2++) buf[c2++]=fr[u2];
-      var pp=_median(buf,c2), hh=hm[k], m2=hh*hh/(hh*hh+pp*pp+1e-12); hm[k]=fr[k]*(cfg.keep+(1-cfg.keep)*m2); } }
+  var pmed=new Float32Array(nb);
+  for(t=0;t<T;t++){ var fr=Sx[t], hm=Hm[t]; _medFilt(fr,nb,hwF,pmed,buf);
+    for(k=0;k<nb;k++){ var pp=pmed[k], hh=hm[k], m2=hh*hh/(hh*hh+pp*pp+1e-12); hm[k]=fr[k]*(cfg.keep+(1-cfg.keep)*m2); } }
   Sx=null;
   if(tuning===null||tuning===undefined){
     var kA=Math.ceil(120*N/sr), kB=Math.min(nb-1,Math.floor(1500*N/sr)), sxx=0, syy=0;
