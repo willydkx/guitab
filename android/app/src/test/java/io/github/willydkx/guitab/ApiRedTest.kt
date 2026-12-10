@@ -53,4 +53,17 @@ class ApiRedTest {
         val s = api.conseguirAudio(mapOf("url" to "https://open.spotify.com/track/7iN1s7xHE4ifF5povM6A48"))
         println("spotify: ${s.id} '${s.titulo}'"); assertTrue(s.titulo.contains("-"))
     }
+
+    @Test fun partituras() { red()
+        val p = Partituras(Files.createTempDirectory("guitab").toFile())
+        val r = p.buscar("Los Planetas - Un buen día")
+        val v = r.getJSONArray("versiones")
+        println("ug: ${v.length()} versiones, tab ${r.optJSONObject("tab")?.optString("url")}")
+        assertTrue(v.length() > 1)
+        assertTrue("[ch]" in r.getJSONObject("tab").getString("texto"))
+        val t = p.texto(v.getJSONObject(v.length() - 1).getString("url"))
+        assertTrue(t.getString("texto").isNotEmpty())
+        assertEquals(listOf("The Beatles" to "Let It Be", "Let It Be" to "The Beatles"), Partituras.limpiar("The Beatles - Let It Be (Official Video) [Remastered]"))
+        assertEquals("a&b\"c'", Partituras.entidades("a&amp;b&quot;c&#39;"))
+    }
 }

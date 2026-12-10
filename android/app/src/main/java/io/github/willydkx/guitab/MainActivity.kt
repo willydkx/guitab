@@ -34,6 +34,7 @@ import java.security.SecureRandom
 class MainActivity : Activity() {
     private lateinit var web: WebView
     private lateinit var api: Api
+    private lateinit var partituras: Partituras
     private val token = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     private var elegirArchivo: ValueCallback<Array<Uri>>? = null
     private var paginaLista = false
@@ -47,6 +48,7 @@ class MainActivity : Activity() {
             iniciado = true
         }
         api = Api(filesDir)
+        partituras = Partituras(filesDir)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) // con la guitarra en las manos no se toca la pantalla
         window.statusBarColor = Color.parseColor(FONDO)
         window.navigationBarColor = Color.parseColor(FONDO)
@@ -195,6 +197,8 @@ class MainActivity : Activity() {
                     }
                     json(200, JSONObject().put("items", items))
                 }
+                "/api/tab" -> json(200, partituras.buscar((q["name"] ?: "").take(300)))
+                "/api/tabtxt" -> json(200, partituras.texto(q["url"] ?: ""))
                 "/api/audio" -> {
                     val a = api.conseguirAudio(q)
                     WebResourceResponse(a.mime, null, 200, "OK", mapOf(
