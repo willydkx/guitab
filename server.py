@@ -9,6 +9,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import sys
 import threading
 import time
@@ -29,6 +30,35 @@ WEB_DIR = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "Acordes")
 AUDIO_DIR = os.path.join(DATA_DIR, "audio")
 os.makedirs(AUDIO_DIR, exist_ok=True)
+
+
+# Copia de cada canción bajada, con su título, en Música/guitab (la caché de arriba solo guarda las 40 últimas)
+def _carpeta_musica():
+    try:
+        import ctypes
+        from ctypes import wintypes
+        buf = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
+        ctypes.windll.shell32.SHGetFolderPathW(None, 13, None, 0, buf)  # 13 = Música
+        if buf.value:
+            return os.path.join(buf.value, "guitab")
+    except Exception:  # noqa: BLE001
+        pass
+    return os.path.join(os.path.expanduser("~"), "Music", "guitab")
+
+
+MUSIC_DIR = _carpeta_musica()
+
+
+def guardar_en_musica(ruta, titulo):
+    """Deja una copia de la canción en la carpeta Música/guitab con su título como nombre (si no está ya)."""
+    try:
+        nombre = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", titulo or "").strip().rstrip(". ")[:120] or "Canción"
+        dest = os.path.join(MUSIC_DIR, nombre + os.path.splitext(ruta)[1])
+        if not os.path.exists(dest):
+            os.makedirs(MUSIC_DIR, exist_ok=True)
+            shutil.copy2(ruta, dest)
+    except OSError:
+        pass
 
 
 def _cargar_yt_dlp():
@@ -271,7 +301,9 @@ def conseguir_audio(params):
         _limpiar_cache()
     else:
         os.utime(ruta)
-    return ruta, nombre or titulos.get(vid) or "Canción", vid
+    titulo = nombre or titulos.get(vid) or "Canción"
+    guardar_en_musica(ruta, titulo)
+    return ruta, titulo, vid
 
 
 # ---------------------------------------------------------------- partituras de Ultimate Guitar
@@ -279,7 +311,7 @@ def conseguir_audio(params):
 _tabs_path = os.path.join(DATA_DIR, "partituras.json")
 _tabs_lock = threading.Lock()
 RUIDO = re.compile(r"\s*[\(\[][^\)\]]*[\)\]]")  # (Official Video), [Lyrics], (feat. X)...
-COLA = re.compile(r"\s+-\s+(remaster(ed)?|live|en vivo|ac[uú]stic|single|radio edit|version|versi[oó]n).*$", re.I)
+COLA = re.compile(r"\s+-\s+(remaster(ed)?|live|en vivo|ac[uú]stic|single|radio edit|version|versi[oó]n)\b.*$", re.I)
 FEAT = re.compile(r"\s+(feat\.?|ft\.?|featuring|con)\s+.*$", re.I)
 
 
