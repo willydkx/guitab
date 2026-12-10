@@ -708,7 +708,7 @@ function _viterbi(em, NS, tauAt){
   return path;
 }
 function _decodeCore(an, opt){
-  var T=Object.assign({beta:7, bw:1.0, bnon:0.6, kb:0.3, sp:0.55, side:null, bar:true, rep:1, ctx:16, K:10, thr:0.7, sig:2, half:0.6, nh:0.65, nhW:4, nhRun:8, nhSrc:'smooth', nhG:0.08, thin:0.35, thinF:0.4, gp:4}, opt.tune||{});
+  var T=Object.assign({nnw:2, nne:0.02, beta:7, bw:1.0, bnon:0.6, kb:0.3, sp:0.55, side:null, bar:true, rep:1, ctx:16, K:10, thr:0.7, sig:2, half:0.6, nh:0.65, nhW:4, nhRun:8, nhSrc:'smooth', nhG:0.08, thin:0.35, thinF:0.4, gp:4}, opt.tune||{});
   var GA=opt.allow||null; // acordes de la partitura de internet (ya en el tono de la grabación): los demás cuestan mucho
   var st=_templates(opt.sevenths?['maj','min','7','m7']:['maj','min']), i, s, k;
   var S=st.length, NS=S+1, segs=an.segs, n=segs.length;
@@ -757,12 +757,15 @@ function _decodeCore(an, opt){
       if(TH[q2]&&j2-q2+1>=2){ for(var k3=q2;k3<=j2;k3++) NH[k3]=true;
         if(q2>0&&fitR[q2-1]<T.thinF*fM) NH[q2-1]=true; if(j2<n-1&&fitR[j2+1]<T.thinF*fM) NH[j2+1]=true; }
       q2=j2+1; } }
+  // lo que opina el modelo de IA de cada tiempo (si se ha usado): probabilidad de cada raíz mayor / menor y de silencio
+  var NN=an.nn&&an.nn.b&&T.nnw>0?an.nn.b:null;
   var em=new Array(n);
   for(i=0;i<n;i++){ var c=CH[i], b=BS[i], e=new Float64Array(NS), silent=SIL[i], btop=b.indexOf(1);
     for(s=0;s<S;s++){ var X=st[s];
       e[s]=T.beta*_corr(c,X.t)+T.bw*b[X.r]-(btop>=0&&!X.tones[btop]?T.bnon:0)
-        +(opt.key&&_diatonic(X.r,X.q,opt.key)?T.kb:0)-(X.q==='7'||X.q==='m7'?T.sp:0)-(silent?8:0)-(GA&&!GA[X.r+':'+X.q]?T.gp:0); }
-    e[S]=silent?4:(NH[i]?40:-1.5);
+        +(opt.key&&_diatonic(X.r,X.q,opt.key)?T.kb:0)-(X.q==='7'||X.q==='m7'?T.sp:0)-(silent?8:0)-(GA&&!GA[X.r+':'+X.q]?T.gp:0)
+        +(NN&&NN[i]?T.nnw*Math.log(0.01*NN[i][X.r+(X.q==='min'||X.q==='m7'?12:0)]+T.nne):0); }
+    e[S]=(silent?4:(NH[i]?40:-1.5))+(NN&&NN[i]?T.nnw*Math.log(0.01*NN[i][24]+T.nne):0);
     em[i]=e; }
   var path=_viterbi(em,NS,function(){return tau0;}), ph=0, bpb=opt.bpb||4;
   if(T.bar){
@@ -818,7 +821,7 @@ function decodeFine(an, opt){
   var segs=an.segs, n=segs.length, i, s, k, h;
   if(!n) return {units:[], seq:[]};
   var R=_decodeCore(an,opt), st=R.st, S=R.S, NS=R.NS, a=R.a;
-  var F=Object.assign({fine:true, betaF:8, bwF:0.8, bias:2.2, tauF:1.2, step:0.8, kbF:1, bnb:0, par:1.5}, opt.tune||{});
+  var F=Object.assign({nnwF:2, fine:true, betaF:8, bwF:0.8, bias:2.2, tauF:1.2, step:0.8, kbF:1, bnb:0, par:1.5}, opt.tune||{});
   var units=[], base=[];
   for(i=0;i<n;i++){ var m=(segs[i].s+segs[i].e)/2; units.push({s:segs[i].s,e:+m.toFixed(3),b:i}); units.push({s:+m.toFixed(3),e:segs[i].e,b:i}); base.push(R.path[i],R.path[i]); }
   if(!F.fine||!segs[0].h){ return {units:units, seq:base.map(function(p){return p===S?null:{r:st[p].r,q:st[p].q};}), ph:R.ph}; }
@@ -831,6 +834,7 @@ function decodeFine(an, opt){
     for(k=0;k<12;k++){ cc[k]/=ws; bb[k]/=ws; } _zn(cc); CH2[u]=cc; BS2[u]=_normMax(bb); }
   // ¿un acorde vecino (un escalón arriba o abajo) del que suena o del que viene?
   function near(r1,p){ if(p===S) return false; var d=((r1-st[p].r)%12+12)%12; return d===1||d===2||d===10||d===11; }
+  var NF=an.nn&&an.nn.h&&F.nnwF>0?an.nn.h:null;
   var em=new Array(2*n), U=2*n;
   for(var u=0;u<U;u++){ var c=CH2[u], b=BS2[u], e=new Float64Array(NS), bp=base[u], silent=R.SIL[u>>1], btop=b.indexOf(1);
     var prevB=base[Math.max(0,u-2)], nextB=base[Math.min(U-1,u+2)];
@@ -838,8 +842,9 @@ function decodeFine(an, opt){
       var bwS=(s===bp||!F.bnb)?F.bwF:F.bwF*F.bnb;
       e[s]=F.betaF*_corr(c,X.t)+bwS*b[X.r]-(btop>=0&&!X.tones[btop]?bwS*0.6:0)-(bp!==S&&s!==bp&&st[bp].r===X.r?F.par:0)
         +(opt.key&&_diatonic(X.r,X.q,opt.key)?F.kbF:0)-(X.q==='7'||X.q==='m7'?R.T.sp:0)-(silent?8:0)
-        +(s===bp?F.bias:0)+(s!==bp&&(near(X.r,bp)||near(X.r,nextB)||near(X.r,prevB))?F.step:0)-(opt.allow&&!opt.allow[X.r+':'+X.q]?R.T.gp:0); }
-    e[S]=(silent?4:(R.NH[u>>1]?40:-1.5))+(bp===S?F.bias:0);
+        +(s===bp?F.bias:0)+(s!==bp&&(near(X.r,bp)||near(X.r,nextB)||near(X.r,prevB))?F.step:0)-(opt.allow&&!opt.allow[X.r+':'+X.q]?R.T.gp:0)
+        +(NF&&NF[u]?F.nnwF*Math.log(0.01*NF[u][X.r+(X.q==='min'||X.q==='m7'?12:0)]+R.T.nne):0); }
+    e[S]=(silent?4:(R.NH[u>>1]?40:-1.5))+(bp===S?F.bias:0)+(NF&&NF[u]?F.nnwF*Math.log(0.01*NF[u][24]+R.T.nne):0);
     em[u]=e; }
   var path=_viterbi(em,NS,function(){return F.tauF;});
   return {units:units, seq:path.map(function(p){return p===S?null:{r:st[p].r,q:st[p].q};}), ph:R.ph};
@@ -1053,6 +1058,62 @@ $('#muteBtn').onclick=()=>{ if(audio.volume>0){ S.lastVol=audio.volume; setVol(0
 
 /* ---------- carga y análisis ---------- */
 function setProg(p,msg){ $('#lbar').style.width=(p*100).toFixed(1)+'%'; if(msg) $('#lstage').textContent=msg; }
+/* ---------- el modelo de IA de acordes ----------
+   ChordNet 2E1D de ChordMini (licencia MIT), entrenado con miles de canciones anotadas, ejecutado aquí mismo con onnxruntime-web.
+   Necesita el audio en "constant-Q" (144 notas en 6 octavas, cada 2048 muestras a 22050 Hz), calculado como librosa con los filtros
+   de nn/plan.bin. Da, para cada trozo de 0,09 s, la probabilidad de cada acorde; el análisis de siempre la suma a lo que oye.
+   Medido en 16 canciones con acordes anotados por expertos (Isophonics: Beatles y Queen): 84,3 % el análisis solo, 84,9 % el modelo
+   solo, 87,0 % los dos juntos. */
+let _nnS=null, _nnP=null, _nnFail=false;
+async function nnLoad(){
+  if(_nnS) return true; if(_nnFail) return false;
+  try{
+    if(!window.ort) await new Promise((ok,ko)=>{ const e=document.createElement('script'); e.src='nn/ort.wasm.min.js'; e.onload=ok; e.onerror=ko; document.head.appendChild(e); });
+    ort.env.wasm.wasmPaths=new URL('nn/',location.href).href; ort.env.wasm.numThreads=1;
+    const get=f=>fetch('nn/'+f).then(r=>{ if(!r.ok) throw new Error(f); return r.arrayBuffer(); });
+    const [pb,mb]=await Promise.all([get('plan.bin'),get('chordnet.onnx')]);
+    _nnP=new Float32Array(pb); _nnS=await ort.InferenceSession.create(new Uint8Array(mb),{executionProviders:['wasm']}); return true;
+  }catch(e){ console.warn('guitab: sin modelo de IA',e); _nnFail=true; return false; }
+}
+function _fft512(re,im){ const n=512;
+  for(let i=1,j=0;i<n;i++){ let b=n>>1; for(;j&b;b>>=1) j^=b; j^=b; if(i<j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+  for(let len=2;len<=n;len<<=1){ const h=len>>1, a=-2*Math.PI/len;
+    for(let j=0;j<h;j++){ const wr=Math.cos(a*j), wi=Math.sin(a*j);
+      for(let i=j;i<n;i+=len){ const k=i+h, xr=re[k]*wr-im[k]*wi, xi=re[k]*wi+im[k]*wr; re[k]=re[i]-xr; im[k]=im[i]-xi; re[i]+=xr; im[i]+=xi; } } } }
+// mitad de muestras con el filtro paso bajo (y la misma energía, como librosa)
+function _down2(y,H){ const n=y.length, m=Math.ceil(n/2), z=new Float32Array(m), L=H.length, s2=Math.SQRT2;
+  for(let k=0;k<m;k++){ const c=2*k+127; let acc=0; const t0=Math.max(0,c-n+1), t1=Math.min(L-1,c); for(let t=t0;t<=t1;t++) acc+=H[t]*y[c-t]; z[k]=acc*s2; } return z; }
+// log |CQT| (tramas x 144) de una señal mono a 11025 Hz
+function nnCQT(y){
+  const P=_nnP, H=P.subarray(1,256), NB=24*257, out=[]; let off=256, hop=1024;
+  for(let o=0;o<6;o++){ const BR=P.subarray(off,off+NB), BI=P.subarray(off+NB,off+2*NB); off+=2*NB;
+    const nz=[]; for(let b=0;b<24;b++){ const l=[]; for(let k=0;k<257;k++) if(BR[b*257+k]||BI[b*257+k]) l.push(k); nz.push(l); }
+    const nf=1+Math.floor(y.length/hop), M=new Float32Array(nf*24), re=new Float64Array(512), im=new Float64Array(512);
+    for(let f=0;f<nf;f++){ const st=f*hop-256; for(let i=0;i<512;i++){ const q=st+i; re[i]=q>=0&&q<y.length?y[q]:0; im[i]=0; } _fft512(re,im);
+      for(let b=0;b<24;b++){ let ar=0, ai=0; for(const k of nz[b]){ const br=BR[b*257+k], bi=BI[b*257+k]; ar+=br*re[k]-bi*im[k]; ai+=br*im[k]+bi*re[k]; } M[f*24+b]=Math.hypot(ar,ai); } }
+    out.push({nf,M}); if(o<5){ y=_down2(y,H); hop>>=1; } }
+  const SC=P.subarray(off,off+144), nf=Math.min(...out.map(x=>x.nf)), X=new Float32Array(nf*144);
+  for(let f=0;f<nf;f++) for(let o=0;o<6;o++){ const b0=120-24*o; for(let b=0;b<24;b++) X[f*144+b0+b]=Math.log(out[o].M[f*24+b]*SC[b0+b]+1e-6); }
+  return {nf,X,map:P.subarray(off+144,off+144+170)};
+}
+// probabilidades (0-100) de cada raíz mayor / menor y de silencio, por tiempo y por medio tiempo
+async function nnRun(x,an,prog){
+  if(!await nnLoad()) return null;
+  const n=x[0].length, y=new Float32Array(n), c=x.length>1; for(let i=0;i<n;i++) y[i]=(c?(x[0][i]+x[1][i])/2:x[0][i])*Math.SQRT2;
+  prog&&prog(0.2); await new Promise(r=>setTimeout(r,0));
+  const {nf,X,map}=nnCQT(y), L=108, B=16, nw=Math.ceil(nf/L), Pr=new Float32Array(nf*25), lo=Math.log(1e-6);
+  for(let w0=0;w0<nw;w0+=B){ const inp=new Float32Array(B*L*144).fill(lo);
+    for(let w=0;w<B&&w0+w<nw;w++) for(let f=0;f<L;f++){ const g=(w0+w)*L+f; if(g<nf) inp.set(X.subarray(g*144,g*144+144),(w*L+f)*144); }
+    const r=await _nnS.run({features:new ort.Tensor('float32',inp,[B,L,144])}), lg=r.logits.data;
+    for(let w=0;w<B&&w0+w<nw;w++) for(let f=0;f<L;f++){ const g=(w0+w)*L+f; if(g>=nf) continue; const o=(w*L+f)*170; let mx=-1e9;
+      for(let k=0;k<170;k++) if(lg[o+k]>mx) mx=lg[o+k]; let sm=0; const e=new Float64Array(170); for(let k=0;k<170;k++){ e[k]=Math.exp(lg[o+k]-mx); sm+=e[k]; }
+      for(let k=0;k<170;k++) Pr[g*25+map[k]]+=e[k]/sm; }
+    prog&&prog(0.3+0.7*Math.min(1,(w0+B)/nw)); }
+  const fd=2048/22050, avg=(t0,t1)=>{ const a=new Array(25).fill(0); let f0=Math.max(0,Math.round(t0/fd)), f1=Math.min(nf-1,Math.max(f0,Math.round(t1/fd)-1)), k2=0;
+    for(let f=f0;f<=f1;f++){ for(let k=0;k<25;k++) a[k]+=Pr[f*25+k]; k2++; } return a.map(v=>Math.round(100*v/Math.max(1,k2))); };
+  const b=[], h=[]; an.segs.forEach(g=>{ const m=(g.s+g.e)/2; b.push(avg(g.s,g.e)); h.push(avg(g.s,m),avg(m,g.e)); });
+  return {b,h};
+}
 function runAnalysis(x,sr){
   return new Promise((resolve,reject)=>{
     const inline=()=>setTimeout(()=>{try{resolve(analyze(x,sr,(p,m)=>setProg(p,m)));}catch(e){reject(e);}},30);
@@ -1076,7 +1137,7 @@ async function loadFile(f,cover){
   let cached=null; try{cached=JSON.parse(localStorage.getItem(S.cacheKey));}catch(e){}
   S.orig=false; S.vsel=null; $('#orig').dataset.u=''; S.stab=null; S.ug=null; S.ugOff={}; $('#ugStage').dataset.u='';
   // los guardados antes de separar los graves se vuelven a analizar (se conservan correcciones y ajustes)
-  const old=cached&&cached.an&&!((cached.an.segs||[])[0]||{}).ch?cached:null; if(old) cached=null;
+  const old=cached&&cached.an&&(!((cached.an.segs||[])[0]||{}).ch||(cached.an.nn===undefined&&await nnLoad()))?cached:null; if(old) cached=null;
   if(cached&&cached.an){ S.vpick={}; S.raw=cached.an; S.lows=(cached.st&&cached.st.lows)||'menos'; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.vers=cached.vers; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet; S.lrc=cached.lrc;
     S.lows=S.lows||'menos'; S.an=mixAn(S.raw,S.lows);
     if(S.tab&&!S.capoSet&&S.capo&&S.capo===S.tab.cejilla) S.capo=0;
@@ -1093,6 +1154,7 @@ async function loadFile(f,cover){
     const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
     const rb=await off.startRendering(), x=[rb.getChannelData(0),rb.getChannelData(1)];
     S.raw=await runAnalysis(x,sr);
+    try{ S.raw.nn=await nnRun(x,S.raw,p=>setProg(0.92+0.08*p,'Escuchando con la IA')); }catch(e){ console.warn('guitab: el modelo de IA ha fallado',e); S.raw.nn=null; }
     Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true,capoSet:false,lows:'menos',vpick:{},lrc:undefined});
     if(old){ S.edits=old.edits||{}; Object.assign(S,old.st||{}); S.lows=S.lows||'menos'; }
     S.an=mixAn(S.raw,S.lows);

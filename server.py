@@ -450,6 +450,10 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    # el modelo de IA: el navegador solo compila el .wasm si llega con su tipo (Windows a veces tiene otros en el registro)
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".wasm": "application/wasm", ".mjs": "text/javascript",
+                      ".js": "text/javascript", ".onnx": "application/octet-stream", ".bin": "application/octet-stream"}
+
     def do_GET(self):
         p = urllib.parse.urlparse(self.path)
         if p.path.startswith("/api/"):

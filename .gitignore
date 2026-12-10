@@ -7,3 +7,6 @@ __pycache__/
 # notas internas de diseño (impeccable)
 .impeccable/
 PRODUCT.md
+# modelo de IA y onnxruntime-web: se bajan con tools/bajar_nn.py
+nn/*
+!nn/plan.bin
