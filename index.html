@@ -191,12 +191,24 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 @media (hover:hover) and (pointer:fine){.tcol:hover .hl{fill:#1514120f}}
 .tcol.here .hl{fill:#ffd23fb3}
 .tcol.edited text{fill:var(--red)}
+/* de dónde salen los acordes; la partitura original, en su folio */
+.chip.srcchip{background:none;font:inherit;font-size:13px;line-height:inherit;padding:1px 9px;border-radius:4px;color:var(--muted)}
+.chip.srcchip.ok{color:var(--text);border-color:#4a463f}
+.chip.srcchip.ok::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fbf6a;margin:0 6px 1px 0}
+@media (hover:hover) and (pointer:fine){.chip.srcchip:hover{background:var(--floor3)}}
+#orig{background:var(--paper);color:var(--ink);padding:18px 22px 26px;box-shadow:0 14px 30px -10px #000c}
+#orig .om{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;color:var(--ink2);font-size:13.5px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #15141220}
+#orig .om b{color:var(--ink);font-weight:650}
+#orig .om a{color:var(--ink2);text-underline-offset:3px}
+#orig h4{font:22px/1 var(--marker);font-weight:400;margin:18px 0 6px}
+#orig pre{font:14px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;margin:0;white-space:pre;overflow-x:auto;tab-size:4}
+#orig pre b{font-weight:800}
 /* ajustes */
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
 .setrow .k{font-size:14px}
 .setrow .k .sub{display:block;font-size:12px;margin-top:1px;color:var(--muted)}
 .seg{display:inline-flex;background:var(--floor2);border:1px solid var(--rule);border-radius:6px;padding:2px}
-.seg button{border:0;border-radius:4px;padding:4px 10px;font-size:13px;background:none}
+.seg button{border:0;border-radius:4px;padding:4px 10px;font-size:13px;background:none;white-space:nowrap}
 .seg button.on{background:var(--paper);color:var(--ink)}
 .step{display:inline-flex;align-items:center;background:var(--floor2);border:1px solid var(--rule);border-radius:6px}
 .step button{width:30px;padding:4px 0;border:0;background:none;font-size:16px}
@@ -264,10 +276,13 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   body.inapp{overflow:hidden}
   #app{display:flex;flex-direction:column;height:calc(100vh - 52px);height:calc(100dvh - 52px)}
   .stage{padding:10px 12px 12px;flex:none}
-  .songhead{gap:10px;margin-bottom:12px}
+  .songhead{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-bottom:12px;align-items:center}
+  .songhead>div:not(.seg){display:contents}
+  #title{grid-column:1;grid-row:1}.viewseg{grid-column:2;grid-row:1}.chips{grid-column:1/-1;grid-row:2;margin:0}
+  #copyBtn{display:none}
   .songhead img{display:none}
   #title{font-size:16px}
-  .chips{gap:5px;flex-wrap:nowrap}.chip{font-size:12.5px;padding:2px 7px;white-space:nowrap}.chip .kl{display:none}
+  .chips{gap:5px}.chip{font-size:12.5px;padding:2px 7px;white-space:nowrap}.chip .kl{display:none}
   .viewseg button{padding:8px 9px;font-size:13px}
   .stage-main{gap:12px}
   /* la hoja: el acorde de ahora grande a la izquierda y el siguiente en su columna */
@@ -295,6 +310,8 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   .beat .cn{font-size:19px;left:4px}
   .beat.pass .cn{font-size:13px}
   .side{padding:18px 14px 30px}
+  #orig{padding:14px 12px 20px}
+  #orig pre{font-size:12.5px}
   .setrow{padding:9px 0;flex-wrap:wrap}
   .seg button{padding:9px 12px;font-size:14px}
   .step button{width:42px;padding:8px 0;font-size:18px}
@@ -364,7 +381,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
     <div class="songhead">
       <img id="cover" class="hidden" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=">
       <div style="min-width:0"><h1 id="title"></h1>
-        <div class="chips"><span class="chip"><span class="kl">Tonalidad </span><b id="keyLbl"></b></span><span class="chip"><span class="kl">Tempo </span><b id="bpmLbl"></b></span><span class="chip capchip hidden" id="capChip"></span></div></div>
+        <div class="chips"><span class="chip"><span class="kl">Tonalidad </span><b id="keyLbl"></b></span><span class="chip"><span class="kl">Tempo </span><b id="bpmLbl"></b></span><span class="chip capchip hidden" id="capChip"></span><button class="chip srcchip hidden" id="srcChip"></button></div></div>
       <div class="seg viewseg" id="viewSeg" title="Cambiar vista (tecla T)"><button data-v="neck">Mástil</button><button data-v="tab">Tablatura</button></div>
     </div>
     <div class="stage-main">
@@ -386,12 +403,14 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   </div>
   <div class="lower">
     <div class="sheetcol" id="sheetcol">
-      <div class="colhead"><h2>Cancionero</h2><span class="hint">Clic: saltar ahí. Clic derecho: corregir el acorde.</span><span class="sp"></span>
+      <div class="colhead"><h2>Cancionero</h2><div class="seg hidden" id="origSeg"><button data-v="0">Compases</button><button data-v="1">Original</button></div><span class="hint">Clic: saltar ahí. Clic derecho: corregir el acorde.</span><span class="sp"></span>
         <button id="resetEd" class="hidden">Quitar mis correcciones</button><button id="copyBtn">Copiar acordes</button></div>
       <div id="sheet"></div>
+      <div id="orig" class="hidden"></div>
     </div>
     <aside class="side">
       <div class="colhead"><h2>Ajustes</h2></div>
+      <div class="setrow hidden" id="tabRow"><span class="k">Partitura de internet<span class="hint sub" id="tabSub"></span></span><div class="seg" id="tabSeg"><button data-v="1">Usar</button><button data-v="0">No usar</button></div></div>
       <div class="setrow"><span class="k">Instrumento</span><div class="seg" id="instSeg"><button data-v="guitar">Guitarra</button><button data-v="piano">Piano</button></div></div>
       <div class="setrow"><span class="k">Notación</span><div class="seg" id="notSeg"><button data-v="0">C D E</button><button data-v="1">Do Re Mi</button></div></div>
       <div class="setrow"><span class="k">Tono</span><div class="step"><button id="trD">−</button><span id="trV">0</span><button id="trU">+</button></div></div>
@@ -642,7 +661,8 @@ function _viterbi(em, NS, tauAt){
   return path;
 }
 function _decodeCore(an, opt){
-  var T=Object.assign({beta:7, bw:1.0, bnon:0.6, kb:0.3, sp:0.55, side:null, bar:true, rep:1, ctx:16, K:10, thr:0.7, sig:2, half:0.6, nh:0.65, nhW:4, nhRun:8, nhSrc:'smooth', nhG:0.08, thin:0.35, thinF:0.4}, opt.tune||{});
+  var T=Object.assign({beta:7, bw:1.0, bnon:0.6, kb:0.3, sp:0.55, side:null, bar:true, rep:1, ctx:16, K:10, thr:0.7, sig:2, half:0.6, nh:0.65, nhW:4, nhRun:8, nhSrc:'smooth', nhG:0.08, thin:0.35, thinF:0.4, gp:4}, opt.tune||{});
+  var GA=opt.allow||null; // acordes de la partitura de internet (ya en el tono de la grabación): los demás cuestan mucho
   var st=_templates(opt.sevenths?['maj','min','7','m7']:['maj','min']), i, s, k;
   var S=st.length, NS=S+1, segs=an.segs, n=segs.length;
   var rmsS=segs.map(function(x){return x.rms;}).sort(function(a,b){return a-b;}), med=rmsS[rmsS.length>>1]||0;
@@ -694,7 +714,7 @@ function _decodeCore(an, opt){
   for(i=0;i<n;i++){ var c=CH[i], b=BS[i], e=new Float64Array(NS), silent=SIL[i], btop=b.indexOf(1);
     for(s=0;s<S;s++){ var X=st[s];
       e[s]=T.beta*_corr(c,X.t)+T.bw*b[X.r]-(btop>=0&&!X.tones[btop]?T.bnon:0)
-        +(opt.key&&_diatonic(X.r,X.q,opt.key)?T.kb:0)-(X.q==='7'||X.q==='m7'?T.sp:0)-(silent?8:0); }
+        +(opt.key&&_diatonic(X.r,X.q,opt.key)?T.kb:0)-(X.q==='7'||X.q==='m7'?T.sp:0)-(silent?8:0)-(GA&&!GA[X.r+':'+X.q]?T.gp:0); }
     e[S]=silent?4:(NH[i]?40:-1.5);
     em[i]=e; }
   var path=_viterbi(em,NS,function(){return tau0;}), ph=0, bpb=opt.bpb||4;
@@ -706,6 +726,39 @@ function _decodeCore(an, opt){
     path=_viterbi(em,NS,function(j){ var pos=((j-ph)%bpb+bpb)%bpb; return pos===0?tau0*0.45:(bpb===4&&pos===2?tau0*T.half:tau0*1.25); });
   }
   return {path:path, st:st, S:S, NS:NS, a:a, NB:NB, SIL:SIL, NH:NH, tau0:tau0, T:T, ph:ph};
+}
+// ---- partituras de internet: "[ch]Cadd9[/ch]" -> {r:0,q:'maj'}
+var _PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function parseChord(name){
+  var m=/^\s*([A-G])([#b]?)([^\/\s]*)/.exec(name||''); if(!m) return null;
+  var r=(_PC[m[1]]+(m[2]==='#'?1:m[2]==='b'?11:0))%12, x=m[3], q;
+  if(/^(maj|M|Δ)/.test(x)) q='maj';
+  else if(/^(m|min|-)/.test(x)) q=/^(m|min|-)(7|9|11|13)/.test(x)?'m7':'min';
+  else if(/^(dim|°|o)/.test(x)) q='min';
+  else if(/^(7|9|11|13)/.test(x)) q='7';
+  else if(/^5/.test(x)) q='5';
+  else q='maj';
+  return {r:r,q:q};
+}
+function tabChords(text){ var out=[], re=/\[ch\]([^\[]+)\[\/ch\]/g, m; while((m=re.exec(text||''))) { var c=parseChord(m[1]); if(c) out.push(c); } return out; }
+// prueba la partitura en los 12 tonos y se queda con el que mejor encaja con el audio (cejilla, afinación medio tono abajo...)
+// fit = cuánto se parece cada tiempo al mejor acorde de la partitura, frente al mejor acorde de todos (1 = igual de bien)
+function guideFit(an, chords, sevenths){
+  var qs=sevenths?['maj','min','7','m7']:['maj','min'], st=_templates(qs), segs=an.segs, n=segs.length, i, s, k;
+  if(!n||!chords.length) return null;
+  var want={}; chords.forEach(function(c){ var l=c.q==='5'?['maj','min']:!sevenths?[c.q==='7'?'maj':c.q==='m7'?'min':c.q]:(c.q==='7'?['7','maj']:c.q==='m7'?['m7','min']:[c.q]);
+    l.forEach(function(q){ want[c.r+':'+q]=1; }); });
+  var rms=segs.map(function(x){return x.rms;}).sort(function(a,b){return a-b;}), med=rms[rms.length>>1]||0, C=[];
+  for(i=0;i<n;i++){ if(segs[i].rms<0.15*med) continue; var c=segs[i].c.slice(); if(_zn(c)<1e-6) continue;
+    C.push(st.map(function(X){return _corr(c,X.t);})); }
+  if(!C.length) return null;
+  var free=0; C.forEach(function(row){ free+=Math.max.apply(null,row); }); free/=C.length;
+  var best=null;
+  for(k=0;k<12;k++){ var idx=[]; st.forEach(function(X,j){ if(want[((X.r-k)%12+12)%12+':'+X.q]) idx.push(j); });
+    var sc=0; C.forEach(function(row){ var m=-9; for(var j=0;j<idx.length;j++) if(row[idx[j]]>m) m=row[idx[j]]; sc+=m; }); sc/=C.length;
+    if(!best||sc>best.sc) best={k:k,sc:sc,idx:idx}; }
+  var allow={}; best.idx.forEach(function(j){ allow[st[j].r+':'+st[j].q]=1; });
+  return {k:best.k, fit:best.sc/free, allow:allow, n:best.idx.length};
 }
 function decodeChords(an, opt){
   if(!an.segs.length) return [];
@@ -738,7 +791,7 @@ function decodeFine(an, opt){
       var bwS=(s===bp||!F.bnb)?F.bwF:F.bwF*F.bnb;
       e[s]=F.betaF*_corr(c,X.t)+bwS*b[X.r]-(btop>=0&&!X.tones[btop]?bwS*0.6:0)-(bp!==S&&s!==bp&&st[bp].r===X.r?F.par:0)
         +(opt.key&&_diatonic(X.r,X.q,opt.key)?F.kbF:0)-(X.q==='7'||X.q==='m7'?R.T.sp:0)-(silent?8:0)
-        +(s===bp?F.bias:0)+(s!==bp&&(near(X.r,bp)||near(X.r,nextB)||near(X.r,prevB))?F.step:0); }
+        +(s===bp?F.bias:0)+(s!==bp&&(near(X.r,bp)||near(X.r,nextB)||near(X.r,prevB))?F.step:0)-(opt.allow&&!opt.allow[X.r+':'+X.q]?R.T.gp:0); }
     e[S]=(silent?4:(R.NH[u>>1]?40:-1.5))+(bp===S?F.bias:0);
     em[u]=e; }
   var path=_viterbi(em,NS,function(){return F.tauF;});
@@ -965,7 +1018,11 @@ async function loadFile(f,cover){
   try{ Object.keys(localStorage).filter(k=>/^acordes:v[123]:/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   S.name=f.name.replace(/\.[^.]+$/,''); S.cacheKey='acordes:v4:'+f.name+':'+f.size;
   let cached=null; try{cached=JSON.parse(localStorage.getItem(S.cacheKey));}catch(e){}
-  if(cached&&cached.an){ S.an=cached.an; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); return startApp(); }
+  S.orig=false;
+  if(cached&&cached.an){ S.an=cached.an; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.useTab=cached.useTab!==false; applyTab(false);
+    if(S.tab===undefined){ const key=S.cacheKey; fetchTab(S.name).then(t=>{ if(t===undefined||S.cacheKey!==key) return; S.tab=t; applyTab(true); recompute(); }); }
+    return startApp(); }
+  const tabP=fetchTab(S.name);
   try{
     const ab=await f.arrayBuffer();
     setProg(0.01,'Abriendo el audio');
@@ -975,13 +1032,14 @@ async function loadFile(f,cover){
     const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
     const rb=await off.startRendering(), x=[rb.getChannelData(0),rb.getChannelData(1)];
     S.an=await runAnalysis(x,sr);
-    Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4});
+    Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true});
+    setProg(1,'Mirando si hay partitura en internet'); S.tab=await tabP; applyTab(true);
     save(); startApp();
   }catch(err){ console.error(err); show('home'); $('#err').textContent='No he podido leer este archivo. Prueba con un MP3, WAV o M4A.'; }
 }
 // caché de análisis: si no cabe, borra solo las canciones que llevas más tiempo sin abrir, de una en una
 function save(){
-  const v=JSON.stringify({an:S.an,edits:S.edits,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb}});
+  const v=JSON.stringify({an:S.an,edits:S.edits,tab:S.tab,useTab:S.useTab,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb}});
   let lru; try{ lru=JSON.parse(localStorage.getItem('acordes:lru')||'[]'); }catch(e){ lru=[]; }
   lru=lru.filter(k=>k!==S.cacheKey);
   const others=Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey);
@@ -992,8 +1050,22 @@ function save(){
 }
 function startApp(){ S.key=estimateKey(S.an); show('app'); recompute(); $('#sheetcol').scrollTop=0; $('.lower').scrollTop=0;
   if(TOUCH&&!localStorage.getItem('acordes:tip')){ try{localStorage.setItem('acordes:tip','1');}catch(e){} setTimeout(()=>toast('Toca un compás para saltar ahí; mantén pulsado para corregirlo',4500),900); } }
+/* ---------- partitura de internet ----------
+   Si la canción está en Ultimate Guitar, el análisis solo se fía de sus acordes (en el tono de la grabación) y los coloca
+   en el tiempo con el audio. Si no hay partitura, o no encaja con lo que suena, se analiza como siempre. */
+const fetchTab=name=>hasServer&&name?api('/api/tab?name='+encodeURIComponent(name)).then(r=>r.ok?r.json():{tab:undefined}).then(d=>d.tab).catch(()=>undefined):Promise.resolve(undefined);
+function applyTab(first){
+  S.guide=null; S.tabC=S.tab?tabChords(S.tab.texto):null;
+  if(!S.tab||!S.tabC.length) return;
+  const g=guideFit(S.an,S.tabC,S.sevenths);
+  S.guide=g&&g.fit>=0.85?{k:g.k,fit:g.fit}:{bad:true};
+  // la partitura lleva cejilla y el tono de la grabación es justo ese: con la misma cejilla, los acordes se leen igual que en la partitura
+  if(first&&!S.guide.bad&&S.tab.cejilla&&S.guide.k===S.tab.cejilla&&!S.capo) S.capo=S.tab.cejilla;
+}
+const guided=()=>!!(S.useTab&&S.guide&&!S.guide.bad);
 function recompute(){
-  const fine=decodeFine(S.an,{sevenths:S.sevenths,sens:S.sens,key:S.key,bpb:S.bpb});
+  const allow=guided()?guideFit(S.an,S.tabC,S.sevenths).allow:null;
+  const fine=decodeFine(S.an,{sevenths:S.sevenths,sens:S.sens,key:S.key,bpb:S.bpb,allow});
   S.U=fine.units;
   S.seq=fine.seq.map((c,i)=>{ const e=S.edits[i]; return e===undefined?c:(e==='N'?null:e); });
   const sc=new Array(S.bpb).fill(0); for(let i=2;i<S.seq.length;i+=2) if(!sameC(S.seq[i],S.seq[i-1])) sc[(i>>1)%S.bpb]++;
@@ -1012,6 +1084,13 @@ function renderAll(){
   $('#keyLbl').textContent=noteName(kr,kf)+(S.key.minor?' menor':' mayor');
   $('#bpmLbl').textContent=S.an.bpm+' bpm';
   $('#capChip').classList.toggle('hidden',!(S.capo&&S.inst==='guitar')); $('#capChip').textContent='Cejilla en el '+S.capo;
+  const sc=$('#srcChip'), T=S.tab; sc.classList.toggle('hidden',T===undefined); sc.classList.toggle('ok',guided());
+  sc.innerHTML=!T?'Sin partitura en internet':S.guide&&S.guide.bad?'Partitura de internet: no encaja':guided()?'<span class="kl">Acordes de </span>'+esc(T.fuente):'Partitura sin usar';
+  sc.title=!T?'No está en Ultimate Guitar: los acordes salen solo del audio':S.guide&&S.guide.bad?'La partitura de '+T.fuente+' no se parece a lo que suena; los acordes salen del audio':guided()?T.fuente+': '+String(T.nota).replace('.',',')+' de 5, '+T.votos.toLocaleString('es')+' votos. Pulsa para verla':'Pulsa para verla';
+  $('#origSeg').classList.toggle('hidden',!T); $$('#origSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.orig?'1':'0')));
+  $('#tabRow').classList.toggle('hidden',!(T&&S.guide&&!S.guide.bad)); $$('#tabSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.useTab?'1':'0')));
+  if(T) $('#tabSub').textContent=T.fuente+', '+T.votos.toLocaleString('es')+' votos';
+  $('#sheet').classList.toggle('hidden',!!S.orig); $('#orig').classList.toggle('hidden',!S.orig); if(S.orig) renderOrig();
   $$('#instSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.inst));
   $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view)); $('#viewSeg').classList.toggle('hidden',S.inst!=='guitar');
   $$('#notSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.latin?'1':'0')));
@@ -1107,7 +1186,7 @@ S.follow=true;
 // lo que se desplaza depende del ancho: en el ordenador, la columna del cancionero; en el móvil, toda la parte de abajo
 function scroller(el){ for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){ const o=getComputedStyle(p).overflowY; if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight) return p; } return document.scrollingElement; }
 function followRow(el){
-  if(audio.paused||!S.follow) return;
+  if(audio.paused||!S.follow||S.orig) return;
   const col=scroller(el), top=col===document.scrollingElement?0:col.getBoundingClientRect().top, r=el.getBoundingClientRect();
   const box={top};
   const want=r.top-box.top-(tabMode()?8:14);
@@ -1135,6 +1214,16 @@ function tick(force){
 // compases por fila según el sitio: cada medio tiempo necesita unos 36 px para que no se pisen los nombres
 function sheetCols(){ const w=$('#sheet').clientWidth||$('#sheetcol').clientWidth-44; $('#sheet').style.gridTemplateColumns=`repeat(${Math.max(2,Math.min(4,Math.floor(w/(36*UB()))))},1fr)`; }
 let rzT=null; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(S.an&&!$('#app').classList.contains('hidden')&&!tabMode()) renderAll(); },120); });
+
+// la partitura original tal cual: secciones a rotulador, acordes y letra en letra de ancho fijo para que cuadren
+function renderOrig(){ const T=S.tab; if(!T||$('#orig').dataset.u===T.url) return; $('#orig').dataset.u=T.url;
+  const body=esc(T.texto).replace(/\[\/?tab\]/g,'').split('\n').map(l=>{ const h=/^\s*\[([^\]\[]{1,40})\]\s*$/.exec(l); return h&&!/\[ch\]/.test(l)?'\u0000'+h[1]:l; }).join('\n')
+    .replace(/\[ch\]([^\[]*)\[\/ch\]/g,'<b>$1</b>').split('\u0000').map((part,i)=>{ if(!i) return part.trim()?`<pre>${part.replace(/^\n+|\s+$/g,'')}</pre>`:'';
+      const nl=part.indexOf('\n'), h=nl<0?part:part.slice(0,nl), rest=nl<0?'':part.slice(nl+1).replace(/^\n+|\s+$/g,''); return `<h4>${h}</h4>`+(rest?`<pre>${rest}</pre>`:''); }).join('');
+  $('#orig').innerHTML=`<div class="om"><span><b>${esc(T.artista)} - ${esc(T.cancion)}</b></span>${T.cejilla?`<span>Cejilla en el ${T.cejilla}</span>`:''}<span>${String(T.nota).replace('.',',')} de 5, ${T.votos.toLocaleString('es')} votos</span><a href="${esc(T.url)}" target="_blank" rel="noopener">Verla en ${esc(T.fuente)}</a></div>${body}`; }
+$('#origSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.orig=b.dataset.v==='1'; renderAll(); };
+$('#srcChip').onclick=()=>{ if(!S.tab) return; S.orig=true; renderAll(); $('#sheetcol').scrollIntoView({block:'start',behavior:'smooth'}); };
+$('#tabSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.useTab=b.dataset.v==='1'; recompute(); toast(S.useTab?'Acordes guiados por la partitura':'Acordes sacados solo del audio'); };
 
 /* ---------- controles ---------- */
 $('#drop').onclick=()=>$('#file').click();

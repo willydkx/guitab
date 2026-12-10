@@ -11,6 +11,9 @@ import re
 import secrets
 import sys
 import threading
+import time
+import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -271,6 +274,110 @@ def conseguir_audio(params):
     return ruta, nombre or titulos.get(vid) or "Canción", vid
 
 
+# ---------------------------------------------------------------- partituras de Ultimate Guitar
+# Una búsqueda por canción, solo cuando se abre, y guardada: así no se repite (tampoco cuando no hay nada).
+_tabs_path = os.path.join(DATA_DIR, "partituras.json")
+_tabs_lock = threading.Lock()
+RUIDO = re.compile(r"\s*[\(\[][^\)\]]*[\)\]]")  # (Official Video), [Lyrics], (feat. X)...
+COLA = re.compile(r"\s+-\s+(remaster(ed)?|live|en vivo|ac[uú]stic|single|radio edit|version|versi[oó]n).*$", re.I)
+FEAT = re.compile(r"\s+(feat\.?|ft\.?|featuring|con)\s+.*$", re.I)
+
+
+def _norm(t):
+    t = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "", t)
+
+
+def _limpiar(nombre):
+    """'The Beatles - Let It Be (Official Video) [Remastered]' -> [('The Beatles', 'Let It Be'), ...]"""
+    t = RUIDO.sub("", nombre or "").replace("_", " ").strip()
+    t = re.sub(r"\s+-\s+Topic$", "", t)
+    partes = [FEAT.sub("", COLA.sub("", x)).strip() for x in re.split(r"\s+[-–|]\s+", t) if x.strip()]
+    partes = [x for i, x in enumerate(partes) if x and (i == 0 or _norm(x) != _norm(partes[i - 1]))]  # "The Beatles - The Beatles - ..."
+    if len(partes) >= 2:
+        return [(partes[0], partes[1]), (partes[1], partes[0])]  # a veces es "Canción - Artista"
+    return [("", partes[0])] if partes else []
+
+
+def _ug_datos(url):
+    try:
+        _, page = leer(url, UA)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:  # su buscador contesta 404 cuando no encuentra nada
+            return {}
+        raise
+    m = re.search(r'class="js-store" data-content="([^"]+)"', page)
+    if not m:
+        raise Fallo("Ultimate Guitar no ha contestado bien.")
+    return json.loads(html.unescape(m.group(1)))["store"]["page"]["data"]
+
+
+def _ug_buscar(artista, titulo):
+    q = f"{artista} {titulo}".strip()
+    datos = _ug_datos("https://www.ultimate-guitar.com/search.php?" + urllib.parse.urlencode({"search_type": "title", "value": q}))
+    nt, na = _norm(titulo), _norm(artista)
+    mejor = None
+    for r in datos.get("results") or []:
+        if r.get("type") != "Chords" or not r.get("tab_url", "").startswith("https://tabs.ultimate-guitar.com/"):
+            continue
+        st, sa = _norm(r.get("song_name")), _norm(r.get("artist_name"))
+        if not (st == nt or (len(nt) >= 4 and (st.startswith(nt) or nt.startswith(st))) or (not na and len(st) >= 4 and st in nt)):
+            continue
+        if na and not (sa == na or sa in na or na in sa):
+            continue
+        if not na and len(_norm(q)) > len(nt) and sa not in _norm(q):  # "Luis Fonsi Despacito": el artista va dentro
+            continue
+        nota = (r.get("votes") or 0) * (r.get("rating") or 0)
+        if not mejor or nota > mejor[0]:
+            mejor = (nota, r)
+    return mejor[1] if mejor else None
+
+
+def buscar_partitura(nombre):
+    """Busca los acordes de la canción en Ultimate Guitar (la versión con más votos). None si no hay."""
+    clave = _norm(nombre)
+    if not clave:
+        return None
+    with _tabs_lock:
+        try:
+            with open(_tabs_path, encoding="utf-8") as f:
+                cache = json.load(f)
+        except Exception:  # noqa: BLE001
+            cache = {}
+    hit = cache.get(clave)
+    if hit and (hit.get("tab") or time.time() - hit.get("t", 0) < 7 * 86400):
+        return hit.get("tab")
+    r = None
+    for artista, titulo in _limpiar(nombre):
+        r = _ug_buscar(artista, titulo)
+        if r:
+            break
+    tab = None
+    if r:
+        d = _ug_datos(r["tab_url"])
+        wiki = ((d.get("tab_view") or {}).get("wiki_tab") or {}).get("content") or ""
+        meta = (d.get("tab_view") or {}).get("meta") or {}
+        if "[ch]" in wiki:
+            capo = meta.get("capo")
+            tab = {
+                "fuente": "Ultimate Guitar", "url": r["tab_url"],
+                "cancion": r.get("song_name", ""), "artista": r.get("artist_name", ""),
+                "votos": r.get("votes") or 0, "nota": round(r.get("rating") or 0, 1),
+                "cejilla": capo if isinstance(capo, int) else 0,
+                "texto": wiki[:60000],
+            }
+    with _tabs_lock:
+        try:
+            with open(_tabs_path, encoding="utf-8") as f:
+                cache = json.load(f)
+        except Exception:  # noqa: BLE001
+            cache = {}
+        cache[clave] = {"t": time.time(), "tab": tab}
+        with open(_tabs_path, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False)
+    return tab
+
+
 # ---------------------------------------------------------------- HTTP
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
@@ -294,6 +401,8 @@ class Handler(SimpleHTTPRequestHandler):
                         return self.json(200, {"items": []})
                     items = buscar_apple(texto) if q.get("src") != "yt" else buscar_yt(texto)
                     return self.json(200, {"items": items})
+                if p.path == "/api/tab":
+                    return self.json(200, {"tab": buscar_partitura((q.get("name") or "")[:300])})
                 if p.path == "/api/audio":
                     ruta, titulo, vid = conseguir_audio(q)
                     with open(ruta, "rb") as f:

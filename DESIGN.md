@@ -33,6 +33,8 @@ The timeline is the only place with one hue per chord (hsl at 34% saturation, 38
   - Beat dots in ink.
   - "Luego" with the next chord and "en N tiempos".
 - **Songbook:** one paper sheet with bars. The current half-beat gets the highlighter with no transition: it jumps on the beat. Corrections are shown in red, underlined.
+- **Source chip:** next to key and tempo, says where the chords come from: "Acordes de Ultimate Guitar" with a small green dot when the sheet guides the analysis, or "Sin partitura en internet" / "no encaja" in muted grey. Clicking it opens the original. Not yellow: yellow stays for "you are here".
+- **Original sheet (`#orig`):** the internet chord sheet on its own paper sheet, under a "Compases / Original" switch in the songbook. Section names in marker; chords and lyrics in a monospace face so the chords stay over their syllable (alignment is the data here); a meta line with capo, rating and a link to the source.
 - **Fretboard:** dark wood, fingers in highlighter yellow, root in red with its note name, next chord outlined in a yellow dashed line.
 
 ## Motion
