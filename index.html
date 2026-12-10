@@ -1019,8 +1019,10 @@ async function loadFile(f,cover){
   S.name=f.name.replace(/\.[^.]+$/,''); S.cacheKey='acordes:v4:'+f.name+':'+f.size;
   let cached=null; try{cached=JSON.parse(localStorage.getItem(S.cacheKey));}catch(e){}
   S.orig=false;
-  if(cached&&cached.an){ S.an=cached.an; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.useTab=cached.useTab!==false; applyTab(false);
-    if(S.tab===undefined){ const key=S.cacheKey; fetchTab(S.name).then(t=>{ if(t===undefined||S.cacheKey!==key) return; S.tab=t; applyTab(true); recompute(); }); }
+  if(cached&&cached.an){ S.an=cached.an; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet;
+    if(S.tab&&!S.capoSet&&S.capo&&S.capo===S.tab.cejilla) S.capo=0;
+    applyTab();
+    if(S.tab===undefined){ const key=S.cacheKey; fetchTab(S.name).then(t=>{ if(t===undefined||S.cacheKey!==key) return; S.tab=t; applyTab(); recompute(); }); }
     return startApp(); }
   const tabP=fetchTab(S.name);
   try{
@@ -1032,14 +1034,14 @@ async function loadFile(f,cover){
     const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
     const rb=await off.startRendering(), x=[rb.getChannelData(0),rb.getChannelData(1)];
     S.an=await runAnalysis(x,sr);
-    Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true});
-    setProg(1,'Mirando si hay partitura en internet'); S.tab=await tabP; applyTab(true);
+    Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true,capoSet:false});
+    setProg(1,'Mirando si hay partitura en internet'); S.tab=await tabP; applyTab();
     save(); startApp();
   }catch(err){ console.error(err); show('home'); $('#err').textContent='No he podido leer este archivo. Prueba con un MP3, WAV o M4A.'; }
 }
 // caché de análisis: si no cabe, borra solo las canciones que llevas más tiempo sin abrir, de una en una
 function save(){
-  const v=JSON.stringify({an:S.an,edits:S.edits,tab:S.tab,useTab:S.useTab,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb}});
+  const v=JSON.stringify({an:S.an,edits:S.edits,tab:S.tab,useTab:S.useTab,capoSet:S.capoSet,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb}});
   let lru; try{ lru=JSON.parse(localStorage.getItem('acordes:lru')||'[]'); }catch(e){ lru=[]; }
   lru=lru.filter(k=>k!==S.cacheKey);
   const others=Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey);
@@ -1054,13 +1056,11 @@ function startApp(){ S.key=estimateKey(S.an); show('app'); recompute(); $('#shee
    Si la canción está en Ultimate Guitar, el análisis solo se fía de sus acordes (en el tono de la grabación) y los coloca
    en el tiempo con el audio. Si no hay partitura, o no encaja con lo que suena, se analiza como siempre. */
 const fetchTab=name=>hasServer&&name?api('/api/tab?name='+encodeURIComponent(name)).then(r=>r.ok?r.json():{tab:undefined}).then(d=>d.tab).catch(()=>undefined):Promise.resolve(undefined);
-function applyTab(first){
+function applyTab(){
   S.guide=null; S.tabC=S.tab?tabChords(S.tab.texto):null;
   if(!S.tab||!S.tabC.length) return;
   const g=guideFit(S.an,S.tabC,S.sevenths);
   S.guide=g&&g.fit>=0.85?{k:g.k,fit:g.fit}:{bad:true};
-  // la partitura lleva cejilla y el tono de la grabación es justo ese: con la misma cejilla, los acordes se leen igual que en la partitura
-  if(first&&!S.guide.bad&&S.tab.cejilla&&S.guide.k===S.tab.cejilla&&!S.capo) S.capo=S.tab.cejilla;
 }
 const guided=()=>!!(S.useTab&&S.guide&&!S.guide.bad);
 function recompute(){
@@ -1101,7 +1101,7 @@ function renderAll(){
   const rr=runs(); let best=0, costs=[];
   for(let c=0;c<=7;c++){ let k=0; rr.forEach(r=>{ if(r.c) k+=(r.e-r.s)*difficulty(r.c.r+S.transpose-c,r.c.q); }); costs.push(k); if(k<costs[best]) best=c; }
   const sug=$('#capSug'); if(S.inst==='guitar') sug.classList.toggle('hidden',!(best!==S.capo&&costs[best]<costs[S.capo]*0.8));
-  sug.textContent=best?`Más fácil con cejilla en el ${best}: pulsa para ponerla`:'Más fácil sin cejilla: pulsa para quitarla'; sug.onclick=()=>{S.capo=best;renderAll();save();};
+  sug.textContent=best?`Más fácil con cejilla en el ${best}: pulsa para ponerla`:'Más fácil sin cejilla: pulsa para quitarla'; sug.onclick=()=>{S.capo=best;S.capoSet=true;renderAll();save();};
   const tl=$('#timeline'); tl.querySelectorAll('.blk').forEach(e=>e.remove());
   rr.forEach(r=>{ const d=document.createElement('div'); d.className='blk'; d.style.left=(r.s/S.an.dur*100)+'%'; d.style.width=((r.e-r.s)/S.an.dur*100)+'%';
     d.style.background=color(r.c); if(r.e-r.s>S.an.dur/70) d.textContent=label(r.c); d.title=label(r.c)+'  '+fmt(r.s); tl.insertBefore(d,$('#played')); });
@@ -1327,7 +1327,7 @@ $('#sevSeg').onclick=e=>{const b=e.target.closest('button'); if(b){S.sevenths=b.
 $('#bpbSeg').onclick=e=>{const b=e.target.closest('button'); if(b){S.bpb=+b.dataset.v; recompute();}};
 $('#sens').onchange=e=>{S.sens=+e.target.value; recompute();};
 $('#trD').onclick=()=>{S.transpose=Math.max(-11,S.transpose-1);renderAll();save();}; $('#trU').onclick=()=>{S.transpose=Math.min(11,S.transpose+1);renderAll();save();};
-$('#caD').onclick=()=>{S.capo=Math.max(0,S.capo-1);renderAll();save();}; $('#caU').onclick=()=>{S.capo=Math.min(9,S.capo+1);renderAll();save();};
+$('#caD').onclick=()=>{S.capo=Math.max(0,S.capo-1);S.capoSet=true;renderAll();save();}; $('#caU').onclick=()=>{S.capo=Math.min(9,S.capo+1);S.capoSet=true;renderAll();save();};
 $('#resetEd').onclick=()=>{S.edits={}; recompute(); toast('Correcciones quitadas');};
 $('#copyBtn').onclick=()=>{
   if(tabMode()){ let t=S.name+'\n'+(S.capo?'Cejilla en el '+S.capo+'\n':'')+'\n'+asciiTab(); navigator.clipboard.writeText(t).then(()=>toast('Tablatura copiada'),()=>toast('No he podido copiar')); return; }
