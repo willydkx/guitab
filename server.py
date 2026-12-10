@@ -312,13 +312,17 @@ def _ug_datos(url):
     return json.loads(html.unescape(m.group(1)))["store"]["page"]["data"]
 
 
+# lo que es texto (Guitar Pro, Power y los vídeos solo se ven con su reproductor)
+TIPOS = {"Chords": "acordes", "Tabs": "tab", "Bass Tabs": "bajo", "Ukulele Chords": "ukelele"}
+
+
 def _ug_buscar(artista, titulo):
     q = f"{artista} {titulo}".strip()
     datos = _ug_datos("https://www.ultimate-guitar.com/search.php?" + urllib.parse.urlencode({"search_type": "title", "value": q}))
     nt, na = _norm(titulo), _norm(artista)
-    mejor = None
+    todas = []
     for r in datos.get("results") or []:
-        if r.get("type") != "Chords" or not r.get("tab_url", "").startswith("https://tabs.ultimate-guitar.com/"):
+        if r.get("type") not in TIPOS or not r.get("tab_url", "").startswith("https://tabs.ultimate-guitar.com/"):
             continue
         st, sa = _norm(r.get("song_name")), _norm(r.get("artist_name"))
         if not (st == nt or (len(nt) >= 4 and (st.startswith(nt) or nt.startswith(st))) or (not na and len(st) >= 4 and st in nt)):
@@ -327,17 +331,25 @@ def _ug_buscar(artista, titulo):
             continue
         if not na and len(_norm(q)) > len(nt) and sa not in _norm(q):  # "Luis Fonsi Despacito": el artista va dentro
             continue
-        nota = (r.get("votes") or 0) * (r.get("rating") or 0)
-        if not mejor or nota > mejor[0]:
-            mejor = (nota, r)
-    return mejor[1] if mejor else None
+        todas.append(r)
+    return todas
+
+
+def _peso(r):
+    return (r.get("votes") or 0) * (r.get("rating") or 0)
+
+
+def _version(r):
+    return {"url": r["tab_url"], "tipo": TIPOS[r["type"]], "parte": (r.get("part") or "").strip().lower(),
+            "votos": r.get("votes") or 0, "nota": round(r.get("rating") or 0, 1),
+            "cancion": r.get("song_name", ""), "artista": r.get("artist_name", "")}
 
 
 def buscar_partitura(nombre):
     """Busca los acordes de la canción en Ultimate Guitar (la versión con más votos). None si no hay."""
     clave = _norm(nombre)
     if not clave:
-        return None
+        return None, []
     with _tabs_lock:
         try:
             with open(_tabs_path, encoding="utf-8") as f:
@@ -345,37 +357,52 @@ def buscar_partitura(nombre):
         except Exception:  # noqa: BLE001
             cache = {}
     hit = cache.get(clave)
-    if hit and (hit.get("tab") or time.time() - hit.get("t", 0) < 7 * 86400):
-        return hit.get("tab")
-    r = None
+    if hit and "versiones" in hit and (hit.get("tab") or time.time() - hit.get("t", 0) < 7 * 86400):
+        return hit.get("tab"), hit["versiones"]
+    todas = []
     for artista, titulo in _limpiar(nombre):
-        r = _ug_buscar(artista, titulo)
-        if r:
+        todas = _ug_buscar(artista, titulo)
+        if todas:
             break
+    todas.sort(key=_peso, reverse=True)
+    versiones = [_version(r) for r in todas][:80]
     tab = None
-    if r:
-        d = _ug_datos(r["tab_url"])
-        wiki = ((d.get("tab_view") or {}).get("wiki_tab") or {}).get("content") or ""
-        meta = (d.get("tab_view") or {}).get("meta") or {}
-        if "[ch]" in wiki:
-            capo = meta.get("capo")
-            tab = {
-                "fuente": "Ultimate Guitar", "url": r["tab_url"],
-                "cancion": r.get("song_name", ""), "artista": r.get("artist_name", ""),
-                "votos": r.get("votes") or 0, "nota": round(r.get("rating") or 0, 1),
-                "cejilla": capo if isinstance(capo, int) else 0,
-                "texto": wiki[:60000],
-            }
+    acordes = [r for r in todas if r["type"] == "Chords"]
+    if acordes:
+        r = acordes[0]
+        t = texto_partitura(r["tab_url"])
+        if "[ch]" in t["texto"]:
+            tab = dict(_version(r), fuente="Ultimate Guitar", **t)
     with _tabs_lock:
         try:
             with open(_tabs_path, encoding="utf-8") as f:
                 cache = json.load(f)
         except Exception:  # noqa: BLE001
             cache = {}
-        cache[clave] = {"t": time.time(), "tab": tab}
+        cache[clave] = {"t": time.time(), "tab": tab, "versiones": versiones}
         with open(_tabs_path, "w", encoding="utf-8") as f:
             json.dump(cache, f, ensure_ascii=False)
-    return tab
+    return tab, versiones
+
+
+_textos = {}  # url -> texto, mientras el programa está abierto
+
+
+def texto_partitura(url):
+    """El texto de una versión concreta de Ultimate Guitar (acordes o tablatura)."""
+    if not re.match(r"^https://tabs\.ultimate-guitar\.com/tab/[\w\-/]+$", url or ""):
+        raise Fallo("Esa dirección no es de una partitura.")
+    if url not in _textos:
+        d = _ug_datos(url).get("tab_view") or {}
+        meta = d.get("meta") or {}
+        capo = meta.get("capo")
+        afin = (meta.get("tuning") or {}).get("value") or ""
+        _textos[url] = {"texto": ((d.get("wiki_tab") or {}).get("content") or "")[:80000],
+                        "cejilla": capo if isinstance(capo, int) else 0,
+                        "afinacion": "" if afin in ("", "E A D G B E", "E A D G") else afin, "tono": meta.get("tonality") or ""}
+        if len(_textos) > 60:
+            _textos.pop(next(iter(_textos)))
+    return _textos[url]
 
 
 # ---------------------------------------------------------------- HTTP
@@ -402,7 +429,10 @@ class Handler(SimpleHTTPRequestHandler):
                     items = buscar_apple(texto) if q.get("src") != "yt" else buscar_yt(texto)
                     return self.json(200, {"items": items})
                 if p.path == "/api/tab":
-                    return self.json(200, {"tab": buscar_partitura((q.get("name") or "")[:300])})
+                    tab, versiones = buscar_partitura((q.get("name") or "")[:300])
+                    return self.json(200, {"tab": tab, "versiones": versiones})
+                if p.path == "/api/tabtxt":
+                    return self.json(200, texto_partitura(q.get("url") or ""))
                 if p.path == "/api/audio":
                     ruta, titulo, vid = conseguir_audio(q)
                     with open(ruta, "rb") as f:

@@ -197,7 +197,20 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .chip.srcchip.ok::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fbf6a;margin:0 6px 1px 0}
 @media (hover:hover) and (pointer:fine){.chip.srcchip:hover{background:var(--floor3)}}
 #orig{background:var(--paper);color:var(--ink);padding:18px 22px 26px;box-shadow:0 14px 30px -10px #000c}
-#orig .om{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;color:var(--ink2);font-size:13.5px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #15141220}
+#orig .tbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid #15141224}
+#orig .pgrp{display:flex;align-items:center;gap:8px;min-width:0}
+#orig .pk{font-size:12.5px;font-weight:650;color:var(--ink2)}
+#orig .pseg{display:flex;flex-wrap:wrap;gap:4px}
+#orig .pseg>*{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13.5px;color:var(--ink);background:none;border:1px solid #1514123a;border-radius:4px;padding:4px 10px;text-decoration:none;cursor:pointer;white-space:nowrap}
+#orig .pseg>.on{background:var(--ink);color:var(--paper);border-color:var(--ink);cursor:default}
+#orig .pseg .n{font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+#orig .pseg>.on .n{color:#f6f4eeb0}
+@media (hover:hover) and (pointer:fine){#orig .pseg>:not(.on):hover{background:var(--paper2)}}
+#orig .pseg>:focus-visible,#orig select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#orig select{font:inherit;font-size:13.5px;color:var(--ink);background:var(--paper);border:1px solid #1514123a;border-radius:4px;padding:4px 8px;max-width:100%;font-variant-numeric:tabular-nums}
+#orig .oload{color:var(--ink2);margin:8px 0}
+#orig .oload a{color:var(--ink)}
+#orig .om{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;color:var(--ink2);font-size:13.5px;margin-bottom:12px}
 #orig .om b{color:var(--ink);font-weight:650}
 #orig .om a{color:var(--ink2);text-underline-offset:3px}
 #orig h4{font:22px/1 var(--marker);font-weight:400;margin:18px 0 6px}
@@ -312,6 +325,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   .side{padding:18px 14px 30px}
   #orig{padding:14px 12px 20px}
   #orig pre{font-size:12.5px}
+  #orig .tbar{gap:10px}#orig .pgrp{flex-wrap:wrap}#orig label.pgrp{width:100%}#orig select{flex:1}
   .setrow{padding:9px 0;flex-wrap:wrap}
   .seg button{padding:9px 12px;font-size:14px}
   .step button{width:42px;padding:8px 0;font-size:18px}
@@ -403,7 +417,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   </div>
   <div class="lower">
     <div class="sheetcol" id="sheetcol">
-      <div class="colhead"><h2>Cancionero</h2><div class="seg hidden" id="origSeg"><button data-v="0">Compases</button><button data-v="1">Original</button></div><span class="hint">Clic: saltar ahí. Clic derecho: corregir el acorde.</span><span class="sp"></span>
+      <div class="colhead"><h2>Cancionero</h2><div class="seg hidden" id="origSeg"><button data-v="0">Compases</button><button data-v="1">Tablaturas</button></div><span class="hint">Clic: saltar ahí. Clic derecho: corregir el acorde.</span><span class="sp"></span>
         <button id="resetEd" class="hidden">Quitar mis correcciones</button><button id="copyBtn">Copiar acordes</button></div>
       <div id="sheet"></div>
       <div id="orig" class="hidden"></div>
@@ -1018,11 +1032,11 @@ async function loadFile(f,cover){
   try{ Object.keys(localStorage).filter(k=>/^acordes:v[123]:/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   S.name=f.name.replace(/\.[^.]+$/,''); S.cacheKey='acordes:v4:'+f.name+':'+f.size;
   let cached=null; try{cached=JSON.parse(localStorage.getItem(S.cacheKey));}catch(e){}
-  S.orig=false;
-  if(cached&&cached.an){ S.an=cached.an; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet;
+  S.orig=false; S.vsel=null; $('#orig').dataset.u='';
+  if(cached&&cached.an){ S.an=cached.an; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.vers=cached.vers; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet;
     if(S.tab&&!S.capoSet&&S.capo&&S.capo===S.tab.cejilla) S.capo=0;
     applyTab();
-    if(S.tab===undefined){ const key=S.cacheKey; fetchTab(S.name).then(t=>{ if(t===undefined||S.cacheKey!==key) return; S.tab=t; applyTab(); recompute(); }); }
+    if(S.vers===undefined){ const key=S.cacheKey; fetchTab(S.name).then(d=>{ if(!d||S.cacheKey!==key) return; S.tab=d.tab; S.vers=d.versiones||[]; applyTab(); recompute(); }); }
     return startApp(); }
   const tabP=fetchTab(S.name);
   try{
@@ -1035,13 +1049,13 @@ async function loadFile(f,cover){
     const rb=await off.startRendering(), x=[rb.getChannelData(0),rb.getChannelData(1)];
     S.an=await runAnalysis(x,sr);
     Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true,capoSet:false});
-    setProg(1,'Mirando si hay partitura en internet'); S.tab=await tabP; applyTab();
+    setProg(1,'Mirando si hay partitura en internet'); const d=await tabP; S.tab=d&&d.tab; S.vers=d?d.versiones||[]:undefined; applyTab();
     save(); startApp();
   }catch(err){ console.error(err); show('home'); $('#err').textContent='No he podido leer este archivo. Prueba con un MP3, WAV o M4A.'; }
 }
 // caché de análisis: si no cabe, borra solo las canciones que llevas más tiempo sin abrir, de una en una
 function save(){
-  const v=JSON.stringify({an:S.an,edits:S.edits,tab:S.tab,useTab:S.useTab,capoSet:S.capoSet,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb}});
+  const v=JSON.stringify({an:S.an,edits:S.edits,tab:S.tab,vers:S.vers,useTab:S.useTab,capoSet:S.capoSet,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb}});
   let lru; try{ lru=JSON.parse(localStorage.getItem('acordes:lru')||'[]'); }catch(e){ lru=[]; }
   lru=lru.filter(k=>k!==S.cacheKey);
   const others=Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey);
@@ -1055,7 +1069,7 @@ function startApp(){ S.key=estimateKey(S.an); show('app'); recompute(); $('#shee
 /* ---------- partitura de internet ----------
    Si la canción está en Ultimate Guitar, el análisis solo se fía de sus acordes (en el tono de la grabación) y los coloca
    en el tiempo con el audio. Si no hay partitura, o no encaja con lo que suena, se analiza como siempre. */
-const fetchTab=name=>hasServer&&name?api('/api/tab?name='+encodeURIComponent(name)).then(r=>r.ok?r.json():{tab:undefined}).then(d=>d.tab).catch(()=>undefined):Promise.resolve(undefined);
+const fetchTab=name=>hasServer&&name?api('/api/tab?name='+encodeURIComponent(name)).then(r=>r.ok?r.json():undefined).catch(()=>undefined):Promise.resolve(undefined);
 function applyTab(){
   S.guide=null; S.tabC=S.tab?tabChords(S.tab.texto):null;
   if(!S.tab||!S.tabC.length) return;
@@ -1084,10 +1098,10 @@ function renderAll(){
   $('#keyLbl').textContent=noteName(kr,kf)+(S.key.minor?' menor':' mayor');
   $('#bpmLbl').textContent=S.an.bpm+' bpm';
   $('#capChip').classList.toggle('hidden',!(S.capo&&S.inst==='guitar')); $('#capChip').textContent='Cejilla en el '+S.capo;
-  const sc=$('#srcChip'), T=S.tab; sc.classList.toggle('hidden',T===undefined); sc.classList.toggle('ok',guided());
-  sc.innerHTML=!T?'Sin partitura en internet':S.guide&&S.guide.bad?'Partitura de internet: no encaja':guided()?'<span class="kl">Acordes de </span>'+esc(T.fuente):'Partitura sin usar';
-  sc.title=!T?'No está en Ultimate Guitar: los acordes salen solo del audio':S.guide&&S.guide.bad?'La partitura de '+T.fuente+' no se parece a lo que suena; los acordes salen del audio':guided()?T.fuente+': '+String(T.nota).replace('.',',')+' de 5, '+T.votos.toLocaleString('es')+' votos. Pulsa para verla':'Pulsa para verla';
-  $('#origSeg').classList.toggle('hidden',!T); $$('#origSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.orig?'1':'0')));
+  const sc=$('#srcChip'), T=S.tab, NV=(S.vers||[]).length; sc.classList.toggle('hidden',T===undefined&&S.vers===undefined); sc.classList.toggle('ok',guided());
+  sc.innerHTML=!T&&NV?'Tablaturas en Ultimate Guitar':!T?'Sin partitura en internet':S.guide&&S.guide.bad?'Partitura de internet: no encaja':guided()?'<span class="kl">Acordes de </span>'+esc(T.fuente):'Partitura sin usar';
+  sc.title=!T&&NV?'No hay acordes, pero sí tablaturas: pulsa para verlas. Los acordes salen solo del audio':!T?'No está en Ultimate Guitar: los acordes salen solo del audio':S.guide&&S.guide.bad?'La partitura de '+T.fuente+' no se parece a lo que suena; los acordes salen del audio':guided()?T.fuente+': '+String(T.nota).replace('.',',')+' de 5, '+T.votos.toLocaleString('es')+' votos. Pulsa para verla':'Pulsa para verla';
+  $('#origSeg').classList.toggle('hidden',!T&&!NV); $$('#origSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.orig?'1':'0')));
   $('#tabRow').classList.toggle('hidden',!(T&&S.guide&&!S.guide.bad)); $$('#tabSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.useTab?'1':'0')));
   if(T) $('#tabSub').textContent=T.fuente+', '+T.votos.toLocaleString('es')+' votos';
   $('#sheet').classList.toggle('hidden',!!S.orig); $('#orig').classList.toggle('hidden',!S.orig); if(S.orig) renderOrig();
@@ -1215,14 +1229,43 @@ function tick(force){
 function sheetCols(){ const w=$('#sheet').clientWidth||$('#sheetcol').clientWidth-44; $('#sheet').style.gridTemplateColumns=`repeat(${Math.max(2,Math.min(4,Math.floor(w/(36*UB()))))},1fr)`; }
 let rzT=null; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(S.an&&!$('#app').classList.contains('hidden')&&!tabMode()) renderAll(); },120); });
 
-// la partitura original tal cual: secciones a rotulador, acordes y letra en letra de ancho fijo para que cuadren
-function renderOrig(){ const T=S.tab; if(!T||$('#orig').dataset.u===T.url) return; $('#orig').dataset.u=T.url;
-  const body=esc(T.texto).replace(/\[\/?tab\]/g,'').split('\n').map(l=>{ const h=/^\s*\[([^\]\[]{1,40})\]\s*$/.exec(l); return h&&!/\[ch\]/.test(l)?'\u0000'+h[1]:l; }).join('\n')
+// las tablaturas de la canción tal cual: se elige el tipo (acordes, tablatura, solo, bajo...) y la versión, de más a menos votada.
+// Secciones a rotulador; acordes, letra y tablatura en letra de ancho fijo, para que cada acorde y cada traste cuadren.
+const KINDS=[['acordes','Acordes'],['tab','Tablatura'],['solo','Solo'],['intro','Intro'],['riff','Riff'],['bajo','Bajo'],['ukelele','Ukelele']];
+const vKind=v=>v.tipo==='tab'&&['solo','intro','riff'].includes(v.parte)?v.parte:v.tipo;
+const kLabel=k=>(KINDS.find(x=>x[0]===k)||[k,k])[1];
+const EXT='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const nota=x=>x.votos?String(x.nota).replace('.',',')+' de 5, '+x.votos.toLocaleString('es')+(x.votos===1?' voto':' votos'):'sin votos';
+const txtCache=new Map();
+function fmtTab(texto){
+  return esc(texto).replace(/\[\/?tab\]/g,'').split('\n').map(l=>{ const h=/^\s*\[([^\]\[]{1,40})\]\s*$/.exec(l); return h&&!/\[ch\]/.test(l)?'\u0000'+h[1]:l; }).join('\n')
     .replace(/\[ch\]([^\[]*)\[\/ch\]/g,'<b>$1</b>').split('\u0000').map((part,i)=>{ if(!i) return part.trim()?`<pre>${part.replace(/^\n+|\s+$/g,'')}</pre>`:'';
-      const nl=part.indexOf('\n'), h=nl<0?part:part.slice(0,nl), rest=nl<0?'':part.slice(nl+1).replace(/^\n+|\s+$/g,''); return `<h4>${h}</h4>`+(rest?`<pre>${rest}</pre>`:''); }).join('');
-  $('#orig').innerHTML=`<div class="om"><span><b>${esc(T.artista)} - ${esc(T.cancion)}</b></span>${T.cejilla?`<span>Cejilla en el ${T.cejilla}</span>`:''}<span>${String(T.nota).replace('.',',')} de 5, ${T.votos.toLocaleString('es')} votos</span><a href="${esc(T.url)}" target="_blank" rel="noopener">Verla en ${esc(T.fuente)}</a></div>${body}`; }
+      const nl=part.indexOf('\n'), h=nl<0?part:part.slice(0,nl), rest=nl<0?'':part.slice(nl+1).replace(/^\n+|\s+$/g,''); return `<h4>${h}</h4>`+(rest?`<pre>${rest}</pre>`:''); }).join(''); }
+function curVer(){ const V=S.vers&&S.vers.length?S.vers:S.tab?[S.tab]:[]; let v=V.find(x=>x.url===S.vsel);
+  if(!v){ v=(S.tab&&V.find(x=>x.url===S.tab.url))||V[0]; S.vsel=v&&v.url; } return [V,v]; }
+function renderOrig(){ const o=$('#orig'), [V,v]=curVer(); if(!v){ o.innerHTML=''; return; }
+  const key=v.url+'|'+V.length; if(o.dataset.u===key) return; o.dataset.u=key;
+  const k=vKind(v), kinds=KINDS.filter(([id])=>V.some(x=>vKind(x)===id)), same=V.filter(x=>vKind(x)===k), q=encodeURIComponent((v.artista+' '+v.cancion).trim());
+  o.innerHTML=`<div class="tbar">
+    <div class="pgrp"><span class="pk">Fuente</span><div class="pseg"><span class="on">Ultimate Guitar</span><a href="https://www.songsterr.com/?pattern=${q}" target="_blank" rel="noopener" title="Songsterr no deja que otros programas lean sus tablaturas: se abre en el navegador, con su reproductor">Songsterr ${EXT}</a></div></div>
+    ${kinds.length>1?`<div class="pgrp"><span class="pk">Tipo</span><div class="pseg" id="kindSeg">${kinds.map(([id,l])=>`<button data-k="${id}"${id===k?' class="on"':''}>${l}<span class="n">${V.filter(x=>vKind(x)===id).length}</span></button>`).join('')}</div></div>`:''}
+    ${same.length>1?`<label class="pgrp"><span class="pk">Versión</span><select id="verSel">${same.map((x,i)=>`<option value="${esc(x.url)}"${x.url===v.url?' selected':''}>${i+1} de ${same.length}: ${nota(x)}</option>`).join('')}</select></label>`:''}
+  </div><div id="origBody"><p class="oload">Cargando ${kLabel(k).toLowerCase()}…</p></div>`;
+  const t=txtCache.get(v.url)||(S.tab&&S.tab.url===v.url&&S.tab.texto?S.tab:null);
+  if(t) return fillOrig(v,t);
+  api('/api/tabtxt?url='+encodeURIComponent(v.url)).then(r=>r.ok?r.json():Promise.reject()).then(t=>{ txtCache.set(v.url,t); if(S.vsel===v.url) fillOrig(v,t); })
+    .catch(()=>{ if(S.vsel===v.url) $('#origBody').innerHTML=`<p class="oload">No se ha podido cargar. <a href="${esc(v.url)}" target="_blank" rel="noopener">Ábrela en Ultimate Guitar</a></p>`; }); }
+function fillOrig(v,t){
+  const bits=[`<span><b>${esc(v.artista)} - ${esc(v.cancion)}</b></span>`, t.cejilla?`<span>Cejilla en el ${t.cejilla}</span>`:'', t.afinacion?`<span>Afinación ${esc(t.afinacion)}</span>`:'',
+    `<span>${nota(v)}</span>`, `<a href="${esc(v.url)}" target="_blank" rel="noopener">Verla en Ultimate Guitar</a>`];
+  $('#origBody').innerHTML=`<div class="om">${bits.join('')}</div>`+(t.texto.trim()?fmtTab(t.texto):'<p class="oload">Esta versión está vacía.</p>');
+  // otra versión de acordes: pasa a ser la que guía el análisis
+  if(vKind(v)==='acordes'&&/\[ch\]/.test(t.texto)&&(!S.tab||S.tab.url!==v.url)) setTimeout(()=>{ S.tab=Object.assign({fuente:'Ultimate Guitar'},v,t); applyTab(); recompute(); save();
+    toast(guided()?'El análisis se guía ahora por esta versión':'Esta versión no encaja con lo que suena: los acordes salen del audio'); },0); }
+$('#orig').addEventListener('click',e=>{ const b=e.target.closest('#kindSeg button'); if(!b) return; const [V]=curVer(), v=V.find(x=>vKind(x)===b.dataset.k); if(v){ S.vsel=v.url; renderOrig(); } });
+$('#orig').addEventListener('change',e=>{ if(e.target.id==='verSel'){ S.vsel=e.target.value; renderOrig(); } });
 $('#origSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.orig=b.dataset.v==='1'; renderAll(); };
-$('#srcChip').onclick=()=>{ if(!S.tab) return; S.orig=true; renderAll(); $('#sheetcol').scrollIntoView({block:'start',behavior:'smooth'}); };
+$('#srcChip').onclick=()=>{ if(!S.tab&&!(S.vers||[]).length) return; S.orig=true; renderAll(); $('#sheetcol').scrollIntoView({block:'start',behavior:'smooth'}); };
 $('#tabSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; S.useTab=b.dataset.v==='1'; recompute(); toast(S.useTab?'Acordes guiados por la partitura':'Acordes sacados solo del audio'); };
 
 /* ---------- controles ---------- */
