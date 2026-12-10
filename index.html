@@ -220,6 +220,22 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 #orig pre b.here{background:#ffd23fd9;box-shadow:0 0 0 2px #ffd23fd9}
 @media (hover:hover) and (pointer:fine){#orig pre b[data-t]:not(.here):hover{background:var(--paper2);box-shadow:0 0 0 2px var(--paper2)}}
 #orig .osub{font-size:12.5px;color:var(--ink2)}
+/* la tablatura de internet, arriba: una tira de papel que avanza con la música */
+#ugStage{min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:10px}
+#ugStage .ugbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+#ugStage .ugbar .pseg{display:flex;flex-wrap:wrap;gap:4px}
+#ugStage select{font:inherit;font-size:13px;color:var(--text);background:var(--floor2);border:1px solid var(--rule);border-radius:4px;padding:4px 8px;max-width:100%;font-variant-numeric:tabular-nums}
+#ugStage .ugnote{font-size:12.5px;color:var(--muted)}
+#ugStage .ugnudge{display:flex;gap:4px;margin-left:auto}
+#ugStage .ugnudge button{font-size:12.5px;padding:3px 9px}
+.ugpaper{position:relative;display:flex;align-items:center;background:var(--paper);color:var(--ink);box-shadow:0 14px 30px -10px #000c;overflow-x:auto;overflow-y:hidden;padding:12px 0 10px;flex:1;min-height:200px;scrollbar-width:thin;scrollbar-color:#15141240 transparent;cursor:pointer}
+.ugpaper .ugin{position:relative;display:inline-block;padding:0 40vw 0 18px}
+.ugpaper pre{position:relative;z-index:1;margin:0;font:600 19px/1.45 "Cascadia Mono",Consolas,ui-monospace,monospace;white-space:pre}
+.ugpaper pre b{font-weight:800;color:var(--ink)}
+.ugpaper .ugsec{position:absolute;top:0;z-index:1;font:22px/1 var(--marker);white-space:nowrap;transform:translateY(-2px)}
+.ugpaper .ugmeas{position:absolute;top:0;bottom:0;background:#15141210;display:none}
+.ugpaper .ugcur{position:absolute;top:0;bottom:0;width:1.1ch;background:#ffd23fd9;display:none}
+.ugpaper .ugmsg{padding:26px 18px;color:var(--ink2);font-size:14px}
 /* ajustes */
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
 .setrow .k{font-size:14px}
@@ -328,6 +344,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   .beat.pass .cn{font-size:13px}
   .side{padding:18px 14px 30px}
   #orig{padding:14px 12px 20px}
+  #ugStage .ugnote{display:none}.ugpaper{min-height:170px}.ugpaper pre{font-size:15px}.ugpaper .ugsec{font-size:18px}#ugStage .ugnudge{margin-left:0}
   #orig pre{font-size:12.5px}
   #orig .tbar{gap:10px}#orig .pgrp{flex-wrap:wrap}#orig label.pgrp{width:100%}#orig select{flex:1}
   .setrow{padding:9px 0;flex-wrap:wrap}
@@ -400,7 +417,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
       <img id="cover" class="hidden" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=">
       <div style="min-width:0"><h1 id="title"></h1>
         <div class="chips"><span class="chip"><span class="kl">Tonalidad </span><b id="keyLbl"></b></span><span class="chip"><span class="kl">Tempo </span><b id="bpmLbl"></b></span><span class="chip capchip hidden" id="capChip"></span><button class="chip srcchip hidden" id="srcChip"></button></div></div>
-      <div class="seg viewseg" id="viewSeg" title="Cambiar vista (tecla T)"><button data-v="neck">Mástil</button><button data-v="tab">Tablatura</button></div>
+      <div class="seg viewseg" id="viewSeg" title="Cambiar vista (tecla T)"><button data-v="neck">Mástil</button><button data-v="tab">Tablatura</button><button data-v="ug" id="ugBtn" class="hidden" title="La tablatura de Ultimate Guitar, avanzando con la canción">Internet</button></div>
     </div>
     <div class="stage-main">
       <div class="nowsheet sheet-paper taped">
@@ -410,6 +427,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
         <div class="nextrow"><span class="lbl">Luego</span><span id="nxtName">—</span><span id="nxtIn"></span><div id="nxtDia" class="pdia small"></div></div>
       </div>
       <div id="neck" class="tabwrap"></div>
+      <div id="ugStage" class="hidden"></div>
     </div>
   </div>
   <div class="transport">
@@ -1036,7 +1054,7 @@ async function loadFile(f,cover){
   try{ Object.keys(localStorage).filter(k=>/^acordes:v[123]:/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   S.name=f.name.replace(/\.[^.]+$/,''); S.cacheKey='acordes:v4:'+f.name+':'+f.size;
   let cached=null; try{cached=JSON.parse(localStorage.getItem(S.cacheKey));}catch(e){}
-  S.orig=false; S.vsel=null; $('#orig').dataset.u='';
+  S.orig=false; S.vsel=null; $('#orig').dataset.u=''; S.stab=null; S.ug=null; S.ugOff={}; $('#ugStage').dataset.u='';
   if(cached&&cached.an){ S.an=cached.an; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.vers=cached.vers; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet;
     if(S.tab&&!S.capoSet&&S.capo&&S.capo===S.tab.cejilla) S.capo=0;
     applyTab();
@@ -1110,7 +1128,9 @@ function renderAll(){
   if(T) $('#tabSub').textContent=T.fuente+', '+T.votos.toLocaleString('es')+' votos';
   $('#sheet').classList.toggle('hidden',!!S.orig); $('#orig').classList.toggle('hidden',!S.orig); if(S.orig){ renderOrig(); if(S.oseq!==S.seq&&$('#origBody pre')){ S.oseq=S.seq; alignOrig(); } }
   $$('#instSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.inst));
-  $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view)); $('#viewSeg').classList.toggle('hidden',S.inst!=='guitar');
+  const hasUG=ugVers().length>0; $('#ugBtn').classList.toggle('hidden',!hasUG); if(S.view==='ug'&&!hasUG) S.view='neck';
+  $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view)); $('#viewSeg').classList.toggle('hidden',S.inst!=='guitar'&&!hasUG);
+  $('#neck').classList.toggle('hidden',S.view==='ug'); $('#ugStage').classList.toggle('hidden',S.view!=='ug'); if(S.view==='ug') renderUG();
   $$('#notSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.latin?'1':'0')));
   $$('#sevSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.sevenths?'1':'0')));
   $$('#bpbSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.bpb));
@@ -1276,12 +1296,134 @@ function fillOrig(v,t){
   $('#origBody').innerHTML=`<div class="om">${bits.join('')}</div>`+(t.texto.trim()?fmtTab(t.texto,real?d:null):'<p class="oload">Esta versión está vacía.</p>');
   S.ok=k; S.oseq=S.seq; alignOrig();
   const bar=$('#orig .tbar'); ['#spdGrp','#keyGrp'].forEach(q=>{ const e=$(q); if(e) e.remove(); });
+  if(UGK.includes(vKind(v))) bar.insertAdjacentHTML('beforeend',`<div class="pgrp" id="keyGrp"><div class="pseg"><button id="ugUp">Verla arriba, con la música</button></div></div>`);
   if(d!==null&&d!==0) bar.insertAdjacentHTML('beforeend',`<div class="pgrp" id="keyGrp"><span class="pk">Acordes</span><div class="pseg" id="keySeg"><button data-h="0"${S.osheet?'':' class="on"'}>Como suenan</button><button data-h="1"${S.osheet?' class="on"':''}>Como en la hoja</button></div></div>`);
   bar.insertAdjacentHTML('beforeend',S.osync?`<span class="pgrp" id="spdGrp"><span class="pk">Sigue la canción</span><span class="osub">pulsa un acorde para saltar ahí</span></span>`
     :`<div class="pgrp" id="spdGrp"><span class="pk">Bajar sola</span><div class="pseg" id="spdSeg">${['No','Lenta','Media','Rápida'].map((l,i)=>`<button data-s="${i}"${i===(S.ospeed||0)?' class="on"':''}>${l}</button>`).join('')}</div></div>`);
   // otra versión de acordes: pasa a ser la que guía el análisis
   if(vKind(v)==='acordes'&&/\[ch\]/.test(t.texto)&&(!S.tab||S.tab.url!==v.url)) setTimeout(()=>{ S.tab=Object.assign({fuente:'Ultimate Guitar'},v,t); applyTab(); recompute(); save();
     toast(guided()?'El análisis se guía ahora por esta versión':'Esta versión no encaja con lo que suena: los acordes salen del audio'); },0); }
+/* ---------- la tablatura de internet, arriba ----------
+   Una tablatura de texto no dice el ritmo, pero sí los compases (las barras |). Cada compás dura un compás de la canción, con los
+   tiempos que ha sacado el análisis, y cada sección (Intro, Solo...) empieza cuando empieza esa sección en la hoja de acordes, que ya
+   está emparejada con el audio. Si aun así va desplazada, se corre un tiempo o un compás con los botones. */
+const UGK=['tab','solo','intro','riff','bajo'];
+const ugVers=()=>(S.vers||[]).filter(v=>UGK.includes(vKind(v)));
+const _nsec=x=>(x||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+// en qué segundo empieza cada sección de la hoja de acordes que guía el análisis
+function sheetSecs(){
+  if(!S.tab||!S.guide||S.guide.bad) return [];
+  if(S.ssec&&S.ssec.seq===S.seq&&S.ssec.url===S.tab.url) return S.ssec.list;
+  const ch=[], sec=[], names=[''], xN={}; let ns=0;
+  S.tab.texto.replace(/\[\/?tab\]/g,'').split(/\r?\n/).forEach(l=>{ const h=/^\s*\[([^\]\[]{1,40})\]\s*$/.exec(l);
+    if(h&&!/\[ch\]/.test(l)){ ns++; names.push(h[1]); return; }
+    if(REPEAT.test(l.replace(/\[ch\][^\[]*\[\/ch\]/g,''))) xN[ns]=1;
+    const re=/\[ch\]([^\[]*)\[\/ch\]/g; let m; while((m=re.exec(l))){ ch.push(parseChord(m[1])); sec.push(ns); } });
+  const r=alignCore(ch,sec,xN,S.guide.k), list=[];
+  if(r){ const seen={}; for(let j=0;j<r.RS.length;j++){ const i=r.RI[j]; if(i<0) continue; const sx=sec[i]; if(seen[sx]) continue; seen[sx]=1; list.push({sx,name:names[sx]||'',t:r.RS[j]}); }
+    list.sort((a,b)=>a.sx-b.sx); }
+  S.ssec={seq:S.seq,url:S.tab.url,list}; return list;
+}
+// el texto de la tablatura, en compases
+function parseUG(texto){
+  const L=texto.replace(/\[\/?tab\]/g,'').replace(/\[ch\]([^\[]*)\[\/ch\]/g,'$1').split(/\r?\n/), sys=[]; let sec=0, names=[''], i=0;
+  const isStr=l=>/^\s*([A-Ga-g][#b]?)?\s*[|:]?[-0-9hpbrxX\/\\~|().^*<>=+ sSvtPMLR]{6,}\s*$/.test(l)&&(l.match(/-/g)||[]).length>=4;
+  while(i<L.length){ const l=L[i], h=/^\s*\[([^\]\[]{1,40})\]\s*$/.exec(l);
+    if(h){ sec++; names.push(h[1]); i++; continue; }
+    if(!isStr(l)){ i++; continue; }
+    let j=i; while(j<L.length&&isStr(L[j])) j++;
+    if(j-i>=4&&j-i<=7){ const above=i>0&&L[i-1].trim()&&!isStr(L[i-1])&&!/^\s*\[/.test(L[i-1])&&L[i-1].trim().split(/\s+/).every(w=>parseChord(w)||/^[|()x\d\/-]+$/i.test(w))?L[i-1]:'';
+      const rows=L.slice(i,j).map(x=>{ const m=/^\s*([A-Ga-g][#b]?)?\s*([|:]?)/.exec(x); return {lab:(m[1]||'').padEnd(2),pre:m[0].length,body:x.slice(m[0].length).replace(/\s+$/,'')}; });
+      const pre=rows[0].pre, W=Math.max(...rows.map(r=>r.body.length)); rows.forEach(r=>r.body=r.body.padEnd(W,' '));
+      const bars=[]; for(let c=0;c<W;c++){ let n=0; rows.forEach(r=>{ if(r.body[c]==='|') n++; }); if(n>=rows.length/2) bars.push(c); }
+      const cuts=[-1,...bars,W].filter((c,x,a)=>x===0||c!==a[x-1]), meas=[];
+      for(let x=0;x+1<cuts.length;x++){ const a=cuts[x]+1, b=cuts[x+1]; if(b-a<2) continue; if(bars.length>=3||b-a<=28){ meas.push({a,b,bars:1}); continue; }
+        const nn=Math.max(1,Math.round((b-a)/16)), st=(b-a)/nn; for(let q=0;q<nn;q++) meas.push({a:a+Math.round(q*st),b:a+Math.round((q+1)*st),bars:1}); }
+      sys.push({sec,rows,chords:above?above.slice(pre).padEnd(W,' ').slice(0,W):'',meas}); }
+    i=j; }
+  return {names,sys};
+}
+// la tira: todos los sistemas seguidos, con las barras como separador
+function buildUG(p){
+  const n=Math.max(4,...p.sys.map(s=>s.rows.length)), lines=new Array(n).fill(''), meas=[], secs=[]; let chords='', lastSec=-1;
+  const labs=(p.sys.find(s=>s.rows.length===n)||p.sys[0]).rows.map(r=>r.lab);
+  for(let r=0;r<n;r++) lines[r]=(labs[r]||'  ')+'|'; chords=' '.repeat(3);
+  p.sys.forEach(s=>s.meas.forEach(m=>{ const x0=lines[0].length;
+    if(s.sec!==lastSec){ secs.push({x:x0,name:p.names[s.sec]||''}); lastSec=s.sec; }
+    for(let r=0;r<n;r++) lines[r]+=(s.rows[r]?s.rows[r].body.slice(m.a,m.b):' '.repeat(m.b-m.a).replace(/ /g,'-'))+'|';
+    chords+=(s.chords?s.chords.slice(m.a,m.b):'').padEnd(m.b-m.a,' ')+' ';
+    meas.push({x0,x1:x0+(m.b-m.a),bars:m.bars,sec:s.sec}); }));
+  return {lines,chords:chords.trimEnd(),meas,secs};
+}
+// cuándo suena cada compás
+function ugTimes(u,kind,names){
+  const beats=S.an.segs.map(x=>x.s), nb=beats.length, bpb=S.bpb||4, ss=sheetSecs(), used={}, off=(S.ugOff||{})[u.url]||0;
+  const loud=S.an.segs.findIndex(x=>x.rms>0.2*(S.an.segs.map(y=>y.rms).sort((a,b)=>a-b)[nb>>1]||0));
+  const bAt=t=>{ let lo=0,hi=nb-1; while(lo<hi){ const m=(lo+hi+1)>>1; if(beats[m]<=t) lo=m; else hi=m-1; } return lo; };
+  const find=nm=>{ const q=_nsec(nm); if(!q) return null; used[q]=(used[q]||0);
+    // "Chorus" otra vez = el siguiente estribillo; "Verse 3" = la tercera estrofa aunque en la hoja se llamen todas "Verse"
+    let hits=ss.filter(x=>_nsec(x.name)===q), h=null;
+    if(hits.length) h=hits[used[q]]||hits[hits.length-1];
+    else { const num=/^(.*?) (\d+)$/.exec(q), base=num?num[1]:q;
+      hits=ss.filter(x=>{ const z=_nsec(x.name).replace(/ \d+$/,''); return z&&(z===base||z.includes(base)||base.includes(z)); });
+      h=num?hits[+num[2]-1]||hits[hits.length-1]:hits[used[q]]||hits[hits.length-1]; }
+    used[q]++; return h?h.t:null; };
+  let bi=null; const T=[];
+  u.meas.forEach((m,i)=>{
+    if(i===0||m.sec!==u.meas[i-1].sec){ let t=find(names[m.sec]);
+      if(t===null&&i===0) t=find(kind==='solo'?'solo':kind==='intro'?'intro':kind==='riff'?'riff':'');
+      if(t!==null) bi=bAt(t); else if(bi===null) bi=Math.max(0,loud); }
+    const b0=bi+off, b1=b0+m.bars*bpb, cl=x=>Math.max(0,Math.min(nb-1,x));
+    T.push({s:b0<0?0:beats[cl(b0)]+(b0>=nb?(b0-nb+1)*60/S.an.bpm:0), e:beats[cl(b1)]+(b1>=nb?(b1-nb+1)*60/S.an.bpm:0)}); bi+=m.bars*bpb; });
+  return T;
+}
+function pickUG(){ const V=ugVers(); let v=V.find(x=>x.url===S.stab); if(!v){ v=UGK.map(k=>V.find(x=>vKind(x)===k)).find(Boolean); S.stab=v&&v.url; } return [V,v]; }
+function renderUG(){
+  const box=$('#ugStage'), [V,v]=pickUG(); if(!v){ box.innerHTML=''; return; }
+  const key=[v.url,V.length,S.bpb].join('|'); if(box.dataset.u===key) return; box.dataset.u=key; S.ug=null;
+  const k=vKind(v), kinds=UGK.filter(id=>V.some(x=>vKind(x)===id)), same=V.filter(x=>vKind(x)===k);
+  box.innerHTML=`<div class="ugbar">
+    ${kinds.length>1?`<div class="seg" id="ugKind">${kinds.map(id=>`<button data-k="${id}"${id===k?' class="on"':''}>${kLabel(id)}</button>`).join('')}</div>`:''}
+    ${same.length>1?`<select id="ugVer" title="Versión">${same.map((x,i)=>`<option value="${esc(x.url)}"${x.url===v.url?' selected':''}>${i+1} de ${same.length}: ${nota(x)}</option>`).join('')}</select>`:''}
+    <span class="ugnote">Pulsa un compás para saltar ahí</span>
+    <div class="ugnudge" title="Si va adelantada o atrasada"><button data-n="-${S.bpb||4}">−1 compás</button><button data-n="-1">−1 tiempo</button><button data-n="1">+1 tiempo</button><button data-n="${S.bpb||4}">+1 compás</button></div>
+  </div><div class="ugpaper"><div class="ugmsg">Cargando la tablatura…</div></div>`;
+  const t=txtCache.get(v.url);
+  const go=t=>{ if(S.stab!==v.url) return; const p=parseUG(t.texto), pap=$('#ugStage .ugpaper');
+    if(!p.sys.length||!p.sys.some(s=>s.meas.length)){ pap.innerHTML=`<div class="ugmsg">Esta versión no trae tablatura en compases. Prueba otra, o mírala abajo en Tablaturas.</div>`; return; }
+    const u=buildUG(p); u.url=v.url;
+    pap.innerHTML=`<div class="ugin">${u.secs.filter(x=>x.name).map(x=>`<span class="ugsec" data-x="${x.x}">${esc(x.name)}</span>`).join('')}<div class="ugmeas"></div><div class="ugcur"></div><pre>${u.secs.some(x=>x.name)?'\n':''}${u.chords.trim()?esc(u.chords).replace(/(\S+)/g,'<b>$1</b>')+'\n':''}${esc(u.lines.join('\n'))}</pre></div>`;
+    const pre=pap.querySelector('pre'), probe=document.createElement('span'); probe.textContent='0'.repeat(100); pre.appendChild(probe); u.cw=probe.getBoundingClientRect().width/100; probe.remove();
+    u.left=pre.offsetLeft; pap.querySelectorAll('.ugsec').forEach(e=>e.style.left=(u.left+(+e.dataset.x)*u.cw)+'px');
+    u.T=ugTimes(u,k,p.names); u.seq=S.seq; u.kind=k; u.names=p.names; S.ug=u; S.ugi=-2; };
+  if(t) go(t);
+  else api('/api/tabtxt?url='+encodeURIComponent(v.url)).then(r=>r.ok?r.json():Promise.reject()).then(t=>{ txtCache.set(v.url,t); go(t); })
+    .catch(()=>{ const pap=$('#ugStage .ugpaper'); if(pap&&S.stab===v.url) pap.innerHTML='<div class="ugmsg">No se ha podido cargar la tablatura.</div>'; });
+}
+function ugTick(){
+  const u=S.ug; if(!u||S.view!=='ug'||!S.an) return;
+  if(u.seq!==S.seq){ u.T=ugTimes(u,u.kind,u.names); u.seq=S.seq; }
+  const t=heardTime(), T=u.T; let i=-1; for(let x=0;x<T.length;x++){ if(T[x].s<=t) i=x; else break; }
+  const pap=$('#ugStage .ugpaper'); if(!pap) return; const cur=pap.querySelector('.ugcur'), me=pap.querySelector('.ugmeas');
+  const inside=i>=0&&t<T[i].e;
+  if(!inside){ cur.style.display='none'; me.style.display='none'; if(i!==S.ugi){ S.ugi=i; } return; }
+  const m=u.meas[i], f=Math.max(0,Math.min(1,(t-T[i].s)/Math.max(0.05,T[i].e-T[i].s))), col=m.x0+f*(m.x1-m.x0), x=u.left+col*u.cw;
+  cur.style.display='block'; cur.style.transform=`translateX(${x}px)`;
+  const want=x-pap.clientWidth*0.3;
+  if(i!==S.ugi){ const jump=S.ugi<0||Math.abs(i-S.ugi)>1; S.ugi=i; me.style.display='block'; me.style.left=(u.left+m.x0*u.cw)+'px'; me.style.width=((m.x1-m.x0)*u.cw)+'px';
+    if(audio.paused||jump) pap.scrollTo({left:want,behavior:audio.paused?'smooth':'auto'}); }
+  if(!audio.paused&&S.follow&&Math.abs(pap.scrollLeft-want)>1) pap.scrollLeft=want;
+}
+$('#ugStage').addEventListener('click',e=>{
+  const kb=e.target.closest('#ugKind button'); if(kb){ const v=ugVers().find(x=>vKind(x)===kb.dataset.k); if(v){ S.stab=v.url; renderUG(); } return; }
+  const nb=e.target.closest('.ugnudge button'); if(nb){ const u=S.ug; if(!u) return; S.ugOff=S.ugOff||{}; S.ugOff[u.url]=(S.ugOff[u.url]||0)+(+nb.dataset.n); u.T=ugTimes(u,u.kind,u.names); S.ugi=-2;
+    const o=S.ugOff[u.url], b=S.bpb||4; toast(o?'Tablatura '+(o>0?'atrasada':'adelantada')+' '+(Math.abs(o)>=b&&Math.abs(o)%b===0?Math.abs(o)/b+(Math.abs(o)/b===1?' compás':' compases'):Math.abs(o)+(Math.abs(o)===1?' tiempo':' tiempos')):'Tablatura en su sitio'); return; }
+  const pap=e.target.closest('.ugpaper'), u=S.ug; if(!pap||!u) return;
+  const col=(e.clientX-pap.getBoundingClientRect().left+pap.scrollLeft-u.left)/u.cw, i=u.meas.findIndex(m=>col>=m.x0-0.5&&col<=m.x1+0.5);
+  if(i>=0){ audio.currentTime=u.T[i].s+0.01; S.follow=true; } });
+$('#ugStage').addEventListener('change',e=>{ if(e.target.id==='ugVer'){ S.stab=e.target.value; renderUG(); } });
+$('#ugStage').addEventListener('wheel',()=>stopFollow(),{passive:true});
+
 /* ---------- la tablatura sigue a la canción ----------
    Con acordes: cada acorde de la hoja se empareja con los del audio en orden (alineación con huecos: la hoja puede saltarse
    repeticiones y el audio tener acordes de paso), así se sabe cuándo suena cada uno; se marca con el fluorescente y la hoja baja sola.
@@ -1290,16 +1432,22 @@ const fam=q=>q==='min'||q==='m7'?'m':q==='5'?'5':'M';
 function alignOrig(){
   const o=$('#orig'), v=curVer()[1]; S.osync=null; S.ocur=-1;
   const els=[], sec=[], xN={}; let ns=0; o.querySelectorAll('#origBody h4, #origBody pre').forEach(e=>{ if(e.tagName==='H4'){ ns++; return; }
-    if(/(^|[\s(])[x×]\s?\d+\b|\b\d+\s?[x×](\s|$|\))|\brepeat|\brepite|\(bis\)/i.test(e.textContent)) xN[ns]=1;
+    if(REPEAT.test(e.textContent)) xN[ns]=1;
     e.querySelectorAll('b').forEach(b=>{ els.push(b); sec.push(ns); }); });
   if(!v||els.length<8) return;
-  const ch=els.map(e=>parseChord(e.dataset.o||e.textContent)), k=S.ok; if(ch.filter(Boolean).length<8||k===null||k===undefined) return;
+  const r=alignCore(els.map(e=>parseChord(e.dataset.o||e.textContent)),sec,xN,S.ok); if(!r) return;
+  els.forEach((e,x)=>{ e.dataset.t=r.T[x].toFixed(2); e.title='Saltar aquí'; });
+  S.osync={els,T:r.T,RS:r.RS,RI:r.RI};
+}
+// ch: acordes de la hoja (como están escritos); sec: sección de cada uno; xN: secciones marcadas x2...; k: semitonos hasta la grabación
+function alignCore(ch,sec,xN,k){
+  if(ch.filter(Boolean).length<8||k===null||k===undefined) return null;
   // Viterbi sobre los acordes del audio: cada uno cae en un acorde de la hoja. Avanzar uno es gratis; quedarse, saltarse uno,
   // repetir la sección (los "x2" y los solos que se tocan varias veces) o saltar a otra sección cuestan algo más.
   const A0=ch.map(c=>c&&{r:(c.r+k)%12,f:fam(c.q)}), A=[], g0=[], gsec=[];
   A0.forEach((a,x)=>{ const p=A[A.length-1]; if(a&&p&&p.r===a.r&&p.f===a.f&&gsec[gsec.length-1]===sec[x]) return; A.push(a); g0.push(x); gsec.push(sec[x]); });
   const B=runs().filter(r=>r.c), m=A.length, n=B.length, beat=60/(S.an.bpm||100);
-  if(n<4) return;
+  if(n<4) return null;
   const first=[], last=[]; gsec.forEach((x,i)=>{ if(i===0||gsec[i-1]!==x) first.push(i); if(i===m-1||gsec[i+1]!==x) last.push(i); });
   // repetir una sección marcada con x2, x3... casi no cuesta; sin marca, repetir una corta (un riff) es más normal que una estrofa entera
   const isFirst=new Uint8Array(m), secOf=gsec; first.forEach(i=>{ isFirst[i]=1; });
@@ -1327,11 +1475,11 @@ function alignOrig(){
   for(let j=0;j<n;j++) if(RI[j]<0) RI[j]=j?RI[j-1]:-1;
   // para saltar al pulsar: la primera vez que suena cada acorde (los que no suenan, entre sus vecinos)
   for(let j=0;j<n;j++) if(RI[j]>=0) RI[j]=g0[RI[j]];
-  const M2=els.length, T=new Array(M2).fill(null); for(let j=n-1;j>=0;j--) if(RI[j]>=0) T[RI[j]]=RS[j];
+  const M2=ch.length, T=new Array(M2).fill(null); for(let j=n-1;j>=0;j--) if(RI[j]>=0) T[RI[j]]=RS[j];
   let prev=0; for(let x=0;x<M2;x++){ if(T[x]!==null){ prev=T[x]; continue; } let y=x; while(y<M2&&T[y]===null) y++; const b2=y<M2?T[y]:prev; for(let z=x;z<y;z++) T[z]=prev+(b2-prev)*(z-x+1)/(y-x+1); x=y-1; }
-  els.forEach((e,x)=>{ e.dataset.t=T[x].toFixed(2); e.title='Saltar aquí'; });
-  S.osync={els,T,RS,RI};
+  return {RS,RI,T};
 }
+const REPEAT=/(^|[\s(])[x×]\s?\d+\b|\b\d+\s?[x×](\s|$|\))|\brepeat|\brepite|\(bis\)/i;
 function origTick(dt){
   if(!S.orig||!S.an) return;
   const t=heardTime();
@@ -1344,8 +1492,9 @@ function origTick(dt){
   if(S.ospeed&&!audio.paused&&S.follow){ const col=scroller($('#origBody')); S.oacc=(S.oacc||0)+[0,9,16,26][S.ospeed]*dt*audio.playbackRate;
     const px=Math.floor(S.oacc); if(px){ S.oacc-=px; col.scrollTop+=px; } }
 }
-let lastT=performance.now(); (function oloop(now){ origTick(Math.min(0.1,(now-lastT)/1000)); lastT=now; requestAnimationFrame(oloop); })(lastT);
+let lastT=performance.now(); (function oloop(now){ origTick(Math.min(0.1,(now-lastT)/1000)); ugTick(); lastT=now; requestAnimationFrame(oloop); })(lastT);
 $('#orig').addEventListener('click',e=>{ const c=e.target.closest('#origBody b[data-t]'); if(c){ audio.currentTime=+c.dataset.t+0.01; S.follow=true; return; }
+  if(e.target.closest('#ugUp')){ S.stab=S.vsel; S.view='ug'; $('#ugStage').dataset.u=''; renderAll(); savePrefs(); scrollTo({top:0,behavior:'smooth'}); return; }
   const kb=e.target.closest('#keySeg button'); if(kb){ S.osheet=kb.dataset.h==='1'; renderOrig(); return; }
   const sp=e.target.closest('#spdSeg button'); if(sp){ S.ospeed=+sp.dataset.s; S.follow=true; $$('#spdSeg button').forEach(b=>b.classList.toggle('on',b===sp)); return; } });
 $('#orig').addEventListener('click',e=>{ const b=e.target.closest('#kindSeg button'); if(!b) return; const [V]=curVer(), v=V.find(x=>vKind(x)===b.dataset.k); if(v){ S.vsel=v.url; renderOrig(); } });
