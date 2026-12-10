@@ -261,6 +261,10 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
 .uc.now{border-bottom-color:var(--hl)}
 .uc .n{font:20px/1.1 var(--marker)}
 .uc svg{width:100%;height:auto}
+.uc .vs{display:flex;align-items:center;justify-content:space-between;margin:-2px -2px 0;font:600 12px/1 var(--sans,system-ui);color:var(--ink2);font-variant-numeric:tabular-nums}
+.uc .vs button{background:none;border:0;border-radius:4px;padding:0;width:30px;height:28px;color:var(--ink);font-size:18px;line-height:1}
+.uc .vs button:hover{background:var(--paper2)}
+.uc .vs button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 /* editor: corregir a rotulador rojo */
 #pop{position:fixed;z-index:20;background:var(--paper);color:var(--ink);border-radius:3px;padding:14px;width:310px;box-shadow:0 18px 44px -8px #000}
 #pop .lbl{color:var(--ink2)}
@@ -896,12 +900,21 @@ const OPEN={'0maj':[-1,3,2,0,1,0],'07':[-1,3,2,3,1,0],'9maj':[-1,0,2,2,2,0],'9mi
  '47':[0,2,0,1,0,0],'4m7':[0,2,0,0,0,0],'7maj':[3,2,0,0,0,3],'77':[3,2,0,0,0,1],'117':[-1,2,1,2,0,2]};
 const ESH={maj:[0,2,2,1,0,0],min:[0,2,2,0,0,0],'7':[0,2,0,1,0,0],m7:[0,2,0,0,0,0]}, ASH={maj:[-1,0,2,2,2,0],min:[-1,0,2,2,1,0],'7':[-1,0,2,0,2,0],m7:[-1,0,2,0,1,0]};
 const OPEN_PC=[4,9,2,7,11,4];
-function voicing(r,q){
-  const o=OPEN[r+q]; if(o) return {fr:o,barre:0,from:0};
-  const fE=mod(r-4), fA=mod(r-9);
-  if(fE<=fA) return {fr:ESH[q].map(v=>v<0?-1:v+fE),barre:fE,from:0};
-  return {fr:ASH[q].map(v=>v<0?-1:v+fA),barre:fA,from:1};
+const DSH={maj:[-1,-1,0,2,3,2],min:[-1,-1,0,2,3,1],'7':[-1,-1,0,2,1,2],m7:[-1,-1,0,2,1,1]};
+/* Posiciones de un mismo acorde: la de siempre primero (abierta o la cejilla más baja), luego las demás de grave a agudo:
+   cejilla con forma de Mi, de La, forma de Re, y cada una otra vez 12 trastes más arriba si cabe. */
+const _vcache={};
+function voicings(r,q){
+  r=mod(r); const key=r+q; if(_vcache[key]) return _vcache[key];
+  const out=[], add=(fr,barre,from)=>{ if(Math.max(...fr)>15) return; const k=fr.join(); if(!out.some(v=>v.fr.join()===k)) out.push({fr,barre,from}); };
+  const fE=mod(r-4), fA=mod(r-9), fD=mod(r-2), o=OPEN[key];
+  const E=f=>add(ESH[q].map(v=>v<0?-1:v+f),f,0), A=f=>add(ASH[q].map(v=>v<0?-1:v+f),f,1), D=f=>add(DSH[q].map(v=>v<0?-1:v+f),0,2);
+  if(o) add(o,0,0); else if(fE<=fA) E(fE); else A(fA);
+  const rest=[]; [fE,fE+12].forEach(f=>rest.push([f,()=>E(f)])); [fA,fA+12].forEach(f=>rest.push([f,()=>A(f)])); [fD,fD+12].forEach(f=>rest.push([f,()=>D(f)]));
+  rest.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]());
+  return _vcache[key]=out;
 }
+function voicing(r,q){ const L=voicings(r,q), i=(S.vpick||{})[mod(r)+q]|0; return L[Math.min(i,L.length-1)]; }
 const difficulty=(r,q)=>OPEN[mod(r)+q]?1:2.6;
 
 /* ---------- mástil grande ---------- */
@@ -1006,7 +1019,7 @@ function asciiTab(){
 }
 /* ---------- diagramas en papel ---------- */
 function paperGuitar(c){
-  const v=voicing(c.r,c.q), fr=v.fr, mx=Math.max(...fr), start=mx<=4?1:v.barre, X=i=>16+i*13, top=24, sp=17, ink='#2b2019';
+  const v=voicing(c.r,c.q), fr=v.fr, mx=Math.max(...fr), start=mx<=4?1:(v.barre||Math.min(...fr.filter(f=>f>0))), X=i=>16+i*13, top=24, sp=17, ink='#2b2019';
   let s=`<svg viewBox="0 0 98 ${top+sp*5+8}" xmlns="http://www.w3.org/2000/svg">`;
   for(let i=0;i<6;i++) s+=`<line x1="${X(i)}" y1="${top}" x2="${X(i)}" y2="${top+sp*5}" stroke="${ink}" stroke-width="${1.4-i*0.12}"/>`;
   for(let j=0;j<=5;j++) s+=`<line x1="${X(0)}" y1="${top+j*sp}" x2="${X(5)}" y2="${top+j*sp}" stroke="${ink}" stroke-width="${j===0&&start===1?4:1}"/>`;
@@ -1064,7 +1077,7 @@ async function loadFile(f,cover){
   S.orig=false; S.vsel=null; $('#orig').dataset.u=''; S.stab=null; S.ug=null; S.ugOff={}; $('#ugStage').dataset.u='';
   // los guardados antes de separar los graves se vuelven a analizar (se conservan correcciones y ajustes)
   const old=cached&&cached.an&&!((cached.an.segs||[])[0]||{}).ch?cached:null; if(old) cached=null;
-  if(cached&&cached.an){ S.raw=cached.an; S.lows=(cached.st&&cached.st.lows)||'menos'; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.vers=cached.vers; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet;
+  if(cached&&cached.an){ S.vpick={}; S.raw=cached.an; S.lows=(cached.st&&cached.st.lows)||'menos'; S.edits=cached.edits||{}; Object.assign(S,cached.st||{}); S.tab=cached.tab; S.vers=cached.vers; S.useTab=cached.useTab!==false; S.capoSet=!!cached.capoSet;
     S.lows=S.lows||'menos'; S.an=mixAn(S.raw,S.lows);
     if(S.tab&&!S.capoSet&&S.capo&&S.capo===S.tab.cejilla) S.capo=0;
     applyTab();
@@ -1080,7 +1093,7 @@ async function loadFile(f,cover){
     const src=off.createBufferSource(); src.buffer=buf; src.connect(off.destination); src.start();
     const rb=await off.startRendering(), x=[rb.getChannelData(0),rb.getChannelData(1)];
     S.raw=await runAnalysis(x,sr);
-    Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true,capoSet:false,lows:'menos'});
+    Object.assign(S,{edits:{},transpose:0,capo:0,sevenths:false,sens:3,bpb:4,useTab:true,capoSet:false,lows:'menos',vpick:{}});
     if(old){ S.edits=old.edits||{}; Object.assign(S,old.st||{}); S.lows=S.lows||'menos'; }
     S.an=mixAn(S.raw,S.lows);
     setProg(1,'Mirando si hay partitura en internet'); const d=await tabP; S.tab=d&&d.tab; S.vers=d?d.versiones||[]:undefined; applyTab();
@@ -1096,8 +1109,10 @@ function mixAn(raw,lows){
   const w=lows==='ninguno'?1:0.5, mx=(a,b)=>{ if(w===1) return b.slice(); a=a.slice(); b=b.slice(); _zn(a); if(_zn(b)<1e-9) return a; return a.map((v,k)=>(1-w)*v+w*b[k]); };
   return Object.assign({},raw,{segs:raw.segs.map(g=>Object.assign({},g,{c:mx(g.c,g.ch),h:g.hh?[mx(g.h[0],g.hh[0]),mx(g.h[1],g.hh[1])]:g.h}))});
 }
+function vsw(c){ const L=voicings(c.r,c.q); if(L.length<2) return ''; const i=Math.min((S.vpick||{})[c.r+c.q]|0,L.length-1);
+  return `<div class="vs" data-k="${c.r+c.q}" data-n="${L.length}"><button data-d="-1" aria-label="Posición anterior">‹</button><span>${i+1}/${L.length}</span><button data-d="1" aria-label="Posición siguiente">›</button></div>`; }
 function save(){
-  const v=JSON.stringify({an:S.raw||S.an,edits:S.edits,tab:S.tab,vers:S.vers,useTab:S.useTab,capoSet:S.capoSet,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb,lows:S.lows}});
+  const v=JSON.stringify({an:S.raw||S.an,edits:S.edits,tab:S.tab,vers:S.vers,useTab:S.useTab,capoSet:S.capoSet,st:{transpose:S.transpose,capo:S.capo,sevenths:S.sevenths,sens:S.sens,bpb:S.bpb,lows:S.lows,vpick:S.vpick}});
   let lru; try{ lru=JSON.parse(localStorage.getItem('acordes:lru')||'[]'); }catch(e){ lru=[]; }
   lru=lru.filter(k=>k!==S.cacheKey);
   const others=Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey);
@@ -1166,7 +1181,7 @@ function renderAll(){
     d.style.background=color(r.c); if(r.e-r.s>S.an.dur/70) d.textContent=label(r.c); d.title=label(r.c)+'  '+fmt(r.s); tl.insertBefore(d,$('#played')); });
   const seen=new Map(); rr.forEach(r=>{ if(r.c){ const l=label(r.c); if(!seen.has(l)) seen.set(l,shown(r.c)); } });
   $('#used').className=S.inst==='piano'?'piano':'';
-  $('#used').innerHTML=[...seen].map(([l,c])=>`<div class="uc" data-l="${esc(l)}"><div class="n">${esc(l).replace(/(m7|m|7)$/,'<span class="q">$1</span>')}</div>${S.inst==='piano'?paperPiano(c):paperGuitar(c)}</div>`).join('')||'<span class="hint">No he encontrado acordes claros.</span>';
+  $('#used').innerHTML=[...seen].map(([l,c])=>`<div class="uc" data-l="${esc(l)}"><div class="n">${esc(l).replace(/(m7|m|7)$/,'<span class="q">$1</span>')}</div>${S.inst==='piano'?paperPiano(c):paperGuitar(c)}${S.inst==='piano'?'':vsw(c)}</div>`).join('')||'<span class="hint">No he encontrado acordes claros.</span>';
   const sh=$('#sheet'); sh.innerHTML=''; S.cells=[]; sh.classList.toggle('tabmode',tabMode());
   const G=barGroups();
   if(tabMode()){
@@ -1650,6 +1665,8 @@ $('#speedSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; a
   $$('#speedSeg button').forEach(x=>x.classList.toggle('on',x===b)); };
 const seg=(id,fn)=>$(id).onclick=e=>{ const b=e.target.closest('button'); if(b){fn(b.dataset.v); renderAll(); save();} };
 seg('#instSeg',v=>{S.inst=v;savePrefs();}); seg('#viewSeg',v=>{S.view=v;savePrefs();}); seg('#notSeg',v=>{S.latin=v==='1';savePrefs();});
+$('#used').addEventListener('click',e=>{ const b=e.target.closest('.vs button'); if(!b) return; const w=b.parentNode, n=+w.dataset.n, k=w.dataset.k;
+  S.vpick=Object.assign({},S.vpick); S.vpick[k]=(((S.vpick[k]|0)+(+b.dataset.d))%n+n)%n; renderAll(); save(); });
 $('#lowSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b||!S.raw||b.dataset.v===S.lows) return; S.lows=b.dataset.v; S.an=mixAn(S.raw,S.lows); S.key=estimateKey(S.an);
   applyTab(); S.ssec=null; $('#orig').dataset.u=''; $('#ugStage').dataset.u=''; recompute(); save();
   toast(S.lows==='menos'?'Graves a medias: mandan los acordes':S.lows==='todos'?'Escuchando también el bajo':'Sin graves: solo lo que tocan los acordes'); };
