@@ -43,6 +43,16 @@ The timeline is the only place with one hue per chord (hsl at 34% saturation, 38
 - **Hover:** only behind `(hover:hover) and (pointer:fine)`.
 - **Reduced motion** (`prefers-reduced-motion`): removes the writing animation, the string vibration and the toast movement, and keeps the fade.
 
+## Phone (portrait, up to 640px)
+
+The same world, rearranged for a phone on a music stand: nothing scales down, the layout changes.
+- **Fixed at the top:** the "now" sheet split in two: the current chord in marker on the left (84 to 112px), "Luego" with the next chord in its own column on the right. Under it, the fretboard.
+- **Fretboard:** on a narrow screen it only draws the frets the chord needs (5 at least), in a less wide drawing, so the fingers are about twice as big.
+- **Middle:** the songbook scrolls, with the settings at the end. Following the playing bar works on whatever is scrolling.
+- **Bottom, in thumb reach:** play (58px, yellow) beside the timeline, with the speed under it. The volume slider is hidden: the phone has buttons.
+- **Touch:** controls are at least 40px tall. Tap a bar to jump, long-press to correct; the chord editor opens as a sheet along the bottom. The songbook hint is shown once as a toast instead of taking space.
+- **Chips:** only the values ("B menor", "74 bpm").
+
 ## Logo
 
 "Letras en las cuerdas", chosen on 9 December 2026. The letters g-u-i-t-a-b each sit on one string of a six-line tab staff and rise from the 6th string to the 1st, like an arpeggio. Each letter has a block of the background colour behind it, the way a fret number sits on a tab line.

@@ -17,6 +17,10 @@ Ve a [Releases](../../releases/latest), baja `guitab-windows.zip`, descomprímel
 
 Windows puede avisar de que el programa no es conocido, porque no está firmado: pulsa «Más información» y «Ejecutar de todas formas».
 
+### Android
+
+En la misma página de Releases está `guitab-android.apk`. Ábrelo en el móvil y acepta instalar apps de fuera de Google Play. Hace lo mismo que el programa de Windows, y además puedes compartir una canción desde YouTube, YouTube Music o Spotify con «Compartir > guitab», o abrir con guitab un audio que tengas en el móvil. No está en Google Play porque baja el audio de YouTube.
+
 ## Ejecutarlo desde el código
 
 Con Python 3.12 o más nuevo:
@@ -38,6 +42,7 @@ pyinstaller --noconfirm --windowed --onedir --name guitab --icon guitab.ico --ad
 - **`index.html`:** toda la interfaz y el análisis del audio (Web Audio, un Web Worker y un decodificador de Viterbi para los acordes).
 - **`server.py`:** un servidor local que sirve la interfaz, busca canciones (catálogo de Apple y YouTube) y baja el audio con yt-dlp.
 - **`app.py`:** abre todo en una ventana propia con pywebview.
+- **`android/`:** la app de Android: el mismo `index.html` dentro de un WebView, y en Kotlin lo que en Windows hace `server.py`, con [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) en lugar de yt-dlp. Se compila con `gradlew assembleRelease` dentro de `android/` (JDK 17 y el SDK de Android). Como NewPipe Extractor es GPL-3.0, el APK de Android se distribuye bajo la GPL-3.0; el código de este repositorio sigue siendo MIT.
 
 ## Créditos
 
