@@ -614,6 +614,153 @@ body.onhome{background:var(--news)}
   #home .cside{padding:20px 22px 26px}
 }
 
+
+/* ---------- toda la app en el catálogo de papel de periódico (13 dic 2026) ----------
+   Sustituye al escenario oscuro con folios y cinta: papel de periódico de fondo, cabecera negra,
+   hojas blancas con raya negra (rectas, sin cinta ni sombra), Archivo Black para lo grande y Archivo Narrow para el resto.
+   El subrayador (--hl) sigue marcando lo que suena; el rojo, lo corregido a mano y las letras de sección. */
+:root{--floor:#e4e1d8;--floor2:#dad6cb;--floor3:#cfcabd;--rule:#151515;--text:#151515;--muted:#4a4842;
+  --paper:#f7f6f1;--paper2:#e4e1d8;--ink:#151515;--ink2:#4a4842;--pencil:#77736a;--red:#d22a16;
+  --marker:"Archivo Black","Arial Black",sans-serif;--ui:"Archivo Narrow","Segoe UI",sans-serif;--soft:#15151524;--dots:#00000012}
+body[data-floor=madera]{--floor:#d3c3a2;--floor2:#c9b893;--floor3:#bdab86;--news:#d3c3a2;--news2:#c9b893;--dots:#3a250f1c}
+body[data-floor=noche]{--floor:#d2d7dc;--floor2:#c6ccd2;--floor3:#b9c0c7;--news:#d2d7dc;--news2:#c6ccd2;--dots:#0a1a2a14}
+html,body,html:has(body[data-floor]),body[data-floor=madera],body[data-floor=noche]{background:var(--floor) radial-gradient(var(--dots) .8px,transparent 1px) 0 0/4px 4px}
+#home{background:var(--news) radial-gradient(var(--dots) .8px,transparent 1px) 0 0/4px 4px}
+html,body{font-size:16px}
+::selection{background:var(--ink);color:var(--floor)}
+*{scrollbar-color:#15151560 transparent}
+:focus-visible{outline:2px solid var(--biro);outline-offset:2px}
+.err{color:#b3200f;font-weight:700}
+/* botones: rectos, con raya de tinta */
+button{border-radius:0;border-color:var(--ink);background:var(--paper)}
+@media (hover:hover) and (pointer:fine){button:hover{background:var(--floor2);border-color:var(--ink)}}
+button.on{background:var(--ink);border-color:var(--ink);color:var(--floor);font-weight:700}
+/* las hojas: papel blanco con raya negra, sin cinta, sin giro, sin sombra */
+.taped::before,.taped::after,.dpaper::before{display:none}
+.sheet-paper{box-shadow:none;border:2px solid var(--ink)}
+.nowsheet,.loadsheet,.drawer.left .dpaper,.drawer.right .dpaper{transform:none}
+.keys{rotate:none}
+/* cabecera negra, como la del catálogo */
+header{background:var(--ink);border-bottom:0;color:var(--floor)}
+.menu button,.songmenu>button{color:#b5b1a6;border-radius:0}
+@media (hover:hover) and (pointer:fine){.menu button:hover,.songmenu>button:hover{background:#ffffff14;color:var(--floor)}}
+.menu button.on,.songmenu>button[aria-expanded=true]{background:var(--floor);color:var(--ink);transform:none;font-weight:700}
+#newSong{color:var(--floor);border:1.5px solid #ffffff55;background:none;border-radius:0}
+@media (hover:hover) and (pointer:fine){#newSong:hover{background:var(--floor);color:var(--ink);border-color:var(--floor)}}
+header :focus-visible{outline-color:var(--floor)}
+/* cargando: la ficha de la canción en imprenta */
+#lname{font:38px/1 var(--marker);text-transform:uppercase;letter-spacing:-.02em}
+.pstring{height:14px;background:var(--floor);border:1.5px solid var(--ink);border-radius:0}
+.pstring div{background:var(--ink)}
+/* la canción */
+.stage{border-bottom:3px solid var(--ink)}
+.songhead img{border-radius:0;filter:grayscale(1) contrast(1.2);border:1.5px solid var(--ink)}
+#title{font:24px/1.05 var(--marker);text-transform:uppercase;letter-spacing:-.015em}
+#favBtn{border-radius:0}
+@media (hover:hover) and (pointer:fine){#favBtn:hover{background:var(--floor2);color:var(--ink)}}
+#favBtn[aria-pressed=true]{color:var(--biro)}
+@media (hover:hover) and (pointer:fine){#favBtn[aria-pressed=true]:hover{color:var(--biro)}}
+.chip{border:1.5px solid var(--ink);border-radius:0;color:var(--ink2);font-size:13.5px;padding:3px 9px}
+.chip.srcchip{padding:3px 9px}
+.chip b{color:var(--ink);font-weight:700}
+.chip.capchip{background:var(--hl);border-color:var(--ink);color:var(--ink)}
+.chip.srcchip{border-radius:0;color:var(--ink2)}.chip.srcchip.ok{color:var(--ink);border-color:var(--ink)}
+.chip.srcchip.ok::before{background:#2f8a3a}
+@media (hover:hover) and (pointer:fine){.chip.srcchip:hover{background:var(--floor2)}}
+#curName{font-size:132px;letter-spacing:-.04em;margin:10px 0 12px}
+.q{font:700 .6em var(--ui);letter-spacing:0}
+.beatdots i{border-radius:0;border-width:2.5px}
+.nextrow{border-top:2px solid var(--ink)}
+#nxtName{font-size:40px;letter-spacing:-.03em}
+#countIn{font-size:150px}
+.tabmode-on #curName{font-size:100px}
+.tabmode-on #neck{box-shadow:none;border:2px solid var(--ink);transform:none}
+body[data-size=grande] #curName{font-size:160px}body[data-size=enorme] #curName{font-size:188px}
+body[data-size=grande] .tabmode-on #curName{font-size:120px}body[data-size=enorme] .tabmode-on #curName{font-size:140px}
+body[data-size=grande] #nxtName{font-size:48px}body[data-size=enorme] #nxtName{font-size:56px}
+/* reproductor: una franja de papel con raya arriba y abajo */
+.transport{background:var(--paper);border-bottom:3px solid var(--ink)}
+#play{border-radius:0;background:var(--ink);color:var(--floor)}
+@media (hover:hover) and (pointer:fine){#play:hover{background:#3a3a3a}}
+#timeline{border-radius:0;border:1.5px solid var(--ink);background:var(--floor2)}
+#timeline .blk{border-right-color:var(--paper);color:#fff}
+#playhead{background:var(--ink);width:4px;box-shadow:0 0 0 1.5px var(--hl)}
+.times{color:var(--ink2)}
+.vol button{color:var(--ink)}.vol input,input[type=range].sens{accent-color:var(--ink)}
+/* la parte de abajo */
+.side{border-left:3px solid var(--ink);background:var(--paper)}
+.colhead h2,.colhead h3{font:24px/1 var(--marker);text-transform:uppercase;letter-spacing:-.015em;color:var(--ink)}
+.side .colhead h2{font:22px/1 var(--marker);text-transform:uppercase;color:var(--ink)}
+#sheet,#orig,.ugpaper{box-shadow:none;border:2px solid var(--ink)}
+.bar{border-right-color:var(--ink)}
+.beat .cn{font-size:19px;letter-spacing:-.02em}
+.beat.pass .cn{font-size:13px;border-radius:0}
+#orig .pseg>*,#orig select{border-radius:0;border-color:var(--ink)}
+#orig h4,.ugsheet h4{font:17px/1 var(--marker);text-transform:uppercase;margin:18px 0 6px}
+.ugpaper .ugsec{font-size:15px;text-transform:uppercase}
+#ugStage select{background:var(--paper);border-color:var(--ink);border-radius:0;color:var(--ink)}
+.setrow{border-bottom:1px solid var(--soft)}
+.seg,.step{background:var(--paper);border:1.5px solid var(--ink);border-radius:0}
+.seg button{border-radius:0}
+.seg button.on{background:var(--ink);color:var(--floor)}
+@media (hover:hover) and (pointer:fine){.seg button:not(.on):hover,.step button:hover{background:var(--floor2)}}
+.sug{color:var(--ink);background:color-mix(in srgb,var(--hl) 45%,transparent);border:1.5px dashed var(--ink);border-radius:0;font-weight:700}
+.uc{box-shadow:none;border:1.5px solid var(--ink);border-bottom-width:5px;border-radius:0}
+.uc.now{border-bottom-color:var(--hl)}
+.uc .n{font-size:17px}
+/* corregir un acorde */
+#pop{border:2px solid var(--ink);border-radius:0;box-shadow:0 22px 44px -18px #00000066}
+#pop button{border-radius:0}
+/* aviso: una tira de imprenta negra */
+#toast{background:var(--ink);color:var(--floor);font:700 16px/1 var(--ui);padding:12px 20px;transform:translate(-50%,10px);box-shadow:none}
+#toast.show{transform:translate(-50%,0)}
+/* desplegable de la canción */
+.dd{border:2px solid var(--ink);border-radius:0;box-shadow:0 22px 44px -18px #00000066}
+.dd [role^=menuitem]{border-radius:0}
+.dd [role=menuitemradio]::before{border-radius:0}
+.linkbtn{color:var(--ink2)}
+@media (hover:hover) and (pointer:fine){.linkbtn:hover{background:var(--floor2);color:var(--ink)}}
+/* cajones: hojas blancas con raya negra gruesa en el borde */
+#scrim{background:#15151599}
+.drawer{padding:0}
+.dpaper{border-radius:0;box-shadow:none;border:0;padding:26px 28px 22px}
+.drawer.left .dpaper{border-right:4px solid var(--ink)}.drawer.right .dpaper{border-left:4px solid var(--ink)}
+.dhead{border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:6px}
+.dhead h2{font:34px/1 var(--marker);text-transform:uppercase;letter-spacing:-.025em}
+.dclose{border-radius:0}
+.dbody{margin:0 -28px;padding:0 28px 10px}
+.dbody section{border-top:1.5px solid var(--ink)}
+.dbody h3{font:16px/1.2 var(--marker);text-transform:uppercase;letter-spacing:.01em;margin:6px 0 8px}
+.dpaper .seg,.dpaper .step{background:var(--paper);border-color:var(--ink)}
+.dpaper .seg button.on{background:var(--ink);color:var(--paper)}
+.swatches button{border-radius:0;border:1.5px solid var(--ink)}
+.swatches button.on{background:var(--c);box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--ink)}
+@media (hover:hover) and (pointer:fine){.swatches button:hover{background:var(--c)}}
+.dpaper button.danger{border:1.5px solid var(--ink);border-radius:0}
+.dlist{counter-reset:dl}
+.dlist .res{border-bottom:1px solid var(--soft);counter-increment:dl;gap:12px}
+.dlist .res::before{content:counter(dl,decimal-leading-zero);font:13px/1 var(--marker);color:var(--ink);width:22px;flex:none}
+.dlist .res img{border-radius:0;filter:grayscale(1) contrast(1.3) brightness(1.05);mix-blend-mode:multiply;transition:filter .22s ease}
+@media (hover:hover) and (pointer:fine){.dlist .res:hover img{filter:none;mix-blend-mode:normal}}
+.dlist .t1{font:700 17px/1.2 var(--ui)}
+.dnew{background:var(--ink);color:var(--paper);border-radius:0;font:15px var(--marker);text-transform:uppercase;letter-spacing:.02em}
+@media (hover:hover) and (pointer:fine){.dnew:hover{background:#3a3a3a;color:var(--paper)}}
+.keys{border:2px solid var(--ink);box-shadow:0 22px 44px -18px #00000066}
+kbd{border-radius:0;border-color:var(--ink);background:var(--paper)}
+@media (max-width:640px){
+  html,body{font-size:15px}
+  #title{font-size:18px}
+  #curName{font-size:clamp(76px,24vw,100px)}
+  .tabmode-on #curName{font-size:clamp(62px,19vw,84px)}
+  #nxtName{font-size:38px}
+  .nextrow{border-top:0;border-left:2px solid var(--ink)}
+  .transport{border-top:3px solid var(--ink);border-bottom:0}
+  .dpaper{padding:20px 18px 16px}.dbody{margin:0 -18px;padding:0 18px 10px}
+  .drawer.left .dpaper,.drawer.right .dpaper{border-left:0;border-right:0}
+  .dhead h2{font-size:28px}
+  #lname{font-size:28px}
+  body[data-size=grande] #curName{font-size:clamp(88px,28vw,116px)}body[data-size=enorme] #curName{font-size:clamp(98px,31vw,130px)}
+}
 </style>
 </head>
 <body>
@@ -727,8 +874,8 @@ body.onhome{background:var(--news)}
 <aside id="setlistDrawer" class="drawer left" role="dialog" aria-modal="true" aria-labelledby="dSetT" inert>
   <div class="dpaper sheet-paper">
     <div class="dhead"><h2 id="dSetT">Tu setlist</h2><button class="dclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="dRecent" class="dlist"></div>
     <p class="dempty hidden" id="dEmpty">Aquí irán apuntadas las canciones que busques y toques, para volver a ellas con un clic.</p>
+    <div id="dRecent" class="dlist"></div>
     <button class="dnew" id="dNew">Buscar otra canción</button>
   </div>
 </aside>
@@ -746,7 +893,7 @@ body.onhome{background:var(--news)}
       <section><h3>Pantalla</h3>
         <div class="setrow"><span class="k">Tamaño del acorde<span class="hint sub">para leerlo desde lejos</span></span><div class="seg" id="sizeSeg"><button data-v="normal">Normal</button><button data-v="grande">Grande</button><button data-v="enorme">Enorme</button></div></div>
         <div class="setrow"><span class="k">Subrayador<span class="hint sub">marca por dónde vas</span></span><div class="swatches" id="hlSeg" role="radiogroup" aria-label="Color del subrayador"><button data-v="amarillo" style="--c:#ffd23f" aria-label="Amarillo"></button><button data-v="verde" style="--c:#8be36f" aria-label="Verde"></button><button data-v="rosa" style="--c:#ff86bd" aria-label="Rosa"></button><button data-v="naranja" style="--c:#ffa23f" aria-label="Naranja"></button><button data-v="azul" style="--c:#6ccbff" aria-label="Azul"></button></div></div>
-        <div class="setrow"><span class="k">Suelo</span><div class="seg" id="floorSeg"><button data-v="negro">Negro</button><button data-v="madera">Madera</button><button data-v="noche">Azul noche</button></div></div>
+        <div class="setrow"><span class="k">Papel</span><div class="seg" id="floorSeg"><button data-v="negro">Periódico</button><button data-v="madera">Kraft</button><button data-v="noche">Gris azulado</button></div></div>
         <div class="setrow"><span class="k">Animaciones</span><div class="seg" id="motionSeg"><button data-v="todas">Todas</button><button data-v="pocas">Pocas</button><button data-v="ninguna">Ninguna</button></div></div>
       </section>
       <section><h3>Sonido</h3>
@@ -1274,7 +1421,7 @@ function neckSVG(cur,next,capo){
       s+=`<rect class="dot" x="${x-12}" y="${y1}" width="24" height="${y2-y1}" rx="12" fill="url(#fing)" filter="url(#sh)"/>`; }
     vc.fr.forEach((f,i)=>{ const y=strY(i), isRoot=f>=0&&mod(OPEN_PC[i]+f)===cur.r;
       if(f<0) s+=`<text x="${NECK.x0-24}" y="${y+5}" fill="#c98a6a" font-size="16" font-weight="700" text-anchor="middle" font-family="Segoe UI">×</text>`;
-      else if(f===0) s+=`<circle cx="${NECK.x0-24}" cy="${y}" r="7" fill="none" stroke="${isRoot?'#e0402e':'#f6f4ee'}" stroke-width="2.2"/>`;
+      else if(f===0) s+=`<circle cx="${NECK.x0-24}" cy="${y}" r="7" fill="none" stroke="${isRoot?'#d22a16':'#151515'}" stroke-width="2.2"/>`;
       if(f>0&&!(vc.barre>0&&f===vc.barre&&i>=vc.from&&!isRoot)) s+=`<circle class="dot" cx="${mid(abs(f))}" cy="${y}" r="13" fill="url(#${isRoot?'froot':'fing'})" filter="url(#sh)"/>`;
       if(f>0&&isRoot) s+=`<text x="${mid(abs(f))}" y="${y+4.5}" fill="#fff" font-size="12" font-weight="800" text-anchor="middle" font-family="Segoe UI" class="dot">${esc(noteName(cur.r))}</text>`;
     });
@@ -1315,7 +1462,7 @@ function tabSVG(bars,bg,H){
   bars.forEach((g,b)=>{ const chgs=g.map(idx=>idx!=null&&(idx===0||!sameC(S.seq[idx],S.seq[idx-1])));
    g.forEach((idx,j)=>{ if(idx==null) return; const x=left+b*bw+(j+0.5)*cw, c=S.seq[idx], chg=chgs[j];
     let nj=j+1; while(nj<g.length&&!chgs[nj]) nj++; const span=nj-j, ps=chg&&(isPass(idx)||span<=1), cont=!chg&&j===0&&span>3&&!tail&&!!c;
-    if(chg||cont) s+=`<text x="${x-cw/2+3}" y="${top-17}" fill="${ink(c)}" font-size="${ps?17:22}" font-family="Marker,cursive" opacity="${chg?1:.45}" pointer-events="none">${labS(c)}</text>`;
+    if(chg||cont) s+=`<text x="${x-cw/2+3}" y="${top-17}" fill="${ink(c)}" font-size="${ps?17:22}" font-family="Archivo Black,Arial Black,sans-serif" opacity="${chg?1:.45}" pointer-events="none">${labS(c)}</text>`;
     if(!chg&&(j%2||chgs[j+1])) return;
     const fr=tabFrets(idx); if(!fr) return;
     for(let k=0;k<6;k++){ const f=fr[5-k]; if(f<0) continue; const y=top+k*gap, t=String(f), w=t.length*10+6;

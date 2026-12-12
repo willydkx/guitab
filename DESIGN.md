@@ -106,3 +106,14 @@ Chosen on the decision page after three rounds ("Catálogo de feria en papel de 
 - **Covers print in the paper's ink:** grayscale, contrast 1.35, multiplied onto the newsprint. On hover the cover comes back in colour (filter transition 220ms). This is the screen's one signature move.
 - **Saved songs** are circled in blue biro: an SVG path with a non-scaling stroke, rotated -2.5deg, over the cell.
 - **Layout:** the band holds CATÁLOGO (88px; 64px under 980px; 50px under 640px) and the search, above a 4px black rule. Under it, the hall: the cell grid on the left and a 340px black column on the right with Guardadas and the file drop.
+
+## Whole app in the catalogue world (13 Dec 2026)
+At his request ("actualiza toda la interfaz"), the newsprint catalogue now covers every screen and replaces the dark stage with taped sheets. The override block "toda la app en el catálogo" at the end of the first `<style>` redefines the base tokens, so older rules inherit it.
+
+- **Ground:** `--floor` is newsprint #e4e1d8 with the 4px dot screen. The header is solid ink, and the active menu item is a newsprint block (no tape, no tilt).
+- **Sheets** (now chord, loading card, songbook, internet sheet, editor, dropdown, shortcuts): `--paper` #f7f6f1 with a 2px ink border. Tape, tilt and drop shadows are gone; floating layers (dropdown, editor, shortcuts) keep one soft shadow so they read as lifted.
+- **Drawers:** full-height white sheets with a 4px ink edge, an uppercase Archivo Black title over a 3px rule, and numbered rows (01, 02…) with covers in grayscale that turn colour on hover, as on the home.
+- **Type:** `--marker` now points to Archivo Black (chord names, section titles, song title in uppercase) and `--ui` to Archivo Narrow. The guitab logo keeps Marker.
+- **Controls:** square corners everywhere. Selected state is ink fill with paper text. The play button is a black square, the playhead an ink bar with a highlighter halo.
+- **Colour roles:** highlighter `--hl` (user-chosen) marks what is playing; red #d22a16 marks hand corrections and the root note; blue biro marks saved songs (the heart turns blue).
+- **Paper setting** (formerly "Suelo"): Periódico (default), Kraft #d3c3a2, Gris azulado #d2d7dc. The stored values are still `negro`/`madera`/`noche`, so saved preferences keep working.
