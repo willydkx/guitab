@@ -90,3 +90,19 @@ The same world, rearranged for a phone on a music stand: nothing scales down, th
 ## Saved songs and drawer exit (13 Dec 2026)
 - "Guardadas" is the third header item (heart). A left drawer, "Tus guardadas", lists them with no limit, newest first, stored in `acordes:favs`. The heart next to the song title (red when saved), the F key or the "Canción" menu saves or removes the current song. Only songs opened through guitab (with a YouTube id) can be saved; a dropped local file shows no heart.
 - Drawers close faster than they open: 300ms with `--ease-out`, against 420ms with `--ease-drawer` on open. They travel 48px past the edge so neither the shadow nor the rotated corner lingers. Picking a song from a drawer waits for the drawer to leave before loading, because the load blocks the main thread and froze the drawer half-way out.
+
+## Home: convention catalogue on newsprint (13 Dec 2026)
+Chosen on the decision page after three rounds ("Catálogo de feria en papel de periódico"). Only the home screen changes; loading and the song screen keep the taped-setlist world. Contract: `.impeccable/surfaces/index-html-home.md`.
+
+| Token | Hex | Use |
+|---|---|---|
+| `--news` / `--news2` | #e4e1d8 / #d9d5ca | Newsprint ground (with a 4px dot screen); empty image cells |
+| `--nink` / `--nink2` | #151515 / #4a4842 | The single ink: type, rules, cell borders, the black Guardadas column; secondary text |
+| `--biro` | #1d4ed8 | Only saved songs: the hand-drawn circle around a cell, the G-codes, focus rings |
+| `--spot` | #d22a16 | Only the section letter (S, R) and the "La última" tag |
+
+- **Type:** Archivo Black (`--cat`) for the CATÁLOGO title, codes and buttons; Archivo Narrow (`--nar`) for everything else. Both embedded as base64 woff2 (assets/fonts), so the page stays offline.
+- **Cells:** every song is a cell in an edge-to-edge grid (`repeat(auto-fill,minmax(132px,1fr))`, 3 columns on phones) with 1.5px black rules. Each cell holds a square cover, a code (S-01 setlist, R-01 search results, G-01 saved, numbered by CSS counters), a title (two lines max, YouTube suffixes like "(Official Video)" removed) and the artist. The last row is padded with hatched empty cells.
+- **Covers print in the paper's ink:** grayscale, contrast 1.35, multiplied onto the newsprint. On hover the cover comes back in colour (filter transition 220ms). This is the screen's one signature move.
+- **Saved songs** are circled in blue biro: an SVG path with a non-scaling stroke, rotated -2.5deg, over the cell.
+- **Layout:** the band holds CATÁLOGO (88px; 64px under 980px; 50px under 640px) and the search, above a 4px black rule. Under it, the hall: the cell grid on the left and a 340px black column on the right with Guardadas and the file drop.
