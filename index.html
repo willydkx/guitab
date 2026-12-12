@@ -26,7 +26,7 @@ button{cursor:pointer;background:var(--floor3);border:1px solid var(--rule);bord
 button:active{transform:translateY(1px)}
 button.on{background:var(--paper);border-color:var(--paper);color:var(--ink);font-weight:650}
 .hidden{display:none!important}
-::selection{background:#ffd23f88;color:var(--ink)}
+::selection{background:color-mix(in srgb,var(--hl) 53%,transparent);color:var(--ink)}
 *{scrollbar-width:thin;scrollbar-color:#3d3a34 transparent}
 :focus-visible{outline:2px solid var(--hl);outline-offset:2px}
 #tcur,#tdur,.bar .bn,.step span{font-variant-numeric:tabular-nums}
@@ -55,7 +55,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:64px
 .link input{flex:1;min-width:0;background:none;border:0;padding:13px 8px;outline:none;font-size:16px;color:var(--ink)}
 .link input::placeholder{color:var(--ink2)}
 .link button{padding:0 24px;border-radius:4px;background:var(--hl);border:0;color:var(--ink);font-weight:700}
-@media (hover:hover) and (pointer:fine){.link button:hover{background:#ffdc66}}
+@media (hover:hover) and (pointer:fine){.link button:hover{background:color-mix(in srgb,var(--hl) 78%,#fff)}}
 .srcs{display:flex;gap:8px;margin-top:14px}
 .pill{border-radius:99px;padding:6px 14px;font-size:14px}
 #linkHint{margin-top:10px}
@@ -73,7 +73,7 @@ header{display:flex;align-items:center;justify-content:space-between;height:64px
 #recent .t1{font:22px/1.15 var(--marker);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 #recent .t2{display:none}
 #recent .x{border:0;background:none;color:var(--pencil);font-size:20px;padding:2px 8px;line-height:1}
-@media (hover:hover) and (pointer:fine){#recent .res:hover .t1{background:linear-gradient(transparent 55%,#ffd23fcc 55%)}#recent .x:hover{color:var(--red);background:none}}
+@media (hover:hover) and (pointer:fine){#recent .res:hover .t1{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--hl) 80%,transparent) 55%)}#recent .x:hover{color:var(--red);background:none}}
 /* resultados de búsqueda */
 h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--paper)}
 #results{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 24px}
@@ -108,7 +108,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px}
 .chip{border:1px solid var(--rule);border-radius:4px;padding:1px 9px;color:var(--muted);font-size:13px}
 .chip b{color:var(--text);font-weight:600}
-.chip.capchip{border-color:#6b5a1c;color:var(--hl)}
+.chip.capchip{border-color:color-mix(in srgb,var(--hl) 38%,var(--floor));color:var(--hl)}
 .viewseg{margin-left:auto;flex:none}
 .stage-main{display:grid;grid-template-columns:minmax(380px,32%) 1fr;gap:34px;align-items:center}
 /* la hoja del acorde que suena */
@@ -135,7 +135,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .str{transform-box:fill-box;transform-origin:center}
 .str.strum{animation:strum .55s var(--ease-out) both}
 .str.strum.big{animation:strumBig .8s var(--ease-out) both}
-.str.strum line.s,.str.strum.big line.s{stroke:#fff3c4}
+.str.strum line.s,.str.strum.big line.s{stroke:color-mix(in srgb,var(--hl) 30%,#fff)}
 @keyframes strum{0%{transform:translateY(0)}8%{transform:translateY(-1.3px)}18%{transform:translateY(1.1px)}30%{transform:translateY(-.8px)}44%{transform:translateY(.6px)}60%{transform:translateY(-.3px)}100%{transform:translateY(0)}}
 @keyframes strumBig{0%{transform:translateY(0)}6%{transform:translateY(-2.6px)}14%{transform:translateY(2.3px)}24%{transform:translateY(-1.9px)}36%{transform:translateY(1.4px)}50%{transform:translateY(-.9px)}66%{transform:translateY(.5px)}100%{transform:translateY(0)}}
 .dot{transform-box:fill-box;transform-origin:center;animation:dotin .14s var(--ease-out)}
@@ -143,7 +143,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 /* reproductor */
 .transport{display:flex;align-items:center;gap:18px;padding:12px 24px;border-bottom:1px solid var(--rule);background:var(--floor2)}
 #play{width:52px;height:52px;border-radius:50%;padding:0;background:var(--hl);border:0;color:var(--ink);flex:none;display:flex;align-items:center;justify-content:center;transition:background-color .15s ease,transform .1s ease}
-@media (hover:hover) and (pointer:fine){#play:hover{background:#ffdc66}}
+@media (hover:hover) and (pointer:fine){#play:hover{background:color-mix(in srgb,var(--hl) 78%,#fff)}}
 #play:active{transform:scale(.96)}
 #play svg{width:20px;height:20px}
 .tlwrap{flex:1;min-width:0}
@@ -178,7 +178,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .beat.pass .cn{left:2px;bottom:27px;font-size:15px;padding:2px 4px 1px;border-radius:3px;background:color-mix(in srgb,currentColor 13%,var(--paper))}
 @media (hover:hover) and (pointer:fine){.beat:hover{background:#1514120d}}
 /* el subrayador va donde suena; salta al tiempo, sin transición */
-.beat.here{background:#ffd23fb3}
+.beat.here{background:color-mix(in srgb,var(--hl) 70%,transparent)}
 .beat.on.here::after{background:var(--ink)}
 .beat.off.here::after{content:"";position:absolute;left:6px;bottom:11px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
 /* corregido a mano: en rojo y subrayado */
@@ -189,7 +189,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 #sheet.tabmode .tabrow:last-child{border-bottom:0}
 .tcol{cursor:pointer}.tcol .hl{fill:transparent}
 @media (hover:hover) and (pointer:fine){.tcol:hover .hl{fill:#1514120f}}
-.tcol.here .hl{fill:#ffd23fb3}
+.tcol.here .hl{fill:color-mix(in srgb,var(--hl) 70%,transparent)}
 .tcol.edited text{fill:var(--red)}
 /* de dónde salen los acordes; la partitura original, en su folio */
 .chip.srcchip{background:none;font:inherit;font-size:13px;line-height:inherit;padding:1px 9px;border-radius:4px;color:var(--muted)}
@@ -217,7 +217,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 #orig pre{font:14px/1.55 "Cascadia Mono",Consolas,ui-monospace,monospace;margin:0;white-space:pre;overflow-x:auto;tab-size:4}
 #orig pre b{font-weight:800}
 #orig pre b[data-t]{cursor:pointer;border-radius:2px;box-shadow:0 0 0 2px transparent}
-#orig pre b.here{background:#ffd23fd9;box-shadow:0 0 0 2px #ffd23fd9}
+#orig pre b.here{background:color-mix(in srgb,var(--hl) 85%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--hl) 85%,transparent)}
 @media (hover:hover) and (pointer:fine){#orig pre b[data-t]:not(.here):hover{background:var(--paper2);box-shadow:0 0 0 2px var(--paper2)}}
 #orig .osub{font-size:12.5px;color:var(--ink2)}
 /* la tablatura de internet, arriba: una tira de papel que avanza con la música */
@@ -234,13 +234,13 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .ugpaper pre b{font-weight:800;color:var(--ink)}
 .ugpaper .ugsec{position:absolute;top:0;z-index:1;font:22px/1 var(--marker);white-space:nowrap;transform:translateY(-2px)}
 .ugpaper .ugmeas{position:absolute;top:0;bottom:0;background:#15141210;display:none}
-.ugpaper .ugcur{position:absolute;top:0;bottom:0;width:1.1ch;background:#ffd23fd9;display:none}
+.ugpaper .ugcur{position:absolute;top:0;bottom:0;width:1.1ch;background:color-mix(in srgb,var(--hl) 85%,transparent);display:none}
 .ugpaper .ugmsg{padding:26px 18px;color:var(--ink2);font-size:14px}
 .ugpaper.sheetmode{display:block;overflow:auto;height:340px;flex:none;padding:6px 22px 40px;cursor:default}
 .ugsheet h4{font:26px/1 var(--marker);font-weight:400;margin:16px 0 4px}
 .ugsheet pre{font:16.5px/1.6 "Cascadia Mono",Consolas,ui-monospace,monospace;margin:0;white-space:pre}
 .ugsheet pre b{font-weight:800;cursor:pointer;border-radius:2px;box-shadow:0 0 0 2px transparent}
-.ugsheet pre b.here{background:#ffd23fd9;box-shadow:0 0 0 3px #ffd23fd9}
+.ugsheet pre b.here{background:color-mix(in srgb,var(--hl) 85%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--hl) 85%,transparent)}
 @media (hover:hover) and (pointer:fine){.ugsheet pre b:not(.here):hover{background:var(--paper2);box-shadow:0 0 0 3px var(--paper2)}}
 /* ajustes */
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
@@ -253,7 +253,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .step button{width:30px;padding:4px 0;border:0;background:none;font-size:16px}
 .step span{min-width:34px;text-align:center;font-weight:700}
 .step span.wide{min-width:62px}
-.sug{width:100%;margin-top:8px;font-size:13px;color:var(--hl);background:none;border:1px dashed #6b5a1c;padding:7px}
+.sug{width:100%;margin-top:8px;font-size:13px;color:var(--hl);background:none;border:1px dashed color-mix(in srgb,var(--hl) 38%,var(--floor));padding:7px}
 input[type=range].sens{accent-color:var(--hl);width:110px}
 #used{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
 #used.piano{grid-template-columns:repeat(2,1fr)}
@@ -378,12 +378,163 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   #pop .qs button{padding:10px 12px}#pop .acts button{padding:10px 14px}
   #toast{bottom:104px;font-size:17px;max-width:calc(100vw - 32px);text-align:center}
 }
+
+/* ---------- menús, configuración y movimiento (12 dic 2026) ---------- */
+:root{--ease-drawer:cubic-bezier(0.32,0.72,0,1)}
+/* un foco de luz sobre el escenario */
+html,body{background:radial-gradient(ellipse 70% 55% at 50% -12%,#fff4d414,transparent 70%) fixed,var(--floor)}
+body[data-floor=madera]{--floor:#1d1510;--floor2:#271c14;--floor3:#33251a;--rule:#45342a}
+body[data-floor=madera],html:has(body[data-floor=madera]){background:radial-gradient(ellipse 70% 55% at 50% -12%,#ffd9a01a,transparent 70%) fixed,repeating-linear-gradient(90deg,transparent 0 178px,#0000005c 178px 180px),repeating-linear-gradient(90deg,#ffffff04 0 3px,transparent 3px 11px),var(--floor)}
+body[data-floor=noche]{--floor:#0f131b;--floor2:#151a24;--floor3:#1e2430;--rule:#2b3240}
+html:has(body[data-floor=noche]),body[data-floor=noche]{background:radial-gradient(ellipse 70% 55% at 50% -12%,#cfe0ff14,transparent 70%) fixed,var(--floor)}
+header{background:var(--floor)}
+.hero>*{min-width:0}
+body[data-hl=verde]{--hl:#8be36f}body[data-hl=rosa]{--hl:#ff86bd}body[data-hl=naranja]{--hl:#ffa23f}body[data-hl=azul]{--hl:#6ccbff}
+/* tamaño del acorde */
+body[data-size=grande] #curName{font-size:186px}body[data-size=grande].tabmode-on #curName,body[data-size=grande] .tabmode-on #curName{font-size:140px}
+body[data-size=enorme] #curName{font-size:218px}body[data-size=enorme] .tabmode-on #curName{font-size:162px}
+body[data-size=grande] #nxtName{font-size:54px}body[data-size=enorme] #nxtName{font-size:62px}
+body[data-size=enorme] .stage-main{grid-template-columns:minmax(420px,38%) 1fr}
+/* botones: se hunden un poco al pulsar */
+button{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s var(--ease-out)}
+button:active{transform:scale(.97)}
+
+/* la barra del menú: el elegido lleva un trozo de cinta */
+header{gap:18px}
+.menu{display:flex;gap:4px;margin-right:auto;margin-left:8px}
+.menu button,.songmenu>button,#newSong{display:flex;align-items:center;gap:8px;background:none;border:1px solid transparent;color:var(--muted);font-size:14.5px;padding:7px 12px;border-radius:4px}
+.menu svg,.songmenu svg,#newSong svg{width:17px;height:17px;flex:none}
+@media (hover:hover) and (pointer:fine){.menu button:hover,.songmenu>button:hover{background:var(--floor3);color:var(--text);border-color:transparent}}
+.menu button.on,.songmenu>button[aria-expanded=true]{background:var(--tape);color:var(--ink);font-weight:650;transform:rotate(-1.5deg)}
+#newSong{color:var(--text);border-color:var(--rule);background:var(--floor3)}
+.hright{display:flex;align-items:center;gap:8px}
+.songmenu{position:relative}
+.songmenu .chev{width:14px;height:14px;transition:transform .2s var(--ease-out)}
+.songmenu>button[aria-expanded=true] .chev{transform:rotate(180deg)}
+/* desplegable de la canción: un folio que sale del botón */
+.dd{position:absolute;right:0;top:calc(100% + 10px);z-index:30;min-width:260px;background:var(--paper);color:var(--ink);border-radius:3px;padding:8px;box-shadow:0 2px 0 #0003,0 22px 44px -10px #000;transform-origin:top right;transition:opacity .18s var(--ease-out),transform .18s var(--ease-out)}
+.dd[hidden]{display:block;visibility:hidden;opacity:0;transform:scale(.96) translateY(-4px);pointer-events:none}
+.dd .dlab{font-size:12px;font-weight:650;color:var(--ink2);padding:8px 10px 4px}
+.dd [role^=menuitem]{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:3px;color:var(--ink);padding:9px 10px;font-size:14.5px}
+.dd [role^=menuitem] svg{width:17px;height:17px;color:var(--ink2);flex:none}
+.dd [role=menuitemradio]::before{content:"";width:9px;height:9px;border-radius:50%;border:2px solid var(--ink2);flex:none;margin:0 4px}
+.dd [role=menuitemradio][aria-checked=true]::before{background:var(--ink);border-color:var(--ink)}
+.dd [role^=menuitem]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.dd [role^=menuitem]:hover{background:var(--paper2)}}
+.dd hr{border:0;border-top:1px solid #15141220;margin:6px 4px}
+.linkbtn{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);font-size:13px;padding:4px 6px}
+.linkbtn svg{width:15px;height:15px}
+@media (hover:hover) and (pointer:fine){.linkbtn:hover{background:var(--floor3);color:var(--text)}}
+
+/* cajones laterales: folios que entran desde el borde */
+#scrim{position:fixed;inset:0;z-index:40;background:#000a;opacity:0;pointer-events:none;transition:opacity .3s ease}
+#scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;z-index:41;width:min(440px,100vw);padding:18px;display:flex;transition:transform .42s var(--ease-drawer),visibility 0s linear .42s;visibility:hidden}
+.drawer.left{left:0;transform:translateX(-104%)}
+.drawer.right{right:0;transform:translateX(104%)}
+.drawer.open{transform:none;visibility:visible;transition:transform .42s var(--ease-drawer),visibility 0s}
+.drawer.instant,.drawer.instant.open{transition:none}
+.dpaper{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:2px;padding:24px 26px 20px}
+.drawer.left .dpaper{transform:rotate(-.6deg)}.drawer.right .dpaper{transform:rotate(.5deg)}
+.dpaper::before{content:"";position:absolute;top:-10px;left:50%;width:110px;height:26px;margin-left:-55px;background:#b9bcbfd9;box-shadow:0 1px 2px #0004;transform:rotate(-2deg)}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.dhead h2{font:34px/1 var(--marker);font-weight:400;margin:0}
+.dclose{width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--ink2);border-radius:50%}
+.dclose svg{width:20px;height:20px}
+@media (hover:hover) and (pointer:fine){.dclose:hover{background:var(--paper2);color:var(--ink)}}
+.dclose:focus-visible,.dpaper button:focus-visible,.dpaper a:focus-visible,.keys button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.dbody{overflow:auto;margin:0 -26px;padding:0 26px 10px;scrollbar-color:#15141240 transparent}
+.dbody section{padding:14px 0 6px;border-top:2px solid #15141214}
+.dbody section:first-child{border-top:0;padding-top:4px}
+.dbody h3{font:24px/1 var(--marker);font-weight:400;margin:4px 0 6px}
+/* las filas de ajustes sobre papel: lo elegido, relleno de tinta */
+.dpaper .setrow{border-bottom:1px solid #15141214}
+.dpaper .setrow:last-child{border-bottom:0}
+.dpaper .setrow .k{color:var(--ink);font-weight:600}
+.dpaper .setrow .k .sub,.dpaper .hint{color:var(--ink2)}
+.dpaper .seg,.dpaper .step{background:var(--paper2);border-color:#15141222}
+.dpaper .seg button,.dpaper .step button{color:var(--ink)}
+.dpaper .seg button.on{background:var(--ink);color:var(--paper)}
+@media (hover:hover) and (pointer:fine){.dpaper .seg button:not(.on):hover,.dpaper .step button:hover{background:#1514120f}}
+.swatches{display:flex;gap:8px}
+.swatches button{width:28px;height:28px;padding:0;border-radius:50%;background:var(--c);border:2px solid #15141233;position:relative}
+.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)}
+.dnote{color:var(--ink2);font-size:14px;margin:4px 0 10px;max-width:46ch}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.dpaper button.danger{background:none;border:1px solid #1514123a;color:var(--ink);font-size:13.5px}
+.dpaper button.danger.arm{background:var(--red);border-color:var(--red);color:#fff}
+.dlink{color:var(--ink);font-weight:600;text-underline-offset:3px;display:inline-block;margin-bottom:10px}
+/* el setlist dentro del cajón */
+#dRecent{overflow:auto;margin:0 -8px;padding:0 8px;flex:1;min-height:0}
+#dRecent .res{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid #15141222;cursor:pointer;position:relative}
+#dRecent .res img{width:46px;height:46px;object-fit:cover;flex:none;border-radius:2px;background:var(--paper2)}
+#dRecent .res.yt img{width:64px;height:40px}
+#dRecent .tx{min-width:0;flex:1}
+#dRecent .t1{font:21px/1.15 var(--marker);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dRecent .t2{color:var(--ink2);font-size:12.5px}
+#dRecent .x{border:0;background:none;color:var(--pencil);font-size:20px;padding:2px 8px;line-height:1}
+#dRecent .playic{display:none}
+#dRecent .res.now .t1{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--hl) 80%,transparent) 55%)}
+@media (hover:hover) and (pointer:fine){#dRecent .res:hover{background:#1514120a}#dRecent .x:hover{color:var(--red);background:none}}
+.dempty{color:var(--ink2);margin:6px 0}
+.dnew{margin-top:14px;background:var(--hl);border:0;color:var(--ink);font-weight:700;padding:11px 16px;align-self:flex-start}
+/* atajos: un folio en el centro */
+.keys{position:fixed;z-index:42;left:50%;top:50%;width:min(480px,calc(100vw - 32px));padding:28px 30px 24px;translate:-50% -50%;rotate:-.8deg;transition:opacity .2s var(--ease-out),scale .2s var(--ease-out)}
+.keys[hidden]{display:block;visibility:hidden;opacity:0;scale:.96;pointer-events:none}
+.keys.instant{transition:none}
+.keys dl{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:8px 0 0;align-items:center}
+.keys dt{white-space:nowrap}.keys dd{margin:0;color:var(--ink2)}
+kbd{display:inline-block;min-width:28px;text-align:center;font:600 13px/1 var(--ui);color:var(--ink);background:var(--paper2);border:1px solid #15141233;border-bottom-width:3px;border-radius:4px;padding:5px 7px 4px}
+/* cuenta atrás antes de empezar */
+.nowsheet{position:relative}
+#countIn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:180px/1 var(--marker);color:var(--red);pointer-events:none;opacity:0;z-index:2}
+#countIn.on{opacity:1}
+#countIn.on~*{opacity:.12}
+/* el tiempo que suena salta un poco */
+.beatdots i.on{animation:beatpop .2s var(--ease-out)}
+@keyframes beatpop{from{transform:scale(1.35)}}
+/* niveles de movimiento */
+body[data-motion=pocas] .beatdots i.on,body[data-motion=pocas] .dot,body[data-motion=pocas] .str.strum{animation:none}
+body[data-motion=pocas] .drawer{transition:opacity .2s ease,visibility 0s linear .2s;transform:none;opacity:0}
+body[data-motion=pocas] .drawer.open{opacity:1;transition:opacity .2s ease,visibility 0s}
+body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion=ninguna] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  .beatdots i.on{animation:none}
+  .drawer{transition:opacity .2s ease,visibility 0s linear .2s;transform:none;opacity:0}
+  .drawer.open{opacity:1;transition:opacity .2s ease,visibility 0s}
+  .dd,.keys{transition:opacity .15s ease}.dd[hidden],.keys[hidden]{transform:none;scale:1}
+  button:active{transform:none}
+}
+@media (max-width:980px){.menu span,.songmenu>button span{display:none}.menu button,.songmenu>button{padding:8px 10px}}
+@media (max-width:640px){
+  header{gap:6px}.menu{margin-left:2px;gap:0}.menu .onlykeys{display:none}
+  #newSong span{display:none}#newSong{padding:9px 10px}
+  .menu button,.songmenu>button{padding:9px 9px;min-height:40px}
+  .drawer{padding:10px;width:100vw}
+  .dpaper{padding:20px 18px 16px}.dbody{margin:0 -18px;padding:0 18px 10px}
+  .dhead h2{font-size:30px}
+  .swatches button{width:34px;height:34px}
+  body[data-size=grande] #curName{font-size:clamp(96px,31vw,128px)}body[data-size=enorme] #curName{font-size:clamp(108px,35vw,144px)}
+  body[data-size=grande] #nxtName,body[data-size=enorme] #nxtName{font-size:48px}
+  #countIn{font-size:110px}
+  .dd{position:fixed;left:10px;right:10px;top:auto;bottom:14px;min-width:0;transform-origin:bottom center}
+  .dd [role^=menuitem]{padding:12px 10px}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="logo" id="logo" title="guitab"><svg role="img" aria-label="guitab" viewBox="0 0 360 170"><line x1="0" x2="360" y1="24" y2="24" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="48" y2="48" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="72" y2="72" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="96" y2="96" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="120" y2="120" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="144" y2="144" stroke="#5d5a53" stroke-width="2.4"/><rect x="4.359999999999999" y="115.92" width="59.28" height="56.16" fill="#141311"/><text x="34" y="167.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">g</text><rect x="62.36" y="91.92" width="59.28" height="56.16" fill="#141311"/><text x="92" y="143.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">u</text><rect x="120.36" y="67.92" width="59.28" height="56.16" fill="#141311"/><text x="150" y="119.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">i</text><rect x="178.36" y="43.92" width="59.28" height="56.16" fill="#141311"/><text x="208" y="95.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">t</text><rect x="236.36" y="19.92" width="59.28" height="56.16" fill="#141311"/><text x="266" y="71.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">a</text><rect x="294.36" y="-4.079999999999998" width="59.28" height="56.16" fill="#141311"/><text x="324" y="47.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">b</text></svg></div>
-  <button id="newSong" class="hidden"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar otra canción</button>
+  <nav class="menu" id="menu" aria-label="Menú principal">
+    <button data-m="setlist" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><span>Setlist</span></button>
+    <button data-m="config" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Configuración</span></button>
+    <button data-m="keys" aria-haspopup="dialog" class="onlykeys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg><span>Atajos</span></button>
+  </nav>
+  <div class="hright">
+  <div class="songmenu hidden" id="songMenuWrap"><button id="songMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="songMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span>Canción</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="dd" id="songMenu" role="menu" hidden></div></div>
+  <button id="newSong" class="hidden"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar otra canción</span></button>
+  </div>
 </header>
 
 <section id="home">
@@ -431,7 +582,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
     </div>
     <div class="stage-main">
       <div class="nowsheet sheet-paper taped">
-        <div class="lbl">Ahora</div>
+        <div class="lbl">Ahora</div><div id="countIn" aria-live="assertive"></div>
         <div class="nowrow"><div id="curName">—</div><div id="curDia" class="pdia"></div></div>
         <div class="beatdots" id="beatDots"></div>
         <div class="nextrow"><span class="lbl">Luego</span><span id="nxtName">—</span><span id="nxtIn"></span><div id="nxtDia" class="pdia small"></div></div>
@@ -455,24 +606,73 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
       <div id="orig" class="hidden"></div>
     </div>
     <aside class="side">
-      <div class="colhead"><h2>Ajustes</h2></div>
+      <div class="colhead"><h2>Esta canción</h2><span class="sp"></span><button class="linkbtn" id="moreSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Configuración</button></div>
       <div class="setrow hidden" id="tabRow"><span class="k">Partitura de internet<span class="hint sub" id="tabSub"></span></span><div class="seg" id="tabSeg"><button data-v="1">Usar</button><button data-v="0">No usar</button></div></div>
-      <div class="setrow"><span class="k">Instrumento</span><div class="seg" id="instSeg"><button data-v="guitar">Guitarra</button><button data-v="piano">Piano</button></div></div>
-      <div class="setrow"><span class="k">Notación</span><div class="seg" id="notSeg"><button data-v="0">C D E</button><button data-v="1">Do Re Mi</button></div></div>
-      <div class="setrow"><span class="k">Tono</span><div class="step"><button id="trD">−</button><span id="trV">0</span><button id="trU">+</button></div></div>
+                  <div class="setrow"><span class="k">Tono</span><div class="step"><button id="trD">−</button><span id="trV">0</span><button id="trU">+</button></div></div>
       <div class="setrow cap"><span class="k">Cejilla</span><div class="step"><button id="caD">−</button><span id="caV">0</span><button id="caU">+</button></div></div>
       <button class="sug hidden cap" id="capSug"></button>
       <div class="setrow"><span class="k">Graves<span class="hint sub">si fallan, prueba otra</span></span><div class="seg" id="lowSeg"><button data-v="menos">Menos</button><button data-v="todos">Todos</button><button data-v="ninguno">Ninguno</button></div></div>
       <div class="setrow"><span class="k">Acordes</span><div class="seg" id="sevSeg"><button data-v="0">Sencillos</button><button data-v="1">Con 7ª</button></div></div>
       <div class="setrow"><span class="k">Cambios</span><span class="hint">menos</span><input type="range" class="sens" id="sens" min="1" max="5" step="1"><span class="hint">más</span></div>
       <div class="setrow"><span class="k">Compás</span><div class="seg" id="bpbSeg"><button data-v="4">4/4</button><button data-v="3">3/4</button></div></div>
-      <div class="setrow"><span class="k">Metrónomo</span><div class="seg" id="clickSeg"><button data-v="0">No</button><button data-v="1">Clic en cada tiempo</button></div></div>
-      <div class="setrow" title="Si los acordes cambian antes de oírlos, súbelo; si cambian tarde, bájalo"><span class="k">Sincronía<span class="hint sub">pantalla frente al sonido</span></span><div class="step"><button id="syD" aria-label="Pantalla antes">−</button><span id="syV" class="wide">0 ms</span><button id="syU" aria-label="Pantalla después">+</button></div></div>
-      <div class="colhead" style="margin-top:22px"><h2>Acordes de la canción</h2></div>
+                  <div class="colhead" style="margin-top:22px"><h2>Acordes de la canción</h2></div>
       <div id="used"></div>
     </aside>
   </div>
 </section>
+<div id="scrim"></div>
+<aside id="setlistDrawer" class="drawer left" role="dialog" aria-modal="true" aria-labelledby="dSetT" inert>
+  <div class="dpaper sheet-paper">
+    <div class="dhead"><h2 id="dSetT">Tu setlist</h2><button class="dclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="dRecent"></div>
+    <p class="dempty hidden" id="dEmpty">Aquí irán apuntadas las canciones que busques y toques, para volver a ellas con un clic.</p>
+    <button class="dnew" id="dNew">Buscar otra canción</button>
+  </div>
+</aside>
+<aside id="configDrawer" class="drawer right" role="dialog" aria-modal="true" aria-labelledby="dCfgT" inert>
+  <div class="dpaper sheet-paper">
+    <div class="dhead"><h2 id="dCfgT">Configuración</h2><button class="dclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dbody">
+      <section><h3>Pantalla</h3>
+        <div class="setrow"><span class="k">Tamaño del acorde<span class="hint sub">para leerlo desde lejos</span></span><div class="seg" id="sizeSeg"><button data-v="normal">Normal</button><button data-v="grande">Grande</button><button data-v="enorme">Enorme</button></div></div>
+        <div class="setrow"><span class="k">Subrayador<span class="hint sub">marca por dónde vas</span></span><div class="swatches" id="hlSeg" role="radiogroup" aria-label="Color del subrayador"><button data-v="amarillo" style="--c:#ffd23f" aria-label="Amarillo"></button><button data-v="verde" style="--c:#8be36f" aria-label="Verde"></button><button data-v="rosa" style="--c:#ff86bd" aria-label="Rosa"></button><button data-v="naranja" style="--c:#ffa23f" aria-label="Naranja"></button><button data-v="azul" style="--c:#6ccbff" aria-label="Azul"></button></div></div>
+        <div class="setrow"><span class="k">Suelo</span><div class="seg" id="floorSeg"><button data-v="negro">Negro</button><button data-v="madera">Madera</button><button data-v="noche">Azul noche</button></div></div>
+        <div class="setrow"><span class="k">Animaciones</span><div class="seg" id="motionSeg"><button data-v="todas">Todas</button><button data-v="pocas">Pocas</button><button data-v="ninguna">Ninguna</button></div></div>
+      </section>
+      <section><h3>Sonido</h3>
+        <div class="setrow"><span class="k">Metrónomo</span><div class="seg" id="clickSeg"><button data-v="0">No</button><button data-v="1">Clic en cada tiempo</button></div></div>
+        <div class="setrow"><span class="k">Cuenta atrás<span class="hint sub">clics antes de empezar</span></span><div class="seg" id="countSeg"><button data-v="0">No</button><button data-v="1">1 compás</button><button data-v="2">2 compases</button></div></div>
+        <div class="setrow" title="Si los acordes cambian antes de oírlos, súbelo; si cambian tarde, bájalo"><span class="k">Sincronía<span class="hint sub">pantalla frente al sonido</span></span><div class="step"><button id="syD" aria-label="Pantalla antes">−</button><span id="syV" class="wide">0 ms</span><button id="syU" aria-label="Pantalla después">+</button></div></div>
+      </section>
+      <section><h3>Lectura</h3>
+        <div class="setrow"><span class="k">Instrumento</span><div class="seg" id="instSeg"><button data-v="guitar">Guitarra</button><button data-v="piano">Piano</button></div></div>
+        <div class="setrow"><span class="k">Notación</span><div class="seg" id="notSeg"><button data-v="0">C D E</button><button data-v="1">Do Re Mi</button></div></div>
+      </section>
+      <section><h3>Tus datos</h3>
+        <p class="dnote" id="dataInfo"></p>
+        <div class="dacts"><button id="clrRecent" class="danger">Vaciar el setlist</button><button id="clrCache" class="danger">Borrar los análisis guardados</button></div>
+      </section>
+      <section><h3>guitab</h3>
+        <p class="dnote">Saca los acordes de la canción en tu ordenador, sin mandarla a ningún sitio. Código abierto, licencia MIT.</p>
+        <a class="dlink" href="https://github.com/willydkx/guitab" target="_blank" rel="noopener">Ver guitab en GitHub</a>
+      </section>
+    </div>
+  </div>
+</aside>
+<div id="keysSheet" class="keys sheet-paper taped" role="dialog" aria-modal="true" aria-labelledby="keysT" hidden>
+  <div class="dhead"><h2 id="keysT">Atajos de teclado</h2><button class="dclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <dl>
+    <dt><kbd>Espacio</kbd></dt><dd>Tocar o parar</dd>
+    <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>5 segundos atrás o adelante</dd>
+    <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Subir o bajar el volumen</dd>
+    <dt><kbd>T</kbd></dt><dd>Mástil o tablatura</dd>
+    <dt><kbd>M</kbd></dt><dd>Metrónomo sí o no</dd>
+    <dt><kbd>S</kbd></dt><dd>Abrir el setlist</dd>
+    <dt><kbd>,</kbd></dt><dd>Abrir la configuración</dd>
+    <dt><kbd>?</kbd></dt><dd>Ver estos atajos</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Cerrar lo que esté abierto</dd>
+  </dl>
+</div>
 <div id="pop" class="hidden"></div>
 <div id="toast"></div>
 <audio id="audio" preload="auto"></audio>
@@ -858,7 +1058,7 @@ const SUF={maj:'',min:'m','7':'7',m7:'m7'};
 const audio=$('#audio');
 let prefs={}; try{prefs=JSON.parse(localStorage.getItem('acordes:prefs')||'{}');}catch(e){}
 const S={an:null,name:'',cover:'',key:null,transpose:0,capo:0,latin:!!prefs.latin,inst:prefs.inst||'guitar',view:prefs.view||'neck',bpb:4,sevenths:false,sens:3,edits:{},seq:[],phase:0,cur:-2,cells:[],chordShown:undefined};
-const savePrefs=()=>{try{localStorage.setItem('acordes:prefs',JSON.stringify({latin:S.latin,inst:S.inst,view:S.view,vol:audio.volume,sync:S.sync,click:S.click}));}catch(e){}};
+const savePrefs=()=>{try{localStorage.setItem('acordes:prefs',JSON.stringify({latin:S.latin,inst:S.inst,view:S.view,vol:audio.volume,sync:S.sync,click:S.click,ui:window.guiPrefs||prefs.ui}));}catch(e){}};
 S.sync=+prefs.sync||0; S.click=!!prefs.click; S.lat=0;
 /* reloj de audio: mide el retraso de la salida de sonido y toca el metrónomo */
 let actx=null, clickNext=0;
@@ -936,7 +1136,7 @@ function neckSVG(cur,next,capo){
   <defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2416"/><stop offset=".5" stop-color="#4a2c1a"/><stop offset="1" stop-color="#2e1a10"/></linearGradient>
   <linearGradient id="fretg" x1="0" x2="1"><stop offset="0" stop-color="#8d8d8d"/><stop offset=".5" stop-color="#f2f2f2"/><stop offset="1" stop-color="#9a9a9a"/></linearGradient>
   <radialGradient id="pearl" cx=".35" cy=".35"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#d9d2c3"/><stop offset="1" stop-color="#a99f8c"/></radialGradient>
-  <radialGradient id="fing" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe98a"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#d9aa12"/></radialGradient>
+  <radialGradient id="fing" cx=".35" cy=".3"><stop offset="0" style="stop-color:color-mix(in srgb,var(--hl) 55%,#fff)"/><stop offset=".55" style="stop-color:var(--hl)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--hl) 82%,#000)"/></radialGradient>
   <radialGradient id="froot" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9a8a"/><stop offset=".55" stop-color="#e0402e"/><stop offset="1" stop-color="#a82818"/></radialGradient>
   <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".55"/></filter></defs>
   <rect x="${NECK.x0}" y="${yTop}" width="${X1-NECK.x0+10}" height="${yBot-yTop}" fill="url(#wood)"/>`;
@@ -948,14 +1148,14 @@ function neckSVG(cur,next,capo){
   for(let n=1;n<=N;n++) s+=`<rect x="${fx(n)-2}" y="${yTop}" width="4" height="${yBot-yTop}" fill="url(#fretg)"/>`;
   s+=`<rect x="${NECK.x0-9}" y="${yTop-4}" width="11" height="${yBot-yTop+8}" rx="2" fill="#efe4cc"/>`;
   [1,3,5,7,9,12,15,17,19].forEach(f=>{ if(f<=N) s+=`<text x="${(fx(f)+fx(f-1))/2}" y="${yBot+19}" fill="#8b877d" font-size="12" text-anchor="middle" font-family="Segoe UI">${f}</text>`; });
-  if(capo>0){ const x=fx(capo)-10; s+=`<rect x="${x-9}" y="${yTop-12}" width="16" height="${yBot-yTop+24}" rx="6" fill="#1b1b1b" stroke="#444" filter="url(#sh)"/><text x="${x-1}" y="${yTop-16}" fill="#ffd23f" font-size="11" text-anchor="middle" font-family="Segoe UI">cejilla</text>`; }
+  if(capo>0){ const x=fx(capo)-10; s+=`<rect x="${x-9}" y="${yTop-12}" width="16" height="${yBot-yTop+24}" rx="6" fill="#1b1b1b" stroke="#444" filter="url(#sh)"/><text x="${x-1}" y="${yTop-16}" style="fill:var(--hl)" font-size="11" text-anchor="middle" font-family="Segoe UI">cejilla</text>`; }
   // cuerdas
   const wid=[3.6,3.1,2.6,2,1.5,1.1];
   for(let i=0;i<6;i++){ const y=strY(i), wound=i<3, played=vc&&vc.fr[i]>=0;
     s+=`<g class="str" data-s="${i}"><line class="s" x1="${NECK.x0-4}" y1="${y}" x2="${W}" y2="${y}" stroke="${wound?'#d8c3a0':'#e6e6e6'}" stroke-width="${wid[i]}" ${wound?'stroke-dasharray="1.2 1"':''} opacity="${!vc||played?1:.35}"/>
       <line x1="${NECK.x0-4}" y1="${y-wid[i]*0.25}" x2="${W}" y2="${y-wid[i]*0.25}" stroke="#fff" stroke-opacity=".35" stroke-width="${wid[i]*0.3}"/></g>`; }
   // siguiente acorde (contorno)
-  if(vn&&!sameC(cur,next)) vn.fr.forEach((f,i)=>{ const a=abs(f); if(f>0&&!(vc&&vc.fr[i]===f)&&!(vn.barre>0&&f===vn.barre&&i>vn.from)) s+=`<circle cx="${mid(a)}" cy="${strY(i)}" r="12" fill="none" stroke="#ffd23f" stroke-opacity=".7" stroke-width="2.2" stroke-dasharray="4 3"/>`; });
+  if(vn&&!sameC(cur,next)) vn.fr.forEach((f,i)=>{ const a=abs(f); if(f>0&&!(vc&&vc.fr[i]===f)&&!(vn.barre>0&&f===vn.barre&&i>vn.from)) s+=`<circle cx="${mid(a)}" cy="${strY(i)}" r="12" fill="none" style="stroke:var(--hl)" stroke-opacity=".7" stroke-width="2.2" stroke-dasharray="4 3"/>`; });
   // acorde actual
   if(vc){
     if(vc.barre>0){ const x=mid(abs(vc.barre)), y1=strY(5)-13, y2=strY(vc.from)+13;
@@ -973,7 +1173,7 @@ function pianoBig(cur,next){
   const notes=c=>c?new Set(QI[c.q].map(iv=>{let n=c.r+iv; if(n>23) n-=12; return n;})):new Set();
   const on=notes(cur), nx=sameC(cur,next)?new Set():notes(next), W=1000/14, wk=[0,2,4,5,7,9,11];
   let s=`<svg viewBox="0 0 1000 224" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6efe3"/><stop offset="1" stop-color="#ddd2bf"/></linearGradient>
-    <linearGradient id="ka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs>
+    <linearGradient id="ka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--hl) 55%,#fff)"/><stop offset="1" style="stop-color:var(--hl)"/></linearGradient></defs>
     <rect x="0" y="0" width="1000" height="14" rx="3" fill="#3d2416"/>`, bl='';
   for(let o=0;o<2;o++) wk.forEach((p,i)=>{ const n=o*12+p, x=(o*7+i)*W;
     s+=`<rect x="${x+1}" y="14" width="${W-2}" height="206" rx="5" fill="${on.has(n)?'url(#ka)':'url(#kw)'}" ${nx.has(n)?'stroke="#e0402e" stroke-width="3" stroke-dasharray="7 5"':''}/>`;
@@ -1282,17 +1482,17 @@ function idxAt(t){ const sg=S.U; let lo=0,hi=sg.length-1; while(lo<hi){const m=(
 /* cambio de nombre: el viejo sube y se desvanece mientras el nuevo entra desde abajo; sin huecos en blanco */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function swapName(el,html,col,anim){
-  if(anim&&el.isConnected&&el.offsetParent){
+  if(anim&&el.isConnected&&el.offsetParent&&motionLevel()!=='ninguna'){
     const g=el.cloneNode(true); g.removeAttribute('id'); g.setAttribute('aria-hidden','true');
     Object.assign(g.style,{position:'absolute',left:el.offsetLeft+'px',top:el.offsetTop+'px',margin:'0',pointerEvents:'none'});
     el.parentNode.appendChild(g);
-    const ease='cubic-bezier(0.23,1,0.32,1)', d=RM.matches?0:1;
+    const ease='cubic-bezier(0.23,1,0.32,1)', d=motionLevel()==='todas'?1:0;
     g.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:`translateY(${-14*d}px)`}],{duration:180,easing:ease,fill:'forwards'}).onfinish=()=>g.remove();
     el.animate([{opacity:0,transform:`translateY(${14*d}px)`},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:ease});
   }
   el.innerHTML=html; el.style.color=col;
 }
-function strum(big){
+function strum(big){ if(motionLevel()!=='todas') return;
   $$('#neck .str').forEach((g,k)=>{ const i=+g.dataset.s; if(g.querySelector('.s').getAttribute('opacity')!=='1') return;
     g.classList.remove('strum','big'); void g.getBBox(); g.style.animationDelay=(i*22)+'ms'; g.classList.add('strum'); if(big) g.classList.add('big'); });
 }
@@ -1779,7 +1979,6 @@ async function analyzeRemote(params,name,cover,square){
 $('#neck').addEventListener('click',e=>{ const g=e.target.closest('.tcol'); if(g) audio.currentTime=S.U[+g.dataset.i].s+0.01; });
 const goHome=()=>{ audio.pause(); show('home'); if(hasServer){ renderRecent(); if(!TOUCH) $('#link').focus(); } };
 $('#newSong').onclick=goHome; $('#logo').onclick=()=>{ if(!$('#app').classList.contains('hidden')) goHome(); };
-$('#play').onclick=()=>{ audioCtx(); audio.paused?audio.play():audio.pause(); };
 const showSync=()=>{ $('#syV').textContent=(S.sync>0?'+':'')+S.sync+' ms'; $$('#clickSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(S.click?'1':'0'))); };
 $('#syD').onclick=()=>{S.sync=Math.max(-500,S.sync-20); showSync(); savePrefs(); tick(true);};
 $('#syU').onclick=()=>{S.sync=Math.min(500,S.sync+20); showSync(); savePrefs(); tick(true);};
@@ -1793,6 +1992,7 @@ $('#speedSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; a
   $$('#speedSeg button').forEach(x=>x.classList.toggle('on',x===b)); };
 const seg=(id,fn)=>$(id).onclick=e=>{ const b=e.target.closest('button'); if(b){fn(b.dataset.v); renderAll(); save();} };
 seg('#instSeg',v=>{S.inst=v;savePrefs();}); seg('#viewSeg',v=>{S.view=v;savePrefs();}); seg('#notSeg',v=>{S.latin=v==='1';savePrefs();});
+['#instSeg','#notSeg'].forEach(id=>{ const f=$(id).onclick; $(id).onclick=e=>{ if(S.an) return f(e); const b=e.target.closest('button'); if(!b) return; if(id==='#instSeg') S.inst=b.dataset.v; else S.latin=b.dataset.v==='1'; savePrefs(); applyUI(); }; });
 $('#used').addEventListener('click',e=>{ const b=e.target.closest('.vs button'); if(!b) return; const w=b.parentNode, n=+w.dataset.n, k=w.dataset.k;
   S.vpick=Object.assign({},S.vpick); S.vpick[k]=(((S.vpick[k]|0)+(+b.dataset.d))%n+n)%n; renderAll(); save(); });
 $('#lowSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b||!S.raw||b.dataset.v===S.lows) return; S.lows=b.dataset.v; S.an=mixAn(S.raw,S.lows); S.key=estimateKey(S.an);
@@ -1852,6 +2052,168 @@ function setEdit(i,val,block){
   const ids=[i]; if(block){ const c=S.seq[i]; for(let j=i-1;j>=0&&sameC(S.seq[j],c);j--) ids.push(j); for(let j=i+1;j<S.seq.length&&sameC(S.seq[j],c);j++) ids.push(j); }
   ids.forEach(k=>S.edits[k]=val); closePop(); recompute(); toast('Acorde corregido');
 }
+
+/* ---------- menús, configuración y movimiento ----------
+   Cabecera: Setlist, Configuración y Atajos (cajones de papel); en la canción, el desplegable "Canción".
+   Ajustes generales en prefs.ui: tamaño del acorde, color del subrayador, suelo, animaciones y cuenta atrás. */
+const EASE='cubic-bezier(0.23,1,0.32,1)';
+const UI=window.guiPrefs=Object.assign({size:'normal',hl:'amarillo',floor:'negro',motion:'todas',count:0},prefs.ui||{});
+function motionLevel(){ return UI.motion==='ninguna'?'ninguna':(UI.motion==='pocas'||RM.matches)?'pocas':'todas'; }
+function applyUI(save){
+  const b=document.body.dataset; b.size=UI.size; b.hl=UI.hl; b.floor=UI.floor; b.motion=UI.motion;
+  $$('#sizeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.size));
+  $$('#floorSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.floor));
+  $$('#motionSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.motion));
+  $$('#countSeg button').forEach(x=>x.classList.toggle('on',+x.dataset.v===UI.count));
+  $$('#hlSeg button').forEach(x=>{ x.classList.toggle('on',x.dataset.v===UI.hl); x.setAttribute('aria-checked',x.dataset.v===UI.hl); x.setAttribute('role','radio'); });
+  $$('#instSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.inst)); $$('#notSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===(S.latin?'1':'0')));
+  if(save) savePrefs();
+}
+const uiSeg=(id,k,num)=>$(id).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; UI[k]=num?+b.dataset.v:b.dataset.v; applyUI(true); };
+uiSeg('#sizeSeg','size'); uiSeg('#floorSeg','floor'); uiSeg('#motionSeg','motion'); uiSeg('#countSeg','count',true); uiSeg('#hlSeg','hl');
+applyUI(false);
+
+/* cajones (setlist, configuración) y la hoja de atajos */
+let openD=null, lastFocus=null;
+const dEl=n=>n==='keys'?$('#keysSheet'):$('#'+n+'Drawer');
+function openDrawer(name,viaKey){
+  if(openD===name) return; closeSongMenu(); if(openD) closeDrawer(true,true);
+  lastFocus=document.activeElement; const el=dEl(name);
+  if(name==='setlist') renderDrawerRecent(!viaKey);
+  if(name==='config') renderData();
+  el.classList.toggle('instant',!!viaKey);
+  if(name==='keys') el.hidden=false; else { el.inert=false; el.classList.add('open'); }
+  $('#scrim').classList.add('on'); openD=name;
+  $$('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.m===name));
+  el.querySelector('.dclose').focus({preventScroll:true});
+}
+function closeDrawer(viaKey,keepScrim){
+  if(!openD) return; const el=dEl(openD); openD=null;
+  el.classList.toggle('instant',!!viaKey);
+  if(el.id==='keysSheet') el.hidden=true; else { el.classList.remove('open'); el.inert=true; }
+  if(!keepScrim) $('#scrim').classList.remove('on');
+  $$('#menu button').forEach(b=>b.classList.remove('on'));
+  if(!keepScrim&&lastFocus&&lastFocus.isConnected&&lastFocus.focus) lastFocus.focus({preventScroll:true});
+}
+$('#menu').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; openD===b.dataset.m?closeDrawer():openDrawer(b.dataset.m); };
+$('#scrim').onclick=()=>closeDrawer();
+$$('.dclose').forEach(b=>b.onclick=()=>closeDrawer());
+$('#moreSet').onclick=()=>openDrawer('config');
+
+/* el setlist en el cajón: se puede cambiar de canción sin volver a la portada */
+function renderDrawerRecent(anim){
+  const rc=getRecent(), box=$('#dRecent');
+  $('#dEmpty').classList.toggle('hidden',rc.length>0);
+  $('#dEmpty').textContent=hasServer?'Aquí irán apuntadas las canciones que busques y toques, para volver a ellas con un clic.':'El setlist necesita el programa guitab abierto.';
+  box.innerHTML=rc.map((it,i)=>card({k:i,x:1,yt:!it.square,img:it.cover,t1:it.name,t2:it.name===S.name&&!$('#app').classList.contains('hidden')?'Sonando ahora':'Tocarla'})).join('');
+  box.querySelectorAll('.res').forEach(r=>{ if(r.querySelector('.t2').textContent==='Sonando ahora') r.classList.add('now'); });
+  if(anim&&motionLevel()==='todas') [...box.children].slice(0,14).forEach((r,i)=>r.animate([{opacity:0,translate:'-12px 0'},{opacity:1,translate:'0 0'}],{duration:300,delay:140+i*35,easing:EASE,fill:'backwards'}));
+}
+$('#dRecent').onclick=e=>{ const rc=getRecent(), x=e.target.closest('[data-x]');
+  if(x){ rc.splice(+x.dataset.x,1); try{localStorage.setItem('acordes:recent',JSON.stringify(rc));}catch(_){} renderDrawerRecent(false); renderRecent(); return; }
+  const c=e.target.closest('.res'); if(!c||!hasServer) return; const it=rc[+c.dataset.k];
+  closeDrawer(); closePop(); audio.pause(); analyzeRemote({id:it.id},it.name,it.cover,it.square); };
+$('#dNew').onclick=()=>{ closeDrawer(); goHome(); };
+
+/* tus datos: lo que hay guardado y borrarlo (con doble pulsación) */
+function renderData(){
+  const ks=Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k));
+  const mb=ks.reduce((a,k)=>a+(localStorage.getItem(k)||'').length*2,0)/1048576;
+  $('#dataInfo').textContent=(ks.length===1?'1 canción analizada':ks.length+' canciones analizadas')+' guardadas aquí ('+mb.toLocaleString('es',{maximumFractionDigits:1})+' MB), con tus correcciones. Así se abren al momento. El audio bajado va aparte, en la carpeta de guitab.';
+}
+function armed(btn,label,run){ btn.onclick=()=>{ if(!btn.classList.contains('arm')){ btn.classList.add('arm'); btn.textContent='¿Seguro? Pulsa otra vez'; clearTimeout(btn._t); btn._t=setTimeout(()=>{btn.classList.remove('arm'); btn.textContent=label;},3500); return; }
+  clearTimeout(btn._t); btn.classList.remove('arm'); btn.textContent=label; run(); }; }
+armed($('#clrRecent'),'Vaciar el setlist',()=>{ try{localStorage.removeItem('acordes:recent');}catch(_){} renderRecent(); toast('Setlist vaciado'); });
+armed($('#clrCache'),'Borrar los análisis guardados',()=>{ Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey).forEach(k=>localStorage.removeItem(k));
+  try{localStorage.setItem('acordes:lru',JSON.stringify(S.cacheKey?[S.cacheKey]:[]));}catch(_){} renderData(); toast('Borrados: cada canción se volverá a analizar al abrirla',2600); });
+
+/* desplegable "Canción" */
+const I_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  I_UNDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  I_DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+  I_SETS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>',
+  I_FIND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+const songMenuOpen=()=>!$('#songMenu').hidden;
+function buildSongMenu(){
+  const it=(a,ic,t)=>`<button role="menuitem" data-a="${a}">${ic}${t}</button>`, out=[it('copy',I_COPY,tabMode()?'Copiar la tablatura':'Copiar los acordes')];
+  if(Object.keys(S.edits).length) out.push(it('reset',I_UNDO,'Quitar mis correcciones'));
+  if(S.tab||(S.vers||[]).length) out.push(it('orig',I_DOC,'Ver la partitura de internet'));
+  const vs=$$('#viewSeg button').filter(b=>!b.classList.contains('hidden'));
+  if(!$('#viewSeg').classList.contains('hidden')&&vs.length>1){ out.push('<hr><div class="dlab">Arriba se ve</div>');
+    vs.forEach(b=>out.push(`<button role="menuitemradio" aria-checked="${b.dataset.v===S.view}" data-v="${b.dataset.v}">${b.textContent}</button>`)); }
+  out.push('<hr>',it('cfg',I_SETS,'Configuración'),it('home',I_FIND,'Buscar otra canción'));
+  $('#songMenu').innerHTML=out.join('');
+}
+function openSongMenu(){ buildSongMenu(); const m=$('#songMenu'); m.hidden=false; $('#songMenuBtn').setAttribute('aria-expanded','true');
+  const f=m.querySelector('[role^=menuitem]'); if(f) f.focus({preventScroll:true}); }
+function closeSongMenu(focusBtn){ const m=$('#songMenu'); if(m.hidden) return; m.hidden=true; $('#songMenuBtn').setAttribute('aria-expanded','false'); if(focusBtn) $('#songMenuBtn').focus(); }
+$('#songMenuBtn').onclick=()=>songMenuOpen()?closeSongMenu():openSongMenu();
+$('#songMenu').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; closeSongMenu(); const a=b.dataset.a;
+  if(b.dataset.v){ $('#viewSeg button[data-v="'+b.dataset.v+'"]').click(); return; }
+  if(a==='copy') $('#copyBtn').click(); else if(a==='reset') $('#resetEd').click(); else if(a==='orig') $('#srcChip').click();
+  else if(a==='cfg') openDrawer('config'); else if(a==='home') goHome(); };
+$('#songMenu').addEventListener('keydown',e=>{ const its=$$('#songMenu [role^=menuitem]'), i=its.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); e.stopPropagation(); its[(i+(e.key==='ArrowDown'?1:-1)+its.length)%its.length].focus(); }
+  else if(e.key==='Home'||e.key==='End'){ e.preventDefault(); its[e.key==='Home'?0:its.length-1].focus(); }
+  else if(e.key==='Tab') closeSongMenu(); });
+document.addEventListener('pointerdown',e=>{ if(!e.target.closest('.songmenu')) closeSongMenu(); });
+
+/* cuenta atrás: un compás (o dos) de clics antes de que arranque la canción */
+let counting=null;
+function cancelCount(){ if(!counting) return; clearTimeout(counting.t); counting.osc.forEach(o=>{try{o.stop();}catch(_){}}); counting=null;
+  $('#countIn').classList.remove('on'); $('#countIn').textContent=''; $('#play').innerHTML=ICON_PLAY; }
+function countIn(){
+  const ctx=audioCtx(), n=UI.count*S.bpb, bt=60/(S.an.bpm||100)/(audio.playbackRate||1), el=$('#countIn');
+  const t0=(ctx?ctx.currentTime:performance.now()/1000)+0.1, now=()=>ctx?ctx.currentTime:performance.now()/1000;
+  counting={osc:[],t:0}; $('#play').innerHTML=ICON_PAUSE; el.classList.add('on');
+  if(ctx) for(let k=0;k<n;k++){ const when=t0+k*bt, down=k%S.bpb===0, o=ctx.createOscillator(), g=ctx.createGain();
+    o.frequency.value=down?1760:1175; g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(down?0.55:0.35,when+0.002); g.gain.exponentialRampToValueAtTime(0.0001,when+0.07);
+    o.connect(g); g.connect(ctx.destination); o.start(when); o.stop(when+0.08); counting.osc.push(o); }
+  let k=0; const step=()=>{ if(!counting) return;
+    if(k>=n){ counting=null; el.classList.remove('on'); el.textContent=''; audio.play(); return; }
+    el.textContent=(k%S.bpb)+1; if(motionLevel()==='todas') el.animate([{scale:'1.3',opacity:.3},{scale:'1',opacity:1}],{duration:180,easing:EASE});
+    k++; counting.t=setTimeout(step,Math.max(0,(t0+k*bt-now()+S.lat)*1000)); };
+  counting.t=setTimeout(step,Math.max(0,(t0-now()+S.lat)*1000));
+}
+$('#play').onclick=()=>{ audioCtx(); if(counting) return cancelCount(); if(audio.paused&&UI.count>0&&S.an) return countIn(); audio.paused?audio.play():audio.pause(); };
+
+/* teclado: atajos generales, Esc cierra lo de encima, y el foco no se sale de un cajón abierto */
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range';
+  if(e.key==='Escape'){ if(songMenuOpen()){ closeSongMenu(true); e.stopImmediatePropagation(); return; } if(openD){ closeDrawer(true); e.stopImmediatePropagation(); return; } }
+  if(openD){
+    if(e.key==='Tab'){ const f=[...dEl(openD).querySelectorAll('button:not([disabled]),a[href],select,input')].filter(x=>x.offsetParent);
+      if(f.length){ const i=f.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); } } }
+    if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyT','KeyM'].includes(e.code)){ e.stopImmediatePropagation(); return; } }
+  if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='?'){ e.preventDefault(); openD==='keys'?closeDrawer(true):openDrawer('keys',true); }
+  else if(e.key===','){ e.preventDefault(); openD==='config'?closeDrawer(true):openDrawer('config',true); }
+  else if(e.code==='KeyS'&&!openD){ e.preventDefault(); openDrawer('setlist',true); }
+  else if(e.code==='Space'&&!$('#app').classList.contains('hidden')){ e.preventDefault(); e.stopImmediatePropagation(); $('#play').click(); }
+  else if(e.code==='KeyM'&&!$('#app').classList.contains('hidden')){ S.click=!S.click; audioCtx(); clickNext=0; showSync(); savePrefs(); toast(S.click?'Metrónomo puesto':'Metrónomo quitado'); }
+},true);
+const _back=window.guitabBack; window.guitabBack=()=>{ if(songMenuOpen()){ closeSongMenu(); return true; } if(openD){ closeDrawer(); return true; } return _back(); };
+
+/* al cambiar de pantalla, los folios se colocan en el suelo uno detrás de otro */
+const ENTER={home:['.hero h1','.hero p.sub','#online','.setlist','#drop'],loading:['.loadsheet'],app:['.songhead','.nowsheet','#neck','#ugStage','.transport','.sheetcol','.side']};
+let screenNow='home';
+function enterScreen(id){ const m=motionLevel(); if(m==='ninguna') return; let k=0;
+  (ENTER[id]||[]).forEach(sel=>$$('#'+id+' '+sel).forEach(el=>{ if(!el.offsetParent) return; const paper=el.classList.contains('sheet-paper');
+    const kf=m==='todas'?[{opacity:0,translate:'0 18px',rotate:paper?'-1.6deg':'0deg'},{opacity:1,translate:'0 0',rotate:'0deg'}]:[{opacity:0},{opacity:1}];
+    el.animate(kf,{duration:m==='todas'?420:200,delay:(k++)*55,easing:EASE,fill:'backwards'}); })); }
+const _show=show;
+show=function(id){ const prev=screenNow; _show(id); screenNow=id; $('#songMenuWrap').classList.toggle('hidden',id!=='app'); closeSongMenu(); if(id!=='app') cancelCount(); if(prev!==id) enterScreen(id); };
+
+/* el logo, al abrir: las letras caen sobre sus cuerdas como un arpegio y cada cuerda vibra */
+function logoArp(){ if(motionLevel()!=='todas') return; const sv=$('#logo svg'); if(!sv) return;
+  const L=[...sv.querySelectorAll('line')], R=[...sv.querySelectorAll('rect')], T=[...sv.querySelectorAll('text')];
+  T.forEach((t,i)=>{ const d=180+i*90;
+    [t,R[i]].forEach(e=>e&&e.animate([{opacity:0,transform:'translateY(-30px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,delay:d,easing:EASE,fill:'backwards'}));
+    const ln=L[5-i]; if(ln) ln.animate([{transform:'translateY(0)'},{transform:'translateY(3px)'},{transform:'translateY(-2.4px)'},{transform:'translateY(1.5px)'},{transform:'translateY(-.7px)'},{transform:'translateY(0)'}],{duration:560,delay:d+230,easing:'linear'}); }); }
+logoArp(); enterScreen('home');
+
+/* resultados de búsqueda: entran escalonados, como una lista que se escribe */
+new MutationObserver(()=>{ if(motionLevel()!=='todas') return; [...$('#results').querySelectorAll('.res')].slice(0,12).forEach((r,i)=>r.animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:260,delay:i*30,easing:EASE,fill:'backwards'})); }).observe($('#results'),{childList:true});
 </script>
 </body>
 </html>

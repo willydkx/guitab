@@ -62,3 +62,27 @@ The same world, rearranged for a phone on a music stand: nothing scales down, th
 
 - **Header:** a compact version, 54px tall (letters closer together and larger).
 - **Icon:** a paper sheet with the "g" on the 6th string. The files are `guitab.ico` and `assets/guitab-icono.png`. The mocks are in `.impeccable/mocks/logo/`.
+
+## Menus and settings (12 Dec 2026)
+
+- **Header menu:** Setlist, Configuración and Atajos next to the logo (icons only under 980px; Atajos hidden on phone). The open one gets a strip of gaffer tape behind it, tilted −1.5°. On the song screen, a "Canción" dropdown sits next to "Buscar otra canción": copy chords or tab, remove corrections, open the internet sheet, what shows on top (Mástil / Tablatura / Internet), settings and new song. On phone the dropdown opens as a sheet along the bottom.
+- **Drawers:** paper sheets with one strip of tape that slide in from the edge (Setlist from the left, Configuración from the right) over a dark scrim. On paper, the chosen option of a segmented control is filled with ink, as in the Tablaturas bar.
+- **Configuración** (global, saved in `prefs.ui`):
+  - Pantalla: chord size (Normal 156px / Grande 186px / Enorme 218px), highlighter colour (yellow, green, pink, orange, blue: it replaces `--hl` everywhere, including the fretboard fingers), floor (black, wood planks, night blue: it swaps `--floor*` and `--rule`), animations (Todas / Pocas / Ninguna).
+  - Sonido: metronome, count-in (none, 1 or 2 bars of clicks before the song starts, with the beat number in red marker over the now sheet), sync.
+  - Lectura: instrument, notation.
+  - Tus datos: how many analyses are stored; empty the setlist and delete stored analyses, both with a second press to confirm.
+- **Per-song settings** stay in the side column, now called "Esta canción", with a link to Configuración.
+- **Shortcuts sheet:** paper in the centre, `kbd` keys drawn as paper keys. Keys: Space, ←/→, ↑/↓, T, M (metronome), S (setlist), `,` (settings), `?`, Esc.
+- **Stage light:** a soft radial light from the top of the window over the floor.
+
+## Motion (12 Dec 2026)
+
+- **Logo arpeggio**, once per launch: the letters drop onto their strings one after another (90ms apart, 360ms, `--ease-out`) and each string shakes when its letter lands.
+- **Screen entrance:** when the screen changes (home, loading, song), the pieces are placed on the floor one after another, 55ms apart: they rise 18px and fade in over 420ms; paper sheets also straighten from an extra −1.6°. Uses the `translate`/`rotate` properties so the sheets keep their own tilt.
+- **Drawers:** `transform` over 420ms with `--ease-drawer` (cubic-bezier(.32,.72,0,1)); scrim fades in 300ms. Dropdown: scale .96 to 1 and fade, 180ms, from its top-right corner. Shortcuts sheet: scale .96 and fade, 200ms.
+- **Keyboard-opened** drawers and sheets (S, `,`, `?`, Esc) open and close with no animation.
+- **Beat dot:** the dot of the beat that sounds pops from 1.35 to 1 in 200ms.
+- **Lists:** search results and the setlist drawer rows come in 30–35ms apart.
+- **Buttons:** press to scale .97 in 120ms.
+- **Levels:** "Pocas" (and `prefers-reduced-motion`) keeps only fades; no strings, pops or movement. "Ninguna" turns every animation and transition off.
