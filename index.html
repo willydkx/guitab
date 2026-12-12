@@ -105,6 +105,11 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .songhead{display:flex;align-items:center;gap:14px;margin-bottom:18px}
 .songhead img{width:44px;height:44px;border-radius:3px;object-fit:cover}
 #title{font-size:20px;font-weight:650;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow{display:flex;align-items:center;gap:6px;min-width:0}
+#favBtn{flex:none;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;color:var(--muted)}
+#favBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;transition:fill .15s ease}
+#favBtn[aria-pressed=true]{color:var(--red)}#favBtn[aria-pressed=true] svg{fill:currentColor}
+@media (hover:hover) and (pointer:fine){#favBtn:hover{background:var(--floor3);color:var(--text)}#favBtn[aria-pressed=true]:hover{color:var(--red)}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px}
 .chip{border:1px solid var(--rule);border-radius:4px;padding:1px 9px;color:var(--muted);font-size:13px}
 .chip b{color:var(--text);font-weight:600}
@@ -321,7 +326,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   .stage{padding:10px 12px 12px;flex:none}
   .songhead{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-bottom:12px;align-items:center}
   .songhead>div:not(.seg){display:contents}
-  #title{grid-column:1;grid-row:1}.viewseg{grid-column:2;grid-row:1}.chips{grid-column:1/-1;grid-row:2;margin:0}
+  .trow{grid-column:1;grid-row:1}#favBtn{width:30px;height:30px}.viewseg{grid-column:2;grid-row:1}.chips{grid-column:1/-1;grid-row:2;margin:0}
   #copyBtn{display:none}
   .songhead img{display:none}
   #title{font-size:16px}
@@ -429,9 +434,10 @@ header{gap:18px}
 /* cajones laterales: folios que entran desde el borde */
 #scrim{position:fixed;inset:0;z-index:40;background:#000a;opacity:0;pointer-events:none;transition:opacity .3s ease}
 #scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;z-index:41;width:min(440px,100vw);padding:18px;display:flex;transition:transform .42s var(--ease-drawer),visibility 0s linear .42s;visibility:hidden}
-.drawer.left{left:0;transform:translateX(-104%)}
-.drawer.right{right:0;transform:translateX(104%)}
+/* al cerrar sale más rápido que al abrir, y se va 48px más allá del borde: así ni la sombra ni la esquina girada del folio se quedan asomando */
+.drawer{position:fixed;top:0;bottom:0;z-index:41;width:min(440px,100vw);padding:18px;display:flex;transition:transform .3s var(--ease-out),visibility 0s linear .3s;visibility:hidden;will-change:transform}
+.drawer.left{left:0;transform:translateX(calc(-100% - 48px))}
+.drawer.right{right:0;transform:translateX(calc(100% + 48px))}
 .drawer.open{transform:none;visibility:visible;transition:transform .42s var(--ease-drawer),visibility 0s}
 .drawer.instant,.drawer.instant.open{transition:none}
 .dpaper{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:2px;padding:24px 26px 20px}
@@ -465,17 +471,17 @@ header{gap:18px}
 .dpaper button.danger.arm{background:var(--red);border-color:var(--red);color:#fff}
 .dlink{color:var(--ink);font-weight:600;text-underline-offset:3px;display:inline-block;margin-bottom:10px}
 /* el setlist dentro del cajón */
-#dRecent{overflow:auto;margin:0 -8px;padding:0 8px;flex:1;min-height:0}
-#dRecent .res{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid #15141222;cursor:pointer;position:relative}
-#dRecent .res img{width:46px;height:46px;object-fit:cover;flex:none;border-radius:2px;background:var(--paper2)}
-#dRecent .res.yt img{width:64px;height:40px}
-#dRecent .tx{min-width:0;flex:1}
-#dRecent .t1{font:21px/1.15 var(--marker);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dRecent .t2{color:var(--ink2);font-size:12.5px}
-#dRecent .x{border:0;background:none;color:var(--pencil);font-size:20px;padding:2px 8px;line-height:1}
-#dRecent .playic{display:none}
-#dRecent .res.now .t1{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--hl) 80%,transparent) 55%)}
-@media (hover:hover) and (pointer:fine){#dRecent .res:hover{background:#1514120a}#dRecent .x:hover{color:var(--red);background:none}}
+.dlist{overflow:auto;margin:0 -8px;padding:0 8px;flex:1;min-height:0}
+.dlist .res{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid #15141222;cursor:pointer;position:relative}
+.dlist .res img{width:46px;height:46px;object-fit:cover;flex:none;border-radius:2px;background:var(--paper2)}
+.dlist .res.yt img{width:64px;height:40px}
+.dlist .tx{min-width:0;flex:1}
+.dlist .t1{font:21px/1.15 var(--marker);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlist .t2{color:var(--ink2);font-size:12.5px}
+.dlist .x{border:0;background:none;color:var(--pencil);font-size:20px;padding:2px 8px;line-height:1}
+.dlist .playic{display:none}
+.dlist .res.now .t1{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--hl) 80%,transparent) 55%)}
+@media (hover:hover) and (pointer:fine){.dlist .res:hover{background:#1514120a}.dlist .x:hover{color:var(--red);background:none}}
 .dempty{color:var(--ink2);margin:6px 0}
 .dnew{margin-top:14px;background:var(--hl);border:0;color:var(--ink);font-weight:700;padding:11px 16px;align-self:flex-start}
 /* atajos: un folio en el centro */
@@ -500,7 +506,7 @@ body[data-motion=pocas] .drawer.open{opacity:1;transition:opacity .2s ease,visib
 body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion=ninguna] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){
   .beatdots i.on{animation:none}
-  .drawer{transition:opacity .2s ease,visibility 0s linear .2s;transform:none;opacity:0}
+  .drawer,.drawer.left,.drawer.right{transition:opacity .2s ease,visibility 0s linear .2s;transform:none;opacity:0}
   .drawer.open{opacity:1;transition:opacity .2s ease,visibility 0s}
   .dd,.keys{transition:opacity .15s ease}.dd[hidden],.keys[hidden]{transform:none;scale:1}
   button:active{transform:none}
@@ -527,6 +533,7 @@ body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion
   <div class="logo" id="logo" title="guitab"><svg role="img" aria-label="guitab" viewBox="0 0 360 170"><line x1="0" x2="360" y1="24" y2="24" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="48" y2="48" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="72" y2="72" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="96" y2="96" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="120" y2="120" stroke="#5d5a53" stroke-width="2.4"/><line x1="0" x2="360" y1="144" y2="144" stroke="#5d5a53" stroke-width="2.4"/><rect x="4.359999999999999" y="115.92" width="59.28" height="56.16" fill="#141311"/><text x="34" y="167.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">g</text><rect x="62.36" y="91.92" width="59.28" height="56.16" fill="#141311"/><text x="92" y="143.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">u</text><rect x="120.36" y="67.92" width="59.28" height="56.16" fill="#141311"/><text x="150" y="119.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">i</text><rect x="178.36" y="43.92" width="59.28" height="56.16" fill="#141311"/><text x="208" y="95.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">t</text><rect x="236.36" y="19.92" width="59.28" height="56.16" fill="#141311"/><text x="266" y="71.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">a</text><rect x="294.36" y="-4.079999999999998" width="59.28" height="56.16" fill="#141311"/><text x="324" y="47.4" font-family="Marker,cursive" font-size="78" text-anchor="middle" fill="#f6f4ee">b</text></svg></div>
   <nav class="menu" id="menu" aria-label="Menú principal">
     <button data-m="setlist" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><span>Setlist</span></button>
+    <button data-m="favs" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 8 3.6 4.5 7.1 4.5c2.1 0 3.6 1.2 4.9 3 1.3-1.8 2.8-3 4.9-3 3.5 0 5.4 3.5 4.3 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg><span>Guardadas</span></button>
     <button data-m="config" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Configuración</span></button>
     <button data-m="keys" aria-haspopup="dialog" class="onlykeys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg><span>Atajos</span></button>
   </nav>
@@ -576,7 +583,7 @@ body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion
   <div class="stage">
     <div class="songhead">
       <img id="cover" class="hidden" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=">
-      <div style="min-width:0"><h1 id="title"></h1>
+      <div style="min-width:0"><div class="trow"><h1 id="title"></h1><button id="favBtn" class="hidden" aria-pressed="false" aria-label="Guardar la canción" title="Guardar en Tus guardadas"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 8 3.6 4.5 7.1 4.5c2.1 0 3.6 1.2 4.9 3 1.3-1.8 2.8-3 4.9-3 3.5 0 5.4 3.5 4.3 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg></button></div>
         <div class="chips"><span class="chip"><span class="kl">Tonalidad </span><b id="keyLbl"></b></span><span class="chip"><span class="kl">Tempo </span><b id="bpmLbl"></b></span><span class="chip capchip hidden" id="capChip"></span><button class="chip srcchip hidden" id="srcChip"></button></div></div>
       <div class="seg viewseg" id="viewSeg" title="Cambiar vista (tecla T)"><button data-v="neck">Mástil</button><button data-v="tab">Tablatura</button><button data-v="ug" id="ugBtn" class="hidden" title="La tablatura de Ultimate Guitar, avanzando con la canción">Internet</button></div>
     </div>
@@ -624,9 +631,16 @@ body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion
 <aside id="setlistDrawer" class="drawer left" role="dialog" aria-modal="true" aria-labelledby="dSetT" inert>
   <div class="dpaper sheet-paper">
     <div class="dhead"><h2 id="dSetT">Tu setlist</h2><button class="dclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div id="dRecent"></div>
+    <div id="dRecent" class="dlist"></div>
     <p class="dempty hidden" id="dEmpty">Aquí irán apuntadas las canciones que busques y toques, para volver a ellas con un clic.</p>
     <button class="dnew" id="dNew">Buscar otra canción</button>
+  </div>
+</aside>
+<aside id="favsDrawer" class="drawer left" role="dialog" aria-modal="true" aria-labelledby="dFavT" inert>
+  <div class="dpaper sheet-paper">
+    <div class="dhead"><h2 id="dFavT">Tus guardadas</h2><button class="dclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="dempty hidden" id="dFavEmpty"></p>
+    <div id="dFavs" class="dlist"></div>
   </div>
 </aside>
 <aside id="configDrawer" class="drawer right" role="dialog" aria-modal="true" aria-labelledby="dCfgT" inert>
@@ -650,7 +664,7 @@ body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion
       </section>
       <section><h3>Tus datos</h3>
         <p class="dnote" id="dataInfo"></p>
-        <div class="dacts"><button id="clrRecent" class="danger">Vaciar el setlist</button><button id="clrCache" class="danger">Borrar los análisis guardados</button></div>
+        <div class="dacts"><button id="clrRecent" class="danger">Vaciar el setlist</button><button id="clrFavs" class="danger">Vaciar tus guardadas</button><button id="clrCache" class="danger">Borrar los análisis guardados</button></div>
       </section>
       <section><h3>guitab</h3>
         <p class="dnote">Saca los acordes de la canción en tu ordenador, sin mandarla a ningún sitio. Código abierto, licencia MIT.</p>
@@ -668,6 +682,8 @@ body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion
     <dt><kbd>T</kbd></dt><dd>Mástil o tablatura</dd>
     <dt><kbd>M</kbd></dt><dd>Metrónomo sí o no</dd>
     <dt><kbd>S</kbd></dt><dd>Abrir el setlist</dd>
+    <dt><kbd>G</kbd></dt><dd>Abrir tus guardadas</dd>
+    <dt><kbd>F</kbd></dt><dd>Guardar la canción o quitarla</dd>
     <dt><kbd>,</kbd></dt><dd>Abrir la configuración</dd>
     <dt><kbd>?</kbd></dt><dd>Ver estos atajos</dd>
     <dt><kbd>Esc</kbd></dt><dd>Cerrar lo que esté abierto</dd>
@@ -1973,6 +1989,7 @@ async function analyzeRemote(params,name,cover,square){
     const cv=cover||(id?'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg':'');
     if(id) addRecent({id,name:title,cover:cv,square:!!(square||(cover&&params.q))});
     renderRecent();
+    pendingSong=id?{id,name:title,cover:cv,square:!!(square||(cover&&params.q))}:null;
     loadFile(new File([blob],title+'.'+(blob.type.includes('webm')?'webm':'m4a'),{type:blob.type}),cv);
   }catch(err){ clearInterval(anim); show('home'); $('#err').textContent=err.message; }
 }
@@ -2081,6 +2098,7 @@ function openDrawer(name,viaKey){
   lastFocus=document.activeElement; const el=dEl(name);
   if(name==='setlist') renderDrawerRecent(!viaKey);
   if(name==='config') renderData();
+  if(name==='favs') renderFavs(!viaKey);
   el.classList.toggle('instant',!!viaKey);
   if(name==='keys') el.hidden=false; else { el.inert=false; el.classList.add('open'); }
   $('#scrim').classList.add('on'); openD=name;
@@ -2112,17 +2130,18 @@ function renderDrawerRecent(anim){
 $('#dRecent').onclick=e=>{ const rc=getRecent(), x=e.target.closest('[data-x]');
   if(x){ rc.splice(+x.dataset.x,1); try{localStorage.setItem('acordes:recent',JSON.stringify(rc));}catch(_){} renderDrawerRecent(false); renderRecent(); return; }
   const c=e.target.closest('.res'); if(!c||!hasServer) return; const it=rc[+c.dataset.k];
-  closeDrawer(); closePop(); audio.pause(); analyzeRemote({id:it.id},it.name,it.cover,it.square); };
-$('#dNew').onclick=()=>{ closeDrawer(); goHome(); };
+  pickFromDrawer(it); };
+$('#dNew').onclick=()=>{ closeDrawer(); afterDrawer(goHome); };
 
 /* tus datos: lo que hay guardado y borrarlo (con doble pulsación) */
 function renderData(){
   const ks=Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k));
   const mb=ks.reduce((a,k)=>a+(localStorage.getItem(k)||'').length*2,0)/1048576;
-  $('#dataInfo').textContent=(ks.length===1?'1 canción analizada':ks.length+' canciones analizadas')+' guardadas aquí ('+mb.toLocaleString('es',{maximumFractionDigits:1})+' MB), con tus correcciones. Así se abren al momento. El audio bajado va aparte, en la carpeta de guitab.';
+  $('#dataInfo').textContent=(ks.length===1?'1 canción analizada':ks.length+' canciones analizadas')+' en el ordenador ('+mb.toLocaleString('es',{maximumFractionDigits:1})+' MB), con tus correcciones. Así se abren al momento. El audio bajado va aparte, en la carpeta de guitab.';
 }
 function armed(btn,label,run){ btn.onclick=()=>{ if(!btn.classList.contains('arm')){ btn.classList.add('arm'); btn.textContent='¿Seguro? Pulsa otra vez'; clearTimeout(btn._t); btn._t=setTimeout(()=>{btn.classList.remove('arm'); btn.textContent=label;},3500); return; }
   clearTimeout(btn._t); btn.classList.remove('arm'); btn.textContent=label; run(); }; }
+armed($('#clrFavs'),'Vaciar tus guardadas',()=>{ setFavs([]); toast('Guardadas vaciadas'); });
 armed($('#clrRecent'),'Vaciar el setlist',()=>{ try{localStorage.removeItem('acordes:recent');}catch(_){} renderRecent(); toast('Setlist vaciado'); });
 armed($('#clrCache'),'Borrar los análisis guardados',()=>{ Object.keys(localStorage).filter(k=>/^acordes:v\d+:/.test(k)&&k!==S.cacheKey).forEach(k=>localStorage.removeItem(k));
   try{localStorage.setItem('acordes:lru',JSON.stringify(S.cacheKey?[S.cacheKey]:[]));}catch(_){} renderData(); toast('Borrados: cada canción se volverá a analizar al abrirla',2600); });
@@ -2132,6 +2151,7 @@ const I_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
   I_UNDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
   I_DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
   I_SETS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>',
+  I_HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 8 3.6 4.5 7.1 4.5c2.1 0 3.6 1.2 4.9 3 1.3-1.8 2.8-3 4.9-3 3.5 0 5.4 3.5 4.3 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>',
   I_FIND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 const songMenuOpen=()=>!$('#songMenu').hidden;
 function buildSongMenu(){
@@ -2141,6 +2161,7 @@ function buildSongMenu(){
   const vs=$$('#viewSeg button').filter(b=>!b.classList.contains('hidden'));
   if(!$('#viewSeg').classList.contains('hidden')&&vs.length>1){ out.push('<hr><div class="dlab">Arriba se ve</div>');
     vs.forEach(b=>out.push(`<button role="menuitemradio" aria-checked="${b.dataset.v===S.view}" data-v="${b.dataset.v}">${b.textContent}</button>`)); }
+  if(curSong) out.splice(1,0,it('fav',I_HEART,isFav(curSong.id)?'Quitar de tus guardadas':'Guardar en tus guardadas'));
   out.push('<hr>',it('cfg',I_SETS,'Configuración'),it('home',I_FIND,'Buscar otra canción'));
   $('#songMenu').innerHTML=out.join('');
 }
@@ -2151,7 +2172,7 @@ $('#songMenuBtn').onclick=()=>songMenuOpen()?closeSongMenu():openSongMenu();
 $('#songMenu').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; closeSongMenu(); const a=b.dataset.a;
   if(b.dataset.v){ $('#viewSeg button[data-v="'+b.dataset.v+'"]').click(); return; }
   if(a==='copy') $('#copyBtn').click(); else if(a==='reset') $('#resetEd').click(); else if(a==='orig') $('#srcChip').click();
-  else if(a==='cfg') openDrawer('config'); else if(a==='home') goHome(); };
+  else if(a==='fav') toggleFav(); else if(a==='cfg') openDrawer('config'); else if(a==='home') goHome(); };
 $('#songMenu').addEventListener('keydown',e=>{ const its=$$('#songMenu [role^=menuitem]'), i=its.indexOf(document.activeElement);
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); e.stopPropagation(); its[(i+(e.key==='ArrowDown'?1:-1)+its.length)%its.length].focus(); }
   else if(e.key==='Home'||e.key==='End'){ e.preventDefault(); its[e.key==='Home'?0:its.length-1].focus(); }
@@ -2177,6 +2198,34 @@ function countIn(){
 }
 $('#play').onclick=()=>{ audioCtx(); if(counting) return cancelCount(); if(audio.paused&&UI.count>0&&S.an) return countIn(); audio.paused?audio.play():audio.pause(); };
 
+/* guardadas: las favoritas, sin límite, para volver a ellas siempre */
+let curSong=null, pendingSong=null;
+const _loadFile=loadFile; loadFile=function(f,cover){ curSong=pendingSong; pendingSong=null; showFav(); return _loadFile.apply(this,arguments); };
+const getFavs=()=>{ try{ return JSON.parse(localStorage.getItem('acordes:favs')||'[]'); }catch(_){ return []; } };
+function setFavs(f){ try{ localStorage.setItem('acordes:favs',JSON.stringify(f)); }catch(_){} showFav(); if(openD==='favs') renderFavs(false); if(openD==='setlist') renderDrawerRecent(false); }
+const isFav=id=>!!id&&getFavs().some(x=>x.id===id);
+function showFav(){ const b=$('#favBtn'), on=!!curSong&&isFav(curSong.id); b.classList.toggle('hidden',!curSong);
+  b.setAttribute('aria-pressed',on); b.setAttribute('aria-label',on?'Quitar de tus guardadas':'Guardar la canción'); b.title=on?'Quitar de tus guardadas':'Guardar en tus guardadas'; }
+function toggleFav(viaKey){ if(!curSong) return; const f=getFavs(), on=f.some(x=>x.id===curSong.id);
+  setFavs(on?f.filter(x=>x.id!==curSong.id):[{...curSong,at:Date.now()},...f]);
+  toast(on?'Quitada de tus guardadas':'Guardada en tus guardadas');
+  if(!on&&!viaKey&&motionLevel()==='todas') $('#favBtn svg').animate([{scale:'.6'},{scale:'1.18',offset:.6},{scale:'1'}],{duration:320,easing:EASE}); }
+$('#favBtn').onclick=()=>toggleFav();
+function renderFavs(anim){ const f=getFavs(), box=$('#dFavs'), e=$('#dFavEmpty');
+  e.classList.toggle('hidden',f.length>0);
+  e.textContent=hasServer?'Aún no tienes ninguna. Dentro de una canción, pulsa el corazón que hay junto al título (o la tecla F) y se queda aquí para siempre.':'Tus guardadas necesitan el programa guitab abierto.';
+  const playing=curSong&&!$('#app').classList.contains('hidden')?curSong.id:null;
+  box.innerHTML=f.map((it,i)=>card({k:i,x:1,yt:!it.square,img:it.cover,t1:it.name,t2:it.id===playing?'Sonando ahora':'Tocarla'})).join('');
+  box.querySelectorAll('.res').forEach((r,i)=>{ if(f[i].id===playing) r.classList.add('now'); const x=r.querySelector('.x'); if(x){ x.title='Quitar de tus guardadas'; x.setAttribute('aria-label','Quitar de tus guardadas'); } });
+  if(anim&&motionLevel()==='todas') [...box.children].slice(0,14).forEach((r,i)=>r.animate([{opacity:0,translate:'-12px 0'},{opacity:1,translate:'0 0'}],{duration:300,delay:140+i*35,easing:EASE,fill:'backwards'})); }
+$('#dFavs').onclick=e=>{ const f=getFavs(), x=e.target.closest('[data-x]');
+  if(x){ f.splice(+x.dataset.x,1); setFavs(f); toast('Quitada de tus guardadas'); return; }
+  const c=e.target.closest('.res'); if(!c||!hasServer) return; pickFromDrawer(f[+c.dataset.k]); };
+/* al elegir una canción en un cajón, el cajón termina de irse antes de que empiece la carga (si no, se queda atascado a medio salir) */
+function afterDrawer(fn){ const m=motionLevel(); setTimeout(fn,m==='todas'?300:m==='pocas'?200:0); }
+function pickFromDrawer(it){ if(!it) return; closeDrawer(); closePop(); audio.pause(); afterDrawer(()=>analyzeRemote({id:it.id},it.name,it.cover,it.square)); }
+showFav();
+
 /* teclado: atajos generales, Esc cierra lo de encima, y el foco no se sale de un cajón abierto */
 document.addEventListener('keydown',e=>{
   const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range';
@@ -2184,11 +2233,13 @@ document.addEventListener('keydown',e=>{
   if(openD){
     if(e.key==='Tab'){ const f=[...dEl(openD).querySelectorAll('button:not([disabled]),a[href],select,input')].filter(x=>x.offsetParent);
       if(f.length){ const i=f.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); } } }
-    if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyT','KeyM'].includes(e.code)){ e.stopImmediatePropagation(); return; } }
+    if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyT','KeyM','KeyF'].includes(e.code)){ e.stopImmediatePropagation(); return; } }
   if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key==='?'){ e.preventDefault(); openD==='keys'?closeDrawer(true):openDrawer('keys',true); }
   else if(e.key===','){ e.preventDefault(); openD==='config'?closeDrawer(true):openDrawer('config',true); }
   else if(e.code==='KeyS'&&!openD){ e.preventDefault(); openDrawer('setlist',true); }
+  else if(e.code==='KeyG'&&!openD){ e.preventDefault(); openDrawer('favs',true); }
+  else if(e.code==='KeyF'&&!openD&&curSong&&!$('#app').classList.contains('hidden')){ e.preventDefault(); toggleFav(true); }
   else if(e.code==='Space'&&!$('#app').classList.contains('hidden')){ e.preventDefault(); e.stopImmediatePropagation(); $('#play').click(); }
   else if(e.code==='KeyM'&&!$('#app').classList.contains('hidden')){ S.click=!S.click; audioCtx(); clickNext=0; showSync(); savePrefs(); toast(S.click?'Metrónomo puesto':'Metrónomo quitado'); }
 },true);

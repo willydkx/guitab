@@ -86,3 +86,7 @@ The same world, rearranged for a phone on a music stand: nothing scales down, th
 - **Lists:** search results and the setlist drawer rows come in 30–35ms apart.
 - **Buttons:** press to scale .97 in 120ms.
 - **Levels:** "Pocas" (and `prefers-reduced-motion`) keeps only fades; no strings, pops or movement. "Ninguna" turns every animation and transition off.
+
+## Saved songs and drawer exit (13 Dec 2026)
+- "Guardadas" is the third header item (heart). A left drawer, "Tus guardadas", lists them with no limit, newest first, stored in `acordes:favs`. The heart next to the song title (red when saved), the F key or the "Canción" menu saves or removes the current song. Only songs opened through guitab (with a YouTube id) can be saved; a dropped local file shows no heart.
+- Drawers close faster than they open: 300ms with `--ease-out`, against 420ms with `--ease-drawer` on open. They travel 48px past the edge so neither the shadow nor the rotated corner lingers. Picking a song from a drawer waits for the drawer to leave before loading, because the load blocks the main thread and froze the drawer half-way out.
