@@ -723,6 +723,13 @@ body[data-size=grande] #nxtName{font-size:48px}body[data-size=enorme] #nxtName{f
 /* cajones: hojas blancas con raya negra gruesa en el borde */
 #scrim{background:#15151599}
 .drawer{padding:0}
+/* al guardarse: sin sombra que lo tape, el borde negro se quedaba asomando en la cola lenta de la curva.
+   Ahora el destino está 200px más allá del borde, así que lo cruza en la parte rápida del movimiento y no queda ninguna tira. */
+.drawer{transition:transform .26s var(--ease-out),visibility 0s linear .26s}
+.drawer.left{transform:translateX(calc(-100% - 200px))}.drawer.right{transform:translateX(calc(100% + 200px))}
+.drawer.open{transform:none}
+#scrim{transition:opacity .22s ease}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer.left,.drawer.right{transition:opacity .2s ease,visibility 0s linear .2s;transform:none;opacity:0}.drawer.open{opacity:1;transition:opacity .2s ease,visibility 0s}}
 .dpaper{border-radius:0;box-shadow:none;border:0;padding:26px 28px 22px}
 .drawer.left .dpaper{border-right:4px solid var(--ink)}.drawer.right .dpaper{border-left:4px solid var(--ink)}
 .dhead{border-bottom:3px solid var(--ink);padding-bottom:12px;margin-bottom:6px}
