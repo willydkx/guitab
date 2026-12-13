@@ -59,7 +59,7 @@ pyinstaller --noconfirm --windowed --onedir --name guitab --icon guitab.ico --ad
 
 ## Créditos
 
-Desarrollado por [willydkx](https://github.com/willydkx), apoyándome en [Claude](https://claude.ai) (Anthropic) como asistente de programación. La letra de rotulador es [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) (licencia Apache 2.0), y las del catálogo, [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) y [Archivo Narrow](https://fonts.google.com/specimen/Archivo+Narrow) (SIL Open Font License 1.1).
+Desarrollado por [willydkx](https://github.com/willydkx), apoyándome en [Claude](https://claude.ai) (Anthropic) como asistente de programación. Las letras son [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) (también la del logo y el icono) y [Archivo Narrow](https://fonts.google.com/specimen/Archivo+Narrow), con licencia SIL Open Font License 1.1.
 
 ## Licencia
 
