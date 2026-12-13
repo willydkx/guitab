@@ -606,7 +606,7 @@ body.onhome{background:var(--news)}
 #home #drop svg{width:26px;color:var(--news)}
 #home #drop:hover,#home #drop.over{border-color:var(--news);background:#ffffff0d}
 @media (max-width:980px){
-  #home .cband{grid-template-columns:1fr;padding:24px 22px 18px}#home .csearch{justify-self:stretch}
+  #home .cband{grid-template-columns:minmax(0,1fr);padding:24px 22px 18px}#home .csearch{justify-self:stretch;min-width:0}
   #home h1{font-size:64px}
   #home .hall{grid-template-columns:1fr}#home .cat{padding:12px 22px 28px}
 }
