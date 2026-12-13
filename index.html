@@ -789,6 +789,15 @@ kbd{border-radius:0;border-color:var(--ink);background:var(--paper)}
 @media (prefers-reduced-motion:reduce){.spinic{animation:none}}
 body[data-motion=ninguna] .spinic{animation:none}
 @media (hover:none){#home .cells .pvb{width:42px;height:42px}}
+@media (hover:hover) and (pointer:fine){
+  body[data-hov=si] #home .cells .pvb{opacity:0;pointer-events:none}
+  body[data-hov=si] #home .cells .pvb:focus-visible{opacity:1;pointer-events:auto}
+  body[data-hov=si] .hovno{display:none}
+  body[data-hov=si] .hovsi{display:inline}
+}
+.hovsi{display:none}
+.hovsi,.hovno{font-style:normal}
+#home .cells .res.pvwait .pvbar{opacity:.35;transform:scaleX(1)}
 /* dentro de una canción, la portada a color y un poco más grande */
 .songhead img{filter:none;width:56px;height:56px;border:2px solid var(--ink)}
 .songhead img[src=""],.songhead img:not([src]){display:none}
@@ -853,7 +862,7 @@ body[data-motion=ninguna] .spinic{animation:none}
   </div>
   <div class="hall">
     <div class="cat">
-      <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<em class="busy">buscando…</em><span>pulsa una para sacar sus acordes; deja el ratón encima (o usa el botón negro) para escuchar 30 segundos</span></h2><div id="results" class="cells"></div></div>
+      <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<em class="busy">buscando…</em><span>pulsa una para sacar sus acordes; <i class="hovsi">deja el ratón encima para escuchar 30 segundos</i><i class="hovno">el botón negro de la portada te deja escuchar 30 segundos</i></span></h2><div id="results" class="cells"></div></div>
       <div class="setlist"><h2 class="csec"><b>S</b>Setlist<span>las últimas que has tocado; las rodeadas a boli son tus guardadas</span></h2><div id="recentWrap" class="hidden"><div id="recent" class="cells"></div></div><p class="empty">Aquí irán apareciendo las canciones que toques, cada una con su código, para volver a ellas con un clic.</p></div>
     </div>
     <aside class="cside" aria-labelledby="cFavT">
@@ -2333,14 +2342,33 @@ function renderRecent(){ const rc=getRecent(), favs=typeof getFavs==='function'?
 const I_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L19.5 12z"/></svg>',
   I_STOP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/></svg>',
   I_WAIT='<svg class="spinic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></svg>';
-const PV={a:null,el:null,hov:false,raf:0,my:0};
-/* las últimas previews quedan a mano en la página: volver a pasar por una canción suena al instante */
+const PV={a:null,el:null,hov:false,raf:0,my:0,start:0};
+/* preparadas: el audio ya bajado y un reproductor ya colocado en su segundo; volver a una suena al instante.
+   Las 12 últimas; las de YouTube que ya están bajadas salen del archivo (el servidor manda inicio -1). */
 const PVC=new Map();
-function pvCacheSet(id,v){ PVC.delete(id); PVC.set(id,v); while(PVC.size>12){ const [k,o]=PVC.entries().next().value; PVC.delete(k); URL.revokeObjectURL(o.url); } }
+const pvKey=it=>it.preview||it.id;
+function pvPrep(it){ const k=pvKey(it); let o=PVC.get(k);
+  if(o){ PVC.delete(k); PVC.set(k,o); return o.p; }
+  o={url:null};
+  o.p=(async()=>{ let url, start=0;
+    if(it.preview) url=it.preview;
+    else { const r=await api('/api/preview?id='+encodeURIComponent(it.id)); if(!r.ok) throw new Error('preview');
+      start=+(r.headers.get('X-Start')||0); url=o.url=URL.createObjectURL(await r.blob()); }
+    const a=new Audio(); a.preload='auto'; a.volume=0; a.src=url;
+    await new Promise((ok,ko)=>{ a.addEventListener('loadedmetadata',ok,{once:true}); a.addEventListener('error',ko,{once:true}); });
+    if(start<0){ const d=isFinite(a.duration)?a.duration:0; start=d>60?Math.min(Math.max(d*.3,15),75):0; }
+    if(start){ a.currentTime=start; if(a.seeking) await new Promise(ok=>a.addEventListener('seeked',ok,{once:true})); }
+    return {a,start}; })();
+  o.p.catch(()=>{ if(PVC.get(k)===o) PVC.delete(k); if(o.url) URL.revokeObjectURL(o.url); });
+  PVC.set(k,o);
+  while(PVC.size>12){ const [k0,o0]=PVC.entries().next().value; PVC.delete(k0);
+    o0.p.then(r=>{ if(PV.a!==r.a){ r.a.removeAttribute('src'); r.a.load(); } if(o0.url) URL.revokeObjectURL(o0.url); },()=>{}); }
+  return o.p; }
 const pvCell=()=>PV.el&&PV.el.isConnected?PV.el:null;
 const pvBtn=t=>`<button class="pvb" aria-pressed="false" title="Escuchar 30 segundos sin abrirla" aria-label="Escuchar 30 segundos de ${esc(t)}">${I_PLAY}</button><i class="pvbar" aria-hidden="true"></i>`;
-function pvPaint(st){ const c=pvCell(); if(!c) return; const b=c.querySelector('.pvb'); if(!b) return;
-  c.classList.toggle('pv',st==='on'); c.classList.toggle('pvwait',st==='wait'); b.innerHTML=st==='off'?I_PLAY:st==='wait'?I_WAIT:I_STOP;
+function pvPaint(st){ const c=pvCell(); if(!c) return;
+  c.classList.toggle('pv',st==='on'); c.classList.toggle('pvwait',st==='wait'); if(st==='off') c.style.removeProperty('--pvp');
+  const b=c.querySelector('.pvb'); if(!b) return; b.innerHTML=st==='off'?I_PLAY:st==='wait'?I_WAIT:I_STOP;
   b.setAttribute('aria-pressed',st==='off'?'false':'true'); b.title=st==='off'?'Escuchar 30 segundos sin abrirla':'Parar el trozo';
   if(st==='off') c.style.removeProperty('--pvp'); }
 function pvFade(a,to,ms,done){ cancelAnimationFrame(a._f); const v0=a.volume, t0=performance.now();
@@ -2348,23 +2376,18 @@ function pvFade(a,to,ms,done){ cancelAnimationFrame(a._f); const v0=a.volume, t0
   const f=t=>{ const k=ms?Math.min(1,(t-t0)/ms):1; a.volume=Math.max(0,Math.min(1,v0+(to-v0)*k)); if(k<1) a._f=requestAnimationFrame(f); else if(done) done(); };
   f(t0); }
 function pvStop(now){ if(!PV.el) return; PV.my++; cancelAnimationFrame(PV.raf); pvPaint('off'); PV.el=null; PV.hov=false;
-  const a=PV.a; PV.a=null;
-  const end=()=>{ if(a){ a.pause(); a.removeAttribute('src'); a.load(); } };
+  const a=PV.a, st=PV.start; PV.a=null;
+  // el reproductor se queda preparado (en su segundo) por si vuelves a esa canción
+  const end=()=>{ if(a&&PV.a!==a){ a.pause(); try{ a.currentTime=st; }catch(_){} } };
   if(!a||now||a.paused) end(); else pvFade(a,0,160,end); }
 /* para solo si la que suena está dentro de esa caja (así buscar no corta la del setlist) */
 const pvStopIn=box=>{ if(PV.el&&box.contains(PV.el)) pvStop(true); };
-async function pvStart(el,it,hov){ pvStop(); PV.el=el; PV.hov=!!hov; const my=++PV.my; pvPaint('wait');
-  try{ let url, start=0;
-    if(it.preview) url=it.preview;
-    else { let o=PVC.get(it.id);
-      if(!o){ const r=await api('/api/preview?id='+encodeURIComponent(it.id)); if(!r.ok) throw new Error('preview');
-        o={start:+(r.headers.get('X-Start')||0),url:URL.createObjectURL(await r.blob())}; pvCacheSet(it.id,o); }
-      url=o.url; start=o.start; }
+async function pvStart(el,it,hov){ pvStop(true); PV.el=el; PV.hov=!!hov; const my=++PV.my; pvPaint('wait');
+  try{ const {a,start}=await pvPrep(it);
     if(my!==PV.my) return;
-    const a=new Audio(); a.preload='auto'; a.volume=0; a.src=url; PV.a=a;
-    await new Promise((ok,ko)=>{ a.addEventListener('loadedmetadata',ok,{once:true}); a.addEventListener('error',ko,{once:true}); });
-    if(start) a.currentTime=start;
-    await a.play(); if(my!==PV.my){ a.pause(); return; }
+    cancelAnimationFrame(a._f); a.volume=0; if(Math.abs(a.currentTime-start)>.6) a.currentTime=start;
+    PV.a=a; PV.start=start;
+    await a.play(); if(my!==PV.my){ if(PV.a!==a) a.pause(); return; }
     const len=Math.max(5,Math.min(30,(isFinite(a.duration)?a.duration:30)-start));
     pvPaint('on'); pvFade(a,Math.min(1,$('#audio').volume||1),220);
     const tick=()=>{ if(my!==PV.my) return; const p=(a.currentTime-start)/len, c=pvCell();
@@ -2379,13 +2402,14 @@ async function pvStart(el,it,hov){ pvStop(); PV.el=el; PV.hov=!!hov; const my=++
 /* al pasar el ratón: si se queda un momento sobre una canción, suena; al irse, se apaga.
    Solo con ratón (en táctil no hay "encima") y si no se ha quitado en Configuración. */
 const PV_FINE=matchMedia('(hover: hover) and (pointer: fine)');
-let pvHT=0, pvHC=null;
+let pvHT=0, pvIT=0, pvHC=null;
 ['#results','#recent'].forEach(sel=>{ const box=$(sel);
-  box.addEventListener('mouseover',e=>{ const c=e.target.closest('.res'); if(!c||c===pvHC) return; pvHC=c; clearTimeout(pvHT);
+  box.addEventListener('mouseover',e=>{ const c=e.target.closest('.res'); if(!c||c===pvHC) return; pvHC=c; clearTimeout(pvHT); clearTimeout(pvIT);
     if(!c._pv||!PV_FINE.matches||UI.hov==='no'||PV.el===c) return;
-    pvHT=setTimeout(()=>{ if(pvHC===c&&PV.el!==c&&c.isConnected&&!$('#home').classList.contains('hidden')&&!document.querySelector('.drawer.open')) pvStart(c,c._pv,true); },450); });
+    pvIT=setTimeout(()=>{ if(pvHC===c&&c.isConnected) pvPrep(c._pv).catch(()=>{}); },120);
+    pvHT=setTimeout(()=>{ if(pvHC===c&&PV.el!==c&&c.isConnected&&!$('#home').classList.contains('hidden')&&!document.querySelector('.drawer.open')) pvStart(c,c._pv,true); },300); });
   box.addEventListener('mouseout',e=>{ const c=e.target.closest('.res'); if(!c||(e.relatedTarget&&c.contains(e.relatedTarget))) return;
-    if(pvHC===c) pvHC=null; clearTimeout(pvHT); if(PV.el===c&&PV.hov) pvStop(); });
+    if(pvHC===c) pvHC=null; clearTimeout(pvHT); clearTimeout(pvIT); if(PV.el===c&&PV.hov) pvStop(); });
 });
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pvStop(true); });
 $('#results').addEventListener('keydown',e=>{ if(e.key==='Escape'&&PV.el){ e.stopPropagation(); pvStop(); return; }
@@ -2493,7 +2517,7 @@ const EASE='cubic-bezier(0.23,1,0.32,1)';
 const UI=window.guiPrefs=Object.assign({size:'normal',hl:'amarillo',floor:'negro',motion:'todas',count:0,hov:'si'},prefs.ui||{});
 function motionLevel(){ return UI.motion==='ninguna'?'ninguna':(UI.motion==='pocas'||RM.matches)?'pocas':'todas'; }
 function applyUI(save){
-  const b=document.body.dataset; b.size=UI.size; b.hl=UI.hl; b.floor=UI.floor; b.motion=UI.motion;
+  const b=document.body.dataset; b.hov=UI.hov; b.size=UI.size; b.hl=UI.hl; b.floor=UI.floor; b.motion=UI.motion;
   $$('#sizeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.size));
   $$('#floorSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.floor));
   $$('#motionSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.motion));

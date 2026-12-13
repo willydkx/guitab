@@ -121,17 +121,45 @@ def buscar_apple(q):
 # (unos 2 MB, en 1-2 s), no la canción entera. Se guardan las últimas en memoria por si se vuelven a pulsar.
 _previews = {}
 _previews_lock = threading.Lock()
+_previews_en_curso = {}
 
 
 def preview_yt(vid):
     if not re.fullmatch(r"[A-Za-z0-9_-]{11}", vid or ""):
         raise Fallo("Ese vídeo no es válido.")
+    # ya bajada (setlist o abierta antes): sale del archivo, sin preguntar a YouTube; inicio -1 = que lo calcule la página
+    ruta = _en_cache(vid)
+    if ruta and os.path.getsize(ruta) < 25 * 1024 * 1024:
+        with open(ruta, "rb") as f:
+            return (f.read(), "audio/mp4" if ruta.endswith(".m4a") else "audio/webm", -1)
     with _previews_lock:
         if vid in _previews:
             return _previews[vid]
-    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "format": "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio"}
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(f"https://www.youtube.com/watch?v={vid}", download=False)
+        cerrojo = _previews_en_curso.setdefault(vid, threading.Lock())
+    with cerrojo:
+        with _previews_lock:
+            if vid in _previews:
+                return _previews[vid]
+        try:
+            return _preview_yt_bajar(vid)
+        finally:
+            with _previews_lock:
+                _previews_en_curso.pop(vid, None)
+
+
+def _preview_yt_bajar(vid):
+    # sin la lista HLS ni subtítulos (la preview no los usa): ~1 s en lugar de ~1,4 s
+    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "format": "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio",
+            "extractor_args": {"youtube": {"skip": ["hls", "subs", "translated_subs"]}}}
+    for intento in (0, 1):
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(f"https://www.youtube.com/watch?v={vid}", download=False)
+            break
+        except yt_dlp.utils.DownloadError:
+            # YouTube a veces pide "confirmar que no eres un bot" en una petición suelta; la siguiente suele pasar
+            if intento:
+                raise
     dur = float(info.get("duration") or 0)
     inicio = min(max(dur * 0.3, 15), 75) if dur > 60 else 0
     kbps = float(info.get("abr") or info.get("tbr") or 160)
