@@ -11,7 +11,9 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -77,13 +79,21 @@ class MainActivity : Activity() {
                 }
             }
         }
-        // Android 15 dibuja la app por debajo de la barra de estado y la de navegación: se deja ese hueco (y el del teclado)
-        if (Build.VERSION.SDK_INT >= 30) web.setOnApplyWindowInsetsListener { v, ins ->
-            val b = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
-            v.setPadding(b.left, b.top, b.right, b.bottom)
-            WindowInsets.CONSUMED
+        // Android 15 dibuja la app por debajo de las barras del sistema. La página va dentro de un marco negro (el color de la
+        // cabecera) y el marco deja el hueco de la cámara, la barra de navegación y el teclado: así esos huecos se ven negros, no crema.
+        val marco = FrameLayout(this).apply { setBackgroundColor(Color.parseColor(FONDO)) }
+        marco.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.attributes.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            marco.setOnApplyWindowInsetsListener { v, ins ->
+                // la barra de estado está oculta (sus insets son 0); queda el hueco de la cámara
+                val b = ins.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime() or WindowInsets.Type.displayCutout())
+                v.setPadding(b.left, b.top, b.right, b.bottom)
+                WindowInsets.CONSUMED
+            }
         }
-        setContentView(web)
+        setContentView(marco)
+        ocultarBarraDeEstado()
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl("$ORIGEN/index.html?t=$token&app=android")
         recibir(intent)
@@ -155,6 +165,22 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         web.destroy()
         super.onDestroy()
+    }
+
+    /** Sin la hora ni los avisos arriba mientras se toca; deslizando desde arriba salen un momento (iconos claros sobre negro). */
+    private fun ocultarBarraDeEstado() {
+        if (Build.VERSION.SDK_INT < 30) return
+        window.insetsController?.apply {
+            hide(WindowInsets.Type.statusBars())
+            systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS)
+        }
+    }
+
+    // al volver a la app (después de otra app o de bajar la cortinilla) se vuelve a ocultar
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) ocultarBarraDeEstado()
     }
 
     private inner class Cliente : WebViewClient() {
