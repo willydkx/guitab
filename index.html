@@ -853,7 +853,7 @@ body[data-motion=ninguna] .spinic{animation:none}
   </div>
   <div class="hall">
     <div class="cat">
-      <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<em class="busy">buscando…</em><span>pulsa una para sacar sus acordes; el botón negro de la portada te deja escuchar 30 segundos antes</span></h2><div id="results" class="cells"></div></div>
+      <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<em class="busy">buscando…</em><span>pulsa una para sacar sus acordes; deja el ratón encima (o usa el botón negro) para escuchar 30 segundos</span></h2><div id="results" class="cells"></div></div>
       <div class="setlist"><h2 class="csec"><b>S</b>Setlist<span>las últimas que has tocado; las rodeadas a boli son tus guardadas</span></h2><div id="recentWrap" class="hidden"><div id="recent" class="cells"></div></div><p class="empty">Aquí irán apareciendo las canciones que toques, cada una con su código, para volver a ellas con un clic.</p></div>
     </div>
     <aside class="cside" aria-labelledby="cFavT">
@@ -950,6 +950,7 @@ body[data-motion=ninguna] .spinic{animation:none}
         <div class="setrow"><span class="k">Tamaño del acorde<span class="hint sub">para leerlo desde lejos</span></span><div class="seg" id="sizeSeg"><button data-v="normal">Normal</button><button data-v="grande">Grande</button><button data-v="enorme">Enorme</button></div></div>
         <div class="setrow"><span class="k">Subrayador<span class="hint sub">marca por dónde vas</span></span><div class="swatches" id="hlSeg" role="radiogroup" aria-label="Color del subrayador"><button data-v="amarillo" style="--c:#ffd23f" aria-label="Amarillo"></button><button data-v="verde" style="--c:#8be36f" aria-label="Verde"></button><button data-v="rosa" style="--c:#ff86bd" aria-label="Rosa"></button><button data-v="naranja" style="--c:#ffa23f" aria-label="Naranja"></button><button data-v="azul" style="--c:#6ccbff" aria-label="Azul"></button></div></div>
         <div class="setrow"><span class="k">Papel</span><div class="seg" id="floorSeg"><button data-v="negro">Periódico</button><button data-v="madera">Kraft</button><button data-v="noche">Gris azulado</button></div></div>
+        <div class="setrow"><span class="k">Escuchar al pasar el ratón<span class="hint sub">un trozo de cada canción de la portada</span></span><div class="seg" id="hovSeg"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
         <div class="setrow"><span class="k">Animaciones</span><div class="seg" id="motionSeg"><button data-v="todas">Todas</button><button data-v="pocas">Pocas</button><button data-v="ninguna">Ninguna</button></div></div>
       </section>
       <section><h3>Sonido</h3>
@@ -2272,32 +2273,33 @@ $('#linkForm').onsubmit=e=>{ e.preventDefault(); clearTimeout(debT); const v=$('
   if(!isUrl(v)) return search(v);
   if(!/^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be|open\.spotify\.com|spotify\.link)\//i.test(v)){ $('#err').textContent='Ese enlace no es de YouTube ni de Spotify.'; return; }
   analyzeRemote({url:v},v); };
-function card(o){ return `<div class="res ${o.yt?'yt':''}" data-k="${o.k}"><div class="cov"><img src="${esc(o.img)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${o.pv?`<button class="pvb" data-pv="${o.k}" aria-pressed="false" title="Escuchar 30 segundos sin abrirla" aria-label="Escuchar 30 segundos de ${esc(o.t1)}">${I_PLAY}</button><i class="pvbar" aria-hidden="true"></i>`:''}</div>
+function card(o){ return `<div class="res ${o.yt?'yt':''}" data-k="${o.k}"><div class="cov"><img src="${esc(o.img)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${o.pv?pvBtn(o.t1):''}</div>
   <div class="tx"><div class="t1">${esc(o.t1)}</div><div class="t2">${esc(o.t2)}</div></div>${o.x?`<button class="x" title="Quitar" aria-label="Quitar" data-x="${o.k}">${ICON_X}</button>`:''}</div>`; }
 async function search(q){
   /* mientras llegan los nuevos, los resultados de antes se quedan a la vista, atenuados (y la preview sigue sonando);
      se cambian de golpe cuando llegan, así la cuadrícula no parpadea a cada letra */
   const my=++sq, box=$('#results'), wrap=$('#resWrap'), s0=src; $('#err').textContent='';
   const had=!!box.querySelector('.res'); wrap.classList.remove('hidden'); wrap.setAttribute('aria-busy','true');
-  if(had) wrap.classList.add('stale'); else { pvStop(true); box.innerHTML='<div class="spin">Buscando…</div>'; }
+  if(had) wrap.classList.add('stale'); else { pvStopIn(box); box.innerHTML='<div class="spin">Buscando…</div>'; }
   const done=()=>{ if(my===sq){ wrap.classList.remove('stale'); wrap.removeAttribute('aria-busy'); } };
   try{ const r=await api('/api/search?src='+s0+'&q='+encodeURIComponent(q)); const d=await r.json(); if(my!==sq) return;
     if(!r.ok) throw new Error(d.error||'No he podido buscar.');
-    pvStop(true); done();
+    pvStopIn(box); done();
     if(!d.items.length){ box.innerHTML='<div class="spin">No he encontrado nada. Prueba con otras palabras.</div>'; return; }
     box.innerHTML=d.items.map((it,i)=>card(s0==='apple'
       ?{k:i,img:it.cover,t1:it.title,t2:it.artist+(it.dur?'  ('+fmt(it.dur)+')':''),pv:!!it.preview}
       :(()=>{ const [t,ar]=splitName(it.title); return {k:i,yt:1,img:it.thumb,t1:t,t2:(ar||it.channel||'')+(it.dur?'  ('+fmt(it.dur)+')':''),pv:1}; })())).join('');
-    box.onclick=e=>{ const pb=e.target.closest('.pvb'); if(pb){ const k=+pb.dataset.pv; PV.k===k?pvStop():pvStart(k,d.items[k]); return; }
+    [...box.querySelectorAll('.res')].forEach((c,i)=>{ if(c.querySelector('.pvb')) c._pv=d.items[i]; });
+    box.onclick=e=>{ const pb=e.target.closest('.pvb'); if(pb){ const c=pb.closest('.res'); clearTimeout(pvHT); PV.el===c?pvStop():pvStart(c,c._pv); return; }
       const c=e.target.closest('.res'); if(!c) return; pvStop(true); const it=d.items[+c.dataset.k];
       if(s0==='apple') analyzeRemote({q:it.artist+' '+it.title,dur:it.dur||''},it.artist+' - '+it.title,it.cover);
       else analyzeRemote({id:it.id},it.title,it.thumb); };
-  }catch(err){ if(my===sq){ pvStop(true); done(); box.innerHTML=''; $('#resWrap').classList.add('hidden'); $('#err').textContent=err.message||'No he podido buscar (¿sin internet?).'; } }
+  }catch(err){ if(my===sq){ pvStopIn(box); done(); box.innerHTML=''; $('#resWrap').classList.add('hidden'); $('#err').textContent=err.message||'No he podido buscar (¿sin internet?).'; } }
   finally{ }
 }
 /* la X del buscador (y Esc): borra lo escrito, los resultados y la preview, y deja el cursor listo para escribir otra */
 const syncClr=()=>$('#linkClr').classList.toggle('hidden',!$('#link').value);
-function clearSearch(){ clearTimeout(debT); sq++; pvStop(true); $('#link').value=''; syncClr();
+function clearSearch(){ clearTimeout(debT); sq++; pvStopIn($('#results')); $('#link').value=''; syncClr();
   const w=$('#resWrap'); $('#results').innerHTML=''; w.classList.add('hidden'); w.classList.remove('stale'); w.removeAttribute('aria-busy');
   $('#err').textContent=''; $('#link').focus(); }
 $('#link').addEventListener('input',syncClr);
@@ -2314,10 +2316,13 @@ function padCells(box){ box.querySelectorAll(':scope>.pad').forEach(x=>x.remove(
   const cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length||1, k=(cols-n%cols)%cols;
   for(let i=0;i<k;i++){ const d=document.createElement('div'); d.className='pad'; d.setAttribute('aria-hidden','true'); box.appendChild(d); } }
 function renderRecent(){ const rc=getRecent(), favs=typeof getFavs==='function'?getFavs():[]; $('#recentWrap').classList.toggle('hidden',!rc.length);
+  if(typeof pvStopIn==='function') pvStopIn($('#recent'));
   $('#recent').innerHTML=rc.map((it,i)=>{ const [t,a]=splitName(it.name), fav=favs.some(f=>f.id===it.id);
-    return `<div class="res${it.square?'':' yt'}${i===0?' last':''}" data-k="${i}" role="button" tabindex="0" aria-label="${esc(it.name)}${fav?', guardada':''}"><img src="${esc(it.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${i===0?'<span class="tag">La última</span>':''}<div class="tx"><div class="t1">${esc(t)}</div><div class="t2">${esc(a)}</div></div><button class="x" title="Quitar del setlist" aria-label="Quitar ${esc(t)} del setlist" data-x="${i}">${ICON_X}</button>${fav?BIRO:''}</div>`; }).join('');
+    return `<div class="res${it.square?'':' yt'}${i===0?' last':''}" data-k="${i}" role="button" tabindex="0" aria-label="${esc(it.name)}${fav?', guardada':''}"><div class="cov"><img src="${esc(it.cover)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${it.id?pvBtn(t):''}</div>${i===0?'<span class="tag">La última</span>':''}<div class="tx"><div class="t1">${esc(t)}</div><div class="t2">${esc(a)}</div></div><button class="x" title="Quitar del setlist" aria-label="Quitar ${esc(t)} del setlist" data-x="${i}">${ICON_X}</button>${fav?BIRO:''}</div>`; }).join('');
   padCells($('#recent'));
-  $('#recent').onclick=e=>{ const x=e.target.closest('[data-x]'); const rc2=getRecent();
+  [...$('#recent').querySelectorAll('.res')].forEach((c,i)=>{ if(rc[i]&&rc[i].id) c._pv={id:rc[i].id}; });
+  $('#recent').onclick=e=>{ const pb=e.target.closest('.pvb'); if(pb){ const c=pb.closest('.res'); clearTimeout(pvHT); PV.el===c?pvStop():pvStart(c,c._pv); return; }
+    const x=e.target.closest('[data-x]'); const rc2=getRecent();
     if(x){ rc2.splice(+x.dataset.x,1); localStorage.setItem('acordes:recent',JSON.stringify(rc2)); renderRecent(); return; }
     const c=e.target.closest('.res'); if(!c) return; const it=rc2[+c.dataset.k]; analyzeRemote({id:it.id},it.name,it.cover,it.square); };
   if(typeof renderHomeFavs==='function') renderHomeFavs(); }
@@ -2328,8 +2333,12 @@ function renderRecent(){ const rc=getRecent(), favs=typeof getFavs==='function'?
 const I_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L19.5 12z"/></svg>',
   I_STOP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/></svg>',
   I_WAIT='<svg class="spinic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></svg>';
-const PV={a:null,k:null,url:null,raf:0,my:0};
-const pvCell=()=>PV.k==null?null:$(`#results .res[data-k="${PV.k}"]`);
+const PV={a:null,el:null,hov:false,raf:0,my:0};
+/* las últimas previews quedan a mano en la página: volver a pasar por una canción suena al instante */
+const PVC=new Map();
+function pvCacheSet(id,v){ PVC.delete(id); PVC.set(id,v); while(PVC.size>12){ const [k,o]=PVC.entries().next().value; PVC.delete(k); URL.revokeObjectURL(o.url); } }
+const pvCell=()=>PV.el&&PV.el.isConnected?PV.el:null;
+const pvBtn=t=>`<button class="pvb" aria-pressed="false" title="Escuchar 30 segundos sin abrirla" aria-label="Escuchar 30 segundos de ${esc(t)}">${I_PLAY}</button><i class="pvbar" aria-hidden="true"></i>`;
 function pvPaint(st){ const c=pvCell(); if(!c) return; const b=c.querySelector('.pvb'); if(!b) return;
   c.classList.toggle('pv',st==='on'); c.classList.toggle('pvwait',st==='wait'); b.innerHTML=st==='off'?I_PLAY:st==='wait'?I_WAIT:I_STOP;
   b.setAttribute('aria-pressed',st==='off'?'false':'true'); b.title=st==='off'?'Escuchar 30 segundos sin abrirla':'Parar el trozo';
@@ -2338,18 +2347,21 @@ function pvFade(a,to,ms,done){ cancelAnimationFrame(a._f); const v0=a.volume, t0
   if(motionLevel()==='ninguna') ms=0;
   const f=t=>{ const k=ms?Math.min(1,(t-t0)/ms):1; a.volume=Math.max(0,Math.min(1,v0+(to-v0)*k)); if(k<1) a._f=requestAnimationFrame(f); else if(done) done(); };
   f(t0); }
-function pvStop(now){ if(PV.k==null) return; PV.my++; cancelAnimationFrame(PV.raf); pvPaint('off'); PV.k=null;
-  const a=PV.a, url=PV.url; PV.a=PV.url=null;
-  const end=()=>{ if(a){ a.pause(); a.removeAttribute('src'); a.load(); } if(url&&url.startsWith('blob:')) URL.revokeObjectURL(url); };
+function pvStop(now){ if(!PV.el) return; PV.my++; cancelAnimationFrame(PV.raf); pvPaint('off'); PV.el=null; PV.hov=false;
+  const a=PV.a; PV.a=null;
+  const end=()=>{ if(a){ a.pause(); a.removeAttribute('src'); a.load(); } };
   if(!a||now||a.paused) end(); else pvFade(a,0,160,end); }
-async function pvStart(k,it){ pvStop(); PV.k=k; const my=++PV.my; pvPaint('wait');
-  let url=null;
-  try{ let start=0;
+/* para solo si la que suena está dentro de esa caja (así buscar no corta la del setlist) */
+const pvStopIn=box=>{ if(PV.el&&box.contains(PV.el)) pvStop(true); };
+async function pvStart(el,it,hov){ pvStop(); PV.el=el; PV.hov=!!hov; const my=++PV.my; pvPaint('wait');
+  try{ let url, start=0;
     if(it.preview) url=it.preview;
-    else { const r=await api('/api/preview?id='+encodeURIComponent(it.id)); if(!r.ok) throw new Error('preview');
-      start=+(r.headers.get('X-Start')||0); url=URL.createObjectURL(await r.blob()); }
-    if(my!==PV.my){ if(url.startsWith('blob:')) URL.revokeObjectURL(url); return; }
-    const a=new Audio(); a.preload='auto'; a.volume=0; a.src=url; PV.a=a; PV.url=url;
+    else { let o=PVC.get(it.id);
+      if(!o){ const r=await api('/api/preview?id='+encodeURIComponent(it.id)); if(!r.ok) throw new Error('preview');
+        o={start:+(r.headers.get('X-Start')||0),url:URL.createObjectURL(await r.blob())}; pvCacheSet(it.id,o); }
+      url=o.url; start=o.start; }
+    if(my!==PV.my) return;
+    const a=new Audio(); a.preload='auto'; a.volume=0; a.src=url; PV.a=a;
     await new Promise((ok,ko)=>{ a.addEventListener('loadedmetadata',ok,{once:true}); a.addEventListener('error',ko,{once:true}); });
     if(start) a.currentTime=start;
     await a.play(); if(my!==PV.my){ a.pause(); return; }
@@ -2360,11 +2372,23 @@ async function pvStart(k,it){ pvStop(); PV.k=k; const my=++PV.my; pvPaint('wait'
       if(p>=1||a.ended){ pvStop(); return; } PV.raf=requestAnimationFrame(tick); };
     a.addEventListener('ended',()=>{ if(my===PV.my) pvStop(true); },{once:true});
     tick();
-  }catch(_){ if(my===PV.my){ pvPaint('off'); PV.k=null; if(PV.a){ PV.a.pause(); PV.a=null; } if(url&&url.startsWith('blob:')) URL.revokeObjectURL(url); PV.url=null;
-    toast('No he podido poner ese trozo; ábrela para escucharla entera'); } }
+  }catch(err){ if(my===PV.my){ const h=PV.hov; pvPaint('off'); PV.el=null; PV.hov=false; if(PV.a){ PV.a.pause(); PV.a=null; }
+    // al pasar el ratón no se avisa: si el navegador aún no deja sonar sin un clic, simplemente no suena
+    if(!h) toast('No he podido poner ese trozo; ábrela para escucharla entera'); } }
 }
+/* al pasar el ratón: si se queda un momento sobre una canción, suena; al irse, se apaga.
+   Solo con ratón (en táctil no hay "encima") y si no se ha quitado en Configuración. */
+const PV_FINE=matchMedia('(hover: hover) and (pointer: fine)');
+let pvHT=0, pvHC=null;
+['#results','#recent'].forEach(sel=>{ const box=$(sel);
+  box.addEventListener('mouseover',e=>{ const c=e.target.closest('.res'); if(!c||c===pvHC) return; pvHC=c; clearTimeout(pvHT);
+    if(!c._pv||!PV_FINE.matches||UI.hov==='no'||PV.el===c) return;
+    pvHT=setTimeout(()=>{ if(pvHC===c&&PV.el!==c&&c.isConnected&&!$('#home').classList.contains('hidden')&&!document.querySelector('.drawer.open')) pvStart(c,c._pv,true); },450); });
+  box.addEventListener('mouseout',e=>{ const c=e.target.closest('.res'); if(!c||(e.relatedTarget&&c.contains(e.relatedTarget))) return;
+    if(pvHC===c) pvHC=null; clearTimeout(pvHT); if(PV.el===c&&PV.hov) pvStop(); });
+});
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pvStop(true); });
-$('#results').addEventListener('keydown',e=>{ if(e.key==='Escape'&&PV.k!=null){ e.stopPropagation(); pvStop(); return; }
+$('#results').addEventListener('keydown',e=>{ if(e.key==='Escape'&&PV.el){ e.stopPropagation(); pvStop(); return; }
   if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('res')){ e.preventDefault(); e.target.click(); } });
 $('#recent').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('res')){ e.preventDefault(); e.target.click(); } });
 let padT=0; addEventListener('resize',()=>{ clearTimeout(padT); padT=setTimeout(()=>{ padCells($('#recent')); padCells($('#results')); },120); });
@@ -2466,7 +2490,7 @@ function setEdit(i,val,block){
    Cabecera: Setlist, Configuración y Atajos (cajones de papel); en la canción, el desplegable "Canción".
    Ajustes generales en prefs.ui: tamaño del acorde, color del subrayador, suelo, animaciones y cuenta atrás. */
 const EASE='cubic-bezier(0.23,1,0.32,1)';
-const UI=window.guiPrefs=Object.assign({size:'normal',hl:'amarillo',floor:'negro',motion:'todas',count:0},prefs.ui||{});
+const UI=window.guiPrefs=Object.assign({size:'normal',hl:'amarillo',floor:'negro',motion:'todas',count:0,hov:'si'},prefs.ui||{});
 function motionLevel(){ return UI.motion==='ninguna'?'ninguna':(UI.motion==='pocas'||RM.matches)?'pocas':'todas'; }
 function applyUI(save){
   const b=document.body.dataset; b.size=UI.size; b.hl=UI.hl; b.floor=UI.floor; b.motion=UI.motion;
@@ -2474,12 +2498,13 @@ function applyUI(save){
   $$('#floorSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.floor));
   $$('#motionSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.motion));
   $$('#countSeg button').forEach(x=>x.classList.toggle('on',+x.dataset.v===UI.count));
+  $$('#hovSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.hov));
   $$('#hlSeg button').forEach(x=>{ x.classList.toggle('on',x.dataset.v===UI.hl); x.setAttribute('aria-checked',x.dataset.v===UI.hl); x.setAttribute('role','radio'); });
   $$('#instSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.inst)); $$('#notSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===(S.latin?'1':'0')));
   if(save) savePrefs();
 }
 const uiSeg=(id,k,num)=>$(id).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; UI[k]=num?+b.dataset.v:b.dataset.v; applyUI(true); };
-uiSeg('#sizeSeg','size'); uiSeg('#floorSeg','floor'); uiSeg('#motionSeg','motion'); uiSeg('#countSeg','count',true); uiSeg('#hlSeg','hl');
+uiSeg('#sizeSeg','size'); uiSeg('#floorSeg','floor'); uiSeg('#motionSeg','motion'); uiSeg('#countSeg','count',true); uiSeg('#hlSeg','hl'); uiSeg('#hovSeg','hov');
 applyUI(false);
 
 /* cajones (setlist, configuración) y la hoja de atajos */
