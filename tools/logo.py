@@ -2,27 +2,42 @@
 # genera el logo de cabecera y el icono con Archivo Black (las letras de la interfaz)
 XH, ASC, DESC = 0.53, 0.73, 0.21    # medidas de Archivo Black (por 1 de cuerpo)
 W = {'g':.667,'u':.667,'i':.333,'t':.444,'a':.667,'b':.667}
-# tinta medida de Archivo Black (por 1 de cuerpo): ancho, sube, baja
-G={'g':(.66,.63,.21),'u':(.66,.53,.01),'i':(.33,.73,0),'t':(.44,.69,.01),'a':(.69,.54,.01),'b':(.69,.73,.01)}
-def cabecera(S=12, F=58, gap=.1, PAD=4, pegado=3):
-    ws=[G[c][0]*F for c in 'guitab']; g=gap*F
-    ancho=sum(ws)+g*5+2*PAD
-    arriba=max(G[c][1]*F-XH*F/2-S*(5-i) for i,c in enumerate('guitab'))
-    top=max(arriba,0)+4; cuerdas=[top+S*k for k in range(6)]
-    alto=max(cuerdas[5-i]+XH*F/2+G[c][2]*F for i,c in enumerate('guitab'))+4
-    alto=max(alto,cuerdas[-1]+4)
-    """Cada letra sobre su cuerda (altura de minúscula centrada), una cuerda más arriba cada letra,
-    con el hueco de una palabra normal; detrás, un recorte justo a su tinta tapa las cuerdas que cruza."""
-    s=[f'<svg role="img" aria-label="guitab" viewBox="0 0 {ancho:.0f} {alto:.0f}">']
-    for y in cuerdas: s.append(f'<line x1="0" x2="{ancho:.0f}" y1="{y:.1f}" y2="{y:.1f}" stroke="#5d5a53" stroke-width="2"/>')
-    x=PAD
-    for i,ch in enumerate('guitab'):
-        w,up,dn=G[ch]; w=ws[i]; cx=x+w/2; y=cuerdas[5-i]; base=y+XH*F/2
-        t=base-up*F-pegado; b=base+dn*F+pegado
-        s.append(f'<rect x="{x-pegado:.1f}" y="{t:.1f}" width="{w+2*pegado:.1f}" height="{b-t:.1f}" style="fill:var(--ink,#151515)"/>')
-        s.append(f'<text x="{cx:.1f}" y="{base:.1f}" font-family="\'Archivo Black\',sans-serif" font-size="{F}" text-anchor="middle" style="fill:var(--paper,#f7f6f1)">{ch}</text>')
-        x+=w+g
+# tinta medida de Archivo Black (por 1 de cuerpo): avance, borde izq., borde der., sube, baja
+INK={'g':(.667,0,.656,.641,.219),'u':(.667,.047,.609,.531,.016),'i':(.333,.063,.266,.734,0),
+     't':(.444,.016,.422,.688,.016),'a':(.667,.031,.672,.547,.016),'b':(.667,.063,.641,.734,.016)}
+I_PUNTO=(.590,.725)   # el punto de la i, de abajo arriba; el palo llega a .527
+
+def cabecera(S=12, F=40, gap=.13, aire=3.5, punto=.11):
+    """Cada letra sobre su cuerda (altura de minúscula centrada) y una cuerda más arriba cada letra.
+    Las letras van separadas por su tinta (el mismo hueco entre todas). Cada una tiene detrás un recorte
+    de su alto que llega hasta la mitad del hueco con la vecina: las cuerdas se cortan limpias, sin astillas.
+    La i se dibuja sin punto (ı) y con el punto aparte, más separado que en la fuente, para que no parezca una l
+    al tamaño de la cabecera."""
+    L='guitab'; g=gap*F
+    xs=[]; x=0
+    for c in L:
+        adv,l,r,_,_=INK[c]; xs.append(x-l*F); x+= (r-l)*F+g      # origen del glifo para que su tinta empiece en x
+    fin=x-g
+    def subida(i,c): return (I_PUNTO[1]+punto-.063 if c=='i' else INK[c][3])*F
+    top=max(subida(i,c)-XH*F/2-S*(5-i) for i,c in enumerate(L))+aire+1
+    cuerdas=[top+S*k for k in range(6)]
+    alto=max(cuerdas[5-i]+XH*F/2+INK[c][4]*F for i,c in enumerate(L))+aire+1
+    s=[f'<svg role="img" aria-label="guitab" viewBox="0 0 {fin:.1f} {alto:.1f}">']
+    for y in cuerdas: s.append(f'<line x1="0" x2="{fin:.1f}" y1="{y:.1f}" y2="{y:.1f}" stroke="#5d5a53" stroke-width="2"/>')
+    for i,c in enumerate(L):
+        adv,l,r,up,dn=INK[c]; ox=xs[i]; y=cuerdas[5-i]; base=y+XH*F/2
+        izq=ox+l*F-(g/2 if i else 0); der=ox+r*F+(g/2 if i<5 else 0)
+        t=base-subida(i,c)-aire; b=base+dn*F+aire
+        s.append('<g>')
+        s.append(f'<rect x="{izq:.1f}" y="{t:.1f}" width="{der-izq:.1f}" height="{b-t:.1f}" style="fill:var(--ink,#151515)"/>')
+        if c=='i':
+            s.append(f'<g style="fill:var(--paper,#f7f6f1)"><text x="{ox:.1f}" y="{base:.1f}" font-family="\'Archivo Black\',sans-serif" font-size="{F}">\u0131</text>'
+                     f'<rect x="{ox+l*F:.1f}" y="{base-(I_PUNTO[1]+punto-.063)*F:.1f}" width="{(r-l)*F:.1f}" height="{(I_PUNTO[1]-I_PUNTO[0])*F:.1f}"/></g>')
+        else:
+            s.append(f'<text x="{ox:.1f}" y="{base:.1f}" font-family="\'Archivo Black\',sans-serif" font-size="{F}" style="fill:var(--paper,#f7f6f1)">{c}</text>')
+        s.append('</g>')
     s.append('</svg>'); return ''.join(s)
+
 def icono(F=54, fuente_css=''):
     linea=94-.475*F; paso=(linea-14)/5
     s=[f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{fuente_css}<rect width="100" height="100" rx="14" fill="#151412"/>']
