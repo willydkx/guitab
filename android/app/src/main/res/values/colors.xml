@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="papel">#F6F4EE</color>
+    <color name="tinta">#151412</color>
     <color name="suelo">#141311</color>
 </resources>
