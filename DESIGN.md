@@ -61,7 +61,7 @@ The same world, rearranged for a phone on a music stand: nothing scales down, th
 "Letras en las cuerdas", chosen on 9 December 2026. The letters g-u-i-t-a-b each sit on one string of a six-line tab staff and rise from the 6th string to the 1st, like an arpeggio. Each letter has a block of the background colour behind it, the way a fret number sits on a tab line.
 
 - **Header:** a compact version, 54px tall (letters closer together and larger).
-- **Icon:** a paper sheet with the "g" on the 6th string. The files are `guitab.ico` and `assets/guitab-icono.png`. The mocks are in `.impeccable/mocks/logo/`.
+- **Icon:** a sheet with the "g" on the 6th string. Since 13 Dec 2026 its colours are inverted to match the black header: a #151412 sheet with grey lines and a #f6f4ee "g". The files are `guitab.ico` and `assets/guitab-icono.png`. The mocks are in `.impeccable/mocks/logo/`.
 
 ## Menus and settings (12 Dec 2026)
 
