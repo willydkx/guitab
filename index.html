@@ -43,7 +43,11 @@ button.on{background:var(--paper);border-color:var(--paper);color:var(--ink);fon
 
 /* cabecera */
 header{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 24px;border-bottom:1px solid var(--rule);background:var(--floor);position:relative;z-index:5}
-.logo{cursor:pointer;display:flex;align-items:center}.logo svg{height:50px;width:auto;display:block}
+.logo{cursor:pointer;display:flex;align-items:center}
+/* logo: la «g» en un cuadrado rojo, como las letras de sección del catálogo (S, R), y la palabra */
+.logo .lg{display:flex;align-items:center;gap:9px;user-select:none}
+.logo .lg b{font:22px/1 "Archivo Black",sans-serif;background:var(--spot,#d22a16);color:#fff;padding:5px 9px 7px}
+.logo .lg span{font:26px/1 "Archivo Black",sans-serif;color:var(--paper,#f7f6f1);letter-spacing:-.01em;padding-bottom:3px}
 #newSong{display:flex;align-items:center;gap:8px}
 
 /* ---------- inicio ---------- */
@@ -298,7 +302,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
 @media (max-width:640px){
   html,body{font-size:15px}
   header{height:52px;padding:0 12px 0 10px}
-  .logo svg{height:38px}
+  .logo .lg{gap:7px}.logo .lg b{font-size:18px;padding:4px 7px 6px}.logo .lg span{font-size:21px}
   #newSong{padding:9px 12px;font-size:14px}
   .taped::before,.taped::after{width:58px;height:20px;top:-9px}
   .taped::before{left:14px}.taped::after{right:14px}
@@ -829,7 +833,7 @@ body[data-motion=ninguna] .spinic{animation:none}
 </head>
 <body>
 <header>
-  <div class="logo" id="logo" title="guitab"><svg role="img" aria-label="guitab" viewBox="0 0 147.8 107.1"><line x1="0" x2="147.8" y1="23.3" y2="23.3" stroke="#5d5a53" stroke-width="2"/><line x1="0" x2="147.8" y1="35.3" y2="35.3" stroke="#5d5a53" stroke-width="2"/><line x1="0" x2="147.8" y1="47.3" y2="47.3" stroke="#5d5a53" stroke-width="2"/><line x1="0" x2="147.8" y1="59.3" y2="59.3" stroke="#5d5a53" stroke-width="2"/><line x1="0" x2="147.8" y1="71.3" y2="71.3" stroke="#5d5a53" stroke-width="2"/><line x1="0" x2="147.8" y1="83.3" y2="83.3" stroke="#5d5a53" stroke-width="2"/><g><rect x="0.0" y="64.7" width="28.8" height="41.4" style="fill:var(--ink,#151515)"/><text x="0.0" y="93.9" font-family="'Archivo Black',sans-serif" font-size="40" style="fill:var(--paper,#f7f6f1)">g</text></g><g><rect x="28.8" y="57.1" width="27.7" height="28.9" style="fill:var(--ink,#151515)"/><text x="29.6" y="81.9" font-family="'Archivo Black',sans-serif" font-size="40" style="fill:var(--paper,#f7f6f1)">u</text></g><g><rect x="56.5" y="35.5" width="13.3" height="37.9" style="fill:var(--ink,#151515)"/><g style="fill:var(--paper,#f7f6f1)"><text x="56.6" y="69.9" font-family="'Archivo Black',sans-serif" font-size="40">ı</text><rect x="59.1" y="39.0" width="8.1" height="5.4"/></g></g><g><rect x="69.8" y="26.8" width="21.4" height="35.2" style="fill:var(--ink,#151515)"/><text x="71.8" y="57.9" font-family="'Archivo Black',sans-serif" font-size="40" style="fill:var(--paper,#f7f6f1)">t</text></g><g><rect x="91.3" y="20.5" width="30.8" height="29.5" style="fill:var(--ink,#151515)"/><text x="92.6" y="45.9" font-family="'Archivo Black',sans-serif" font-size="40" style="fill:var(--paper,#f7f6f1)">a</text></g><g><rect x="122.1" y="1.0" width="25.7" height="37.0" style="fill:var(--ink,#151515)"/><text x="122.2" y="33.9" font-family="'Archivo Black',sans-serif" font-size="40" style="fill:var(--paper,#f7f6f1)">b</text></g></svg></div>
+  <div class="logo" id="logo" title="guitab"><span class="lg" role="img" aria-label="guitab"><b aria-hidden="true">g</b><span aria-hidden="true">guitab</span></span></div>
   <nav class="menu" id="menu" aria-label="Menú principal">
     <button data-m="setlist" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><span>Setlist</span></button>
     <button data-m="favs" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 8 3.6 4.5 7.1 4.5c2.1 0 3.6 1.2 4.9 3 1.3-1.8 2.8-3 4.9-3 3.5 0 5.4 3.5 4.3 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg><span>Guardadas</span></button>
@@ -2706,12 +2710,10 @@ function enterScreen(id){ const m=motionLevel(); if(m==='ninguna') return; let k
 const _show=show;
 show=function(id){ const prev=screenNow; _show(id); screenNow=id; $('#songMenuWrap').classList.toggle('hidden',id!=='app'); closeSongMenu(); if(id!=='app') cancelCount(); if(prev!==id) enterScreen(id); };
 
-/* el logo, al abrir: las letras caen sobre sus cuerdas como un arpegio y cada cuerda vibra */
-function logoArp(){ if(motionLevel()!=='todas') return; const sv=$('#logo svg'); if(!sv) return;
-  const L=[...sv.querySelectorAll('line')], T=[...sv.querySelectorAll(':scope > g')];
-  T.forEach((t,i)=>{ const d=180+i*90;
-    [t].forEach(e=>e&&e.animate([{opacity:0,transform:'translateY(-30px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,delay:d,easing:EASE,fill:'backwards'}));
-    const ln=L[5-i]; if(ln) ln.animate([{transform:'translateY(0)'},{transform:'translateY(3px)'},{transform:'translateY(-2.4px)'},{transform:'translateY(1.5px)'},{transform:'translateY(-.7px)'},{transform:'translateY(0)'}],{duration:560,delay:d+230,easing:'linear'}); }); }
+/* el logo, al abrir: el cuadrado rojo entra y luego la palabra (una vez por arranque) */
+function logoArp(){ if(motionLevel()!=='todas') return; const g=$('#logo .lg b'), w=$('#logo .lg span'); if(!g||!w) return;
+  g.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{duration:320,delay:160,easing:EASE,fill:'backwards'});
+  w.animate([{opacity:0,transform:'translateX(-6px)'},{opacity:1,transform:'translateX(0)'}],{duration:320,delay:240,easing:EASE,fill:'backwards'}); }
 logoArp(); enterScreen('home');
 
 /* resultados de búsqueda: entran escalonados, como una lista que se escribe */
