@@ -10,6 +10,8 @@ Busca una canción (o pega un enlace de YouTube o Spotify, o arrastra un MP3) y 
 - Te enseña en grande el acorde que suena y el siguiente, para leerlo con la guitarra en la mano.
 - Te da la forma del acorde en el mástil, en tablatura o en el piano, y la canción entera como cancionero que avanza solo.
 - Te deja cambiar el tono, poner cejilla (y te sugiere dónde), elegir entre C D E y Do Re Mi, bajar la velocidad, poner un metrónomo y corregir a mano cualquier acorde con el clic derecho.
+- Busca mientras escribes y te deja escuchar 30 segundos de cada resultado antes de abrirlo.
+- Guarda tus canciones favoritas (el corazón junto al título, o la tecla F) y las tiene siempre a mano en la portada.
 
 ## Descargar
 
@@ -19,7 +21,7 @@ Windows puede avisar de que el programa no es conocido, porque no está firmado:
 
 ### Android
 
-En la misma página de Releases está `guitab-android.apk`. Ábrelo en el móvil y acepta instalar apps de fuera de Google Play. Hace lo mismo que el programa de Windows, y además puedes compartir una canción desde YouTube, YouTube Music o Spotify con «Compartir > guitab», o abrir con guitab un audio que tengas en el móvil. No está en Google Play porque baja el audio de YouTube.
+La última versión para Android es la 1.2.0: `guitab-android.apk` está en [su release](../../releases/tag/v1.2.0). Todavía no lleva lo nuevo de Windows (el diseño de catálogo, las guardadas, la preview, el modelo de IA). Ábrelo en el móvil y acepta instalar apps de fuera de Google Play. Hace lo mismo que el programa de Windows, y además puedes compartir una canción desde YouTube, YouTube Music o Spotify con «Compartir > guitab», o abrir con guitab un audio que tengas en el móvil. No está en Google Play porque baja el audio de YouTube.
 
 ## Ejecutarlo desde el código
 
@@ -50,12 +52,14 @@ pyinstaller --noconfirm --windowed --onedir --name guitab --icon guitab.ico --ad
 - **Partituras:** si la canción está en Ultimate Guitar, el análisis solo usa los acordes de la partitura, pasados al tono de la grabación (así acierta también con cejilla o con la guitarra afinada medio tono abajo), y los coloca en el tiempo con el audio. Si no está, o no encaja con lo que suena, los acordes salen solo del audio, como siempre. En el cancionero, "Tablaturas" enseña todas las versiones de la canción en Ultimate Guitar (acordes, tablatura, solo, intro, bajo), de la más a la menos votada; elegir otra versión de acordes hace que el análisis se guíe por ella. Songsterr no deja que otros programas lean sus tablaturas, así que su botón abre la canción en el navegador.
 - **La hoja sigue a la canción:** en las versiones de acordes, la hoja se recorre tiempo a tiempo contra el audio (cada tiempo se compara con el acorde escrito; cada acorde dura al menos unos tiempos; entiende las secciones repetidas, los "x2" y los acordes de paso), se marca el que suena y la hoja baja sola; pulsar un acorde salta ahí. Los acordes salen en el tono real de la grabación (o, si se prefiere, como en la hoja, con su cejilla). En tablaturas sin acordes (solos, bajo) la hoja baja a la velocidad que se elija.
 - **Arriba ("Internet"):** la hoja de acordes de Ultimate Guitar en grande, siguiendo la canción, o sus tablaturas (completa, solo, intro, riff, bajo) en grande en el escenario, avanzando compás a compás con la canción. Cada compás escrito dura un compás de la canción (con los tiempos que saca el análisis) y cada sección (Intro, Solo, Verse 3...) empieza cuando empieza en la hoja de acordes emparejada con el audio. Si va desplazada, se corre un tiempo o un compás con los botones; pulsar un compás salta ahí.
+- **Preview:** de las canciones del catálogo de Apple suena el trozo oficial de 30 s; de los vídeos de YouTube, `server.py` baja solo el principio del audio que hace falta (unos 2 MB, en memoria, sin guardarlo) y suena desde un tercio de la canción.
+- **Diseño:** un catálogo de feria impreso en papel de periódico: cada canción es una casilla con su código, las portadas salen en tinta y se ven a color al pasar el ratón, y las guardadas van rodeadas a boli azul. Las notas de diseño están en `DESIGN.md`.
 - **`app.py`:** abre todo en una ventana propia con pywebview.
 - **`android/`:** la app de Android: el mismo `index.html` dentro de un WebView, y en Kotlin lo que en Windows hace `server.py`, con [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor) en lugar de yt-dlp. Se compila con `gradlew assembleRelease` dentro de `android/` (JDK 17 y el SDK de Android). Como NewPipe Extractor es GPL-3.0, el APK de Android se distribuye bajo la GPL-3.0; el código de este repositorio sigue siendo MIT.
 
 ## Créditos
 
-Desarrollado por [willydkx](https://github.com/willydkx), apoyándome en [Claude](https://claude.ai) (Anthropic) como asistente de programación. La letra de rotulador es [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) (licencia Apache 2.0).
+Desarrollado por [willydkx](https://github.com/willydkx), apoyándome en [Claude](https://claude.ai) (Anthropic) como asistente de programación. La letra de rotulador es [Permanent Marker](https://fonts.google.com/specimen/Permanent+Marker) (licencia Apache 2.0), y las del catálogo, [Archivo Black](https://fonts.google.com/specimen/Archivo+Black) y [Archivo Narrow](https://fonts.google.com/specimen/Archivo+Narrow) (SIL Open Font License 1.1).
 
 ## Licencia
 
