@@ -806,6 +806,16 @@ body[data-motion=ninguna] .spinic{animation:none}
 #neck .str.rung line.s{stroke:color-mix(in srgb,var(--hl) 30%,#fff)}
 #neck .nfg{will-change:auto}
 @media (max-width:640px){#neck .nstack{max-width:calc(165px * var(--ar,4))}}
+/* búsqueda en vivo: los resultados viejos se atenúan mientras llegan los nuevos */
+#home #results{transition:opacity .15s ease}
+#home #resWrap.stale #results{opacity:.45}
+#home .csec .busy{display:none;font:700 14px var(--nar);font-style:normal;text-transform:none;letter-spacing:0;color:var(--nink)}
+#home #resWrap.stale .csec .busy{display:inline}
+#home #resWrap.stale .csec span{display:none}
+#home .link .clr{flex:none;width:44px;padding:0;margin-right:4px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--nink2)}
+#home .link .clr svg{width:17px;height:17px;margin:0;color:currentColor}
+@media (hover:hover) and (pointer:fine){#home .link .clr:hover{background:var(--news2);color:var(--nink)}}
+#home .link .clr:focus-visible{outline:2px solid var(--biro);outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -832,6 +842,7 @@ body[data-motion=ninguna] .spinic{animation:none}
         <form id="linkForm" class="link">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <input id="link" type="text" placeholder="Canción, artista o enlace de YouTube / Spotify" autocomplete="off" spellcheck="false">
+          <button type="button" class="clr hidden" id="linkClr" title="Borrar la búsqueda (Esc)" aria-label="Borrar la búsqueda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <button type="submit" class="on">Buscar</button>
         </form>
         <div class="srcs" id="srcSeg"><button class="pill on" data-v="apple">Canciones</button><button class="pill" data-v="yt">Vídeos de YouTube</button></div>
@@ -842,7 +853,7 @@ body[data-motion=ninguna] .spinic{animation:none}
   </div>
   <div class="hall">
     <div class="cat">
-      <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<span>pulsa una para sacar sus acordes; el botón negro de la portada te deja escuchar 30 segundos antes</span></h2><div id="results" class="cells"></div></div>
+      <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<em class="busy">buscando…</em><span>pulsa una para sacar sus acordes; el botón negro de la portada te deja escuchar 30 segundos antes</span></h2><div id="results" class="cells"></div></div>
       <div class="setlist"><h2 class="csec"><b>S</b>Setlist<span>las últimas que has tocado; las rodeadas a boli son tus guardadas</span></h2><div id="recentWrap" class="hidden"><div id="recent" class="cells"></div></div><p class="empty">Aquí irán apareciendo las canciones que toques, cada una con su código, para volver a ellas con un clic.</p></div>
     </div>
     <aside class="cside" aria-labelledby="cFavT">
@@ -2256,7 +2267,7 @@ if(location.protocol.startsWith('http')) api('/api/ping').then(r=>{ if(!r.ok) re
 else noServer();
 $('#srcSeg').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; src=b.dataset.v;
   $$('#srcSeg button').forEach(x=>x.classList.toggle('on',x===b)); const v=$('#link').value.trim(); if(v&&!isUrl(v)) search(v); else $('#link').focus(); };
-$('#link').oninput=()=>{ clearTimeout(debT); const v=$('#link').value.trim(); if(v.length>=2&&!isUrl(v)) debT=setTimeout(()=>search(v),450); };
+$('#link').oninput=()=>{ clearTimeout(debT); const v=$('#link').value.trim(); if(v.length>=2&&!isUrl(v)) debT=setTimeout(()=>search(v),src==='yt'?800:450); };
 $('#linkForm').onsubmit=e=>{ e.preventDefault(); clearTimeout(debT); const v=$('#link').value.trim(); if(!v) return;
   if(!isUrl(v)) return search(v);
   if(!/^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be|open\.spotify\.com|spotify\.link)\//i.test(v)){ $('#err').textContent='Ese enlace no es de YouTube ni de Spotify.'; return; }
@@ -2264,20 +2275,34 @@ $('#linkForm').onsubmit=e=>{ e.preventDefault(); clearTimeout(debT); const v=$('
 function card(o){ return `<div class="res ${o.yt?'yt':''}" data-k="${o.k}"><div class="cov"><img src="${esc(o.img)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${o.pv?`<button class="pvb" data-pv="${o.k}" aria-pressed="false" title="Escuchar 30 segundos sin abrirla" aria-label="Escuchar 30 segundos de ${esc(o.t1)}">${I_PLAY}</button><i class="pvbar" aria-hidden="true"></i>`:''}</div>
   <div class="tx"><div class="t1">${esc(o.t1)}</div><div class="t2">${esc(o.t2)}</div></div>${o.x?`<button class="x" title="Quitar" aria-label="Quitar" data-x="${o.k}">${ICON_X}</button>`:''}</div>`; }
 async function search(q){
-  const my=++sq, box=$('#results'); pvStop(true); $('#err').textContent=''; $('#resWrap').classList.remove('hidden'); box.innerHTML='<div class="spin">Buscando…</div>';
-  try{ const r=await api('/api/search?src='+src+'&q='+encodeURIComponent(q)); const d=await r.json(); if(my!==sq) return;
+  /* mientras llegan los nuevos, los resultados de antes se quedan a la vista, atenuados (y la preview sigue sonando);
+     se cambian de golpe cuando llegan, así la cuadrícula no parpadea a cada letra */
+  const my=++sq, box=$('#results'), wrap=$('#resWrap'), s0=src; $('#err').textContent='';
+  const had=!!box.querySelector('.res'); wrap.classList.remove('hidden'); wrap.setAttribute('aria-busy','true');
+  if(had) wrap.classList.add('stale'); else { pvStop(true); box.innerHTML='<div class="spin">Buscando…</div>'; }
+  const done=()=>{ if(my===sq){ wrap.classList.remove('stale'); wrap.removeAttribute('aria-busy'); } };
+  try{ const r=await api('/api/search?src='+s0+'&q='+encodeURIComponent(q)); const d=await r.json(); if(my!==sq) return;
     if(!r.ok) throw new Error(d.error||'No he podido buscar.');
+    pvStop(true); done();
     if(!d.items.length){ box.innerHTML='<div class="spin">No he encontrado nada. Prueba con otras palabras.</div>'; return; }
-    box.innerHTML=d.items.map((it,i)=>card(src==='apple'
+    box.innerHTML=d.items.map((it,i)=>card(s0==='apple'
       ?{k:i,img:it.cover,t1:it.title,t2:it.artist+(it.dur?'  ('+fmt(it.dur)+')':''),pv:!!it.preview}
       :(()=>{ const [t,ar]=splitName(it.title); return {k:i,yt:1,img:it.thumb,t1:t,t2:(ar||it.channel||'')+(it.dur?'  ('+fmt(it.dur)+')':''),pv:1}; })())).join('');
     box.onclick=e=>{ const pb=e.target.closest('.pvb'); if(pb){ const k=+pb.dataset.pv; PV.k===k?pvStop():pvStart(k,d.items[k]); return; }
       const c=e.target.closest('.res'); if(!c) return; pvStop(true); const it=d.items[+c.dataset.k];
-      if(src==='apple') analyzeRemote({q:it.artist+' '+it.title,dur:it.dur||''},it.artist+' - '+it.title,it.cover);
+      if(s0==='apple') analyzeRemote({q:it.artist+' '+it.title,dur:it.dur||''},it.artist+' - '+it.title,it.cover);
       else analyzeRemote({id:it.id},it.title,it.thumb); };
-  }catch(err){ if(my===sq){ box.innerHTML=''; $('#resWrap').classList.add('hidden'); $('#err').textContent=err.message||'No he podido buscar (¿sin internet?).'; } }
+  }catch(err){ if(my===sq){ pvStop(true); done(); box.innerHTML=''; $('#resWrap').classList.add('hidden'); $('#err').textContent=err.message||'No he podido buscar (¿sin internet?).'; } }
   finally{ }
 }
+/* la X del buscador (y Esc): borra lo escrito, los resultados y la preview, y deja el cursor listo para escribir otra */
+const syncClr=()=>$('#linkClr').classList.toggle('hidden',!$('#link').value);
+function clearSearch(){ clearTimeout(debT); sq++; pvStop(true); $('#link').value=''; syncClr();
+  const w=$('#resWrap'); $('#results').innerHTML=''; w.classList.add('hidden'); w.classList.remove('stale'); w.removeAttribute('aria-busy');
+  $('#err').textContent=''; $('#link').focus(); }
+$('#link').addEventListener('input',syncClr);
+$('#linkClr').onclick=clearSearch;
+$('#link').addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#link').value){ e.preventDefault(); e.stopPropagation(); clearSearch(); } });
 const getRecent=()=>{try{return JSON.parse(localStorage.getItem('acordes:recent')||'[]');}catch(e){return [];}};
 const ICON_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const BIRO='<svg class="biro" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M54 3C82 4 98 24 97 51C96 80 74 98 46 97C19 96 2 76 3 48C4 22 24 5 51 4C64 4 73 9 79 14"/></svg>';
