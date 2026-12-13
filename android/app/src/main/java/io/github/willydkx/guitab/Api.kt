@@ -52,6 +52,7 @@ class Api(private val dataDir: File) {
                 put("album", r.optString("collectionName"))
                 put("cover", r.optString("artworkUrl100").replace("100x100bb", "200x200bb"))
                 put("dur", Math.round(r.optLong("trackTimeMillis") / 1000.0))
+                put("preview", r.optString("previewUrl")) // el trozo de 30 s de Apple: con él la portada lleva el botón de escuchar
             })
         }
         return out
