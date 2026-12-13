@@ -3,9 +3,28 @@ import ctypes
 import os
 import sys
 
-import webview
+# el sonido de entrada suena al abrir, sin esperar a un clic (WebView2 lo bloquea por defecto).
+# Esta variable sustituye a los argumentos que pone pywebview, así que se repite el suyo.
+os.environ.setdefault(
+    "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+    "--disable-features=ElasticOverscroll --autoplay-policy=no-user-gesture-required",
+)
 
-import server
+import webview  # noqa: E402
+
+import server  # noqa: E402
+
+
+class Api:
+    """Lo que la página puede pedirle a la ventana (window.pywebview.api)."""
+
+    def __init__(self):
+        self._ventana = None
+
+    def pantalla(self):
+        """F11: pantalla completa o ventana normal."""
+        if self._ventana:
+            self._ventana.toggle_fullscreen()
 
 
 def aviso(msg):
@@ -18,7 +37,11 @@ def main():
     except OSError:
         aviso("guitab ya está abierto (o el puerto 8770 lo está usando otro programa).")
         return
-    webview.create_window("guitab", url, width=1300, height=900, min_size=(860, 620), background_color="#141311")
+    api = Api()
+    api._ventana = webview.create_window(
+        "guitab", url, width=1300, height=900, min_size=(860, 620), background_color="#141311",
+        fullscreen=True, js_api=api,
+    )
     webview.start(private_mode=False, storage_path=os.path.join(server.DATA_DIR, "ventana"))
 
 

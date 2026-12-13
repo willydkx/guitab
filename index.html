@@ -975,6 +975,7 @@ body[data-motion=ninguna] .spinic{animation:none}
         <div class="setrow"><span class="k">Subrayador<span class="hint sub">marca por dónde vas</span></span><div class="swatches" id="hlSeg" role="radiogroup" aria-label="Color del subrayador"><button data-v="amarillo" style="--c:#ffd23f" aria-label="Amarillo"></button><button data-v="verde" style="--c:#8be36f" aria-label="Verde"></button><button data-v="rosa" style="--c:#ff86bd" aria-label="Rosa"></button><button data-v="naranja" style="--c:#ffa23f" aria-label="Naranja"></button><button data-v="azul" style="--c:#6ccbff" aria-label="Azul"></button></div></div>
         <div class="setrow"><span class="k">Papel</span><div class="seg" id="floorSeg"><button data-v="negro">Periódico</button><button data-v="madera">Kraft</button><button data-v="noche">Gris azulado</button></div></div>
         <div class="setrow"><span class="k">Escuchar al pasar el ratón<span class="hint sub">un trozo de cada canción de la portada</span></span><div class="seg" id="hovSeg"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
+        <div class="setrow"><span class="k">Sonido al abrir<span class="hint sub">un rasgueo de guitarra al entrar</span></span><div class="seg" id="sndSeg"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
         <div class="setrow"><span class="k">Animaciones</span><div class="seg" id="motionSeg"><button data-v="todas">Todas</button><button data-v="pocas">Pocas</button><button data-v="ninguna">Ninguna</button></div></div>
       </section>
       <section><h3>Sonido</h3>
@@ -1010,6 +1011,7 @@ body[data-motion=ninguna] .spinic{animation:none}
     <dt><kbd>F</kbd></dt><dd>Guardar la canción o quitarla</dd>
     <dt><kbd>,</kbd></dt><dd>Abrir la configuración</dd>
     <dt><kbd>?</kbd></dt><dd>Ver estos atajos</dd>
+    <dt><kbd>F11</kbd></dt><dd>Pantalla completa o ventana</dd>
     <dt><kbd>Esc</kbd></dt><dd>Cerrar lo que esté abierto</dd>
   </dl>
 </div>
@@ -2529,7 +2531,7 @@ function setEdit(i,val,block){
    Cabecera: Setlist, Configuración y Atajos (cajones de papel); en la canción, el desplegable "Canción".
    Ajustes generales en prefs.ui: tamaño del acorde, color del subrayador, suelo, animaciones y cuenta atrás. */
 const EASE='cubic-bezier(0.23,1,0.32,1)';
-const UI=window.guiPrefs=Object.assign({size:'normal',hl:'amarillo',floor:'negro',motion:'todas',count:0,hov:'si'},prefs.ui||{});
+const UI=window.guiPrefs=Object.assign({size:'normal',hl:'amarillo',floor:'negro',motion:'todas',count:0,hov:'si',snd:'si'},prefs.ui||{});
 function motionLevel(){ return UI.motion==='ninguna'?'ninguna':(UI.motion==='pocas'||RM.matches)?'pocas':'todas'; }
 function applyUI(save){
   const b=document.body.dataset; b.hov=UI.hov; b.size=UI.size; b.hl=UI.hl; b.floor=UI.floor; b.motion=UI.motion;
@@ -2538,13 +2540,20 @@ function applyUI(save){
   $$('#motionSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.motion));
   $$('#countSeg button').forEach(x=>x.classList.toggle('on',+x.dataset.v===UI.count));
   $$('#hovSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.hov));
+  $$('#sndSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===UI.snd));
   $$('#hlSeg button').forEach(x=>{ x.classList.toggle('on',x.dataset.v===UI.hl); x.setAttribute('aria-checked',x.dataset.v===UI.hl); x.setAttribute('role','radio'); });
   $$('#instSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.inst)); $$('#notSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===(S.latin?'1':'0')));
   if(save) savePrefs();
 }
 const uiSeg=(id,k,num)=>$(id).onclick=e=>{ const b=e.target.closest('button'); if(!b) return; UI[k]=num?+b.dataset.v:b.dataset.v; applyUI(true); };
-uiSeg('#sizeSeg','size'); uiSeg('#floorSeg','floor'); uiSeg('#motionSeg','motion'); uiSeg('#countSeg','count',true); uiSeg('#hlSeg','hl'); uiSeg('#hovSeg','hov');
+uiSeg('#sizeSeg','size'); uiSeg('#floorSeg','floor'); uiSeg('#motionSeg','motion'); uiSeg('#countSeg','count',true); uiSeg('#hlSeg','hl'); uiSeg('#hovSeg','hov'); uiSeg('#sndSeg','snd');
 applyUI(false);
+
+/* pantalla completa: en el programa de escritorio la cambia la ventana (app.py); en un navegador, la API de pantalla completa */
+function pantallaCompleta(){
+  if(window.pywebview&&pywebview.api&&pywebview.api.pantalla){ pywebview.api.pantalla(); return; }
+  if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(()=>{});
+}
 
 /* cajones (setlist, configuración) y la hoja de atajos */
 let openD=null, lastFocus=null;
@@ -2700,6 +2709,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Tab'){ const f=[...dEl(openD).querySelectorAll('button:not([disabled]),a[href],select,input')].filter(x=>x.offsetParent);
       if(f.length){ const i=f.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); } } }
     if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyT','KeyM','KeyF'].includes(e.code)){ e.stopImmediatePropagation(); return; } }
+  if(e.key==='F11'){ e.preventDefault(); pantallaCompleta(); return; }
   if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key==='?'){ e.preventDefault(); openD==='keys'?closeDrawer(true):openDrawer('keys',true); }
   else if(e.key===','){ e.preventDefault(); openD==='config'?closeDrawer(true):openDrawer('config',true); }
@@ -2729,8 +2739,43 @@ function logoArp(){ if(motionLevel()==='ninguna') return; const g=$('#logo .lg b
 /* entrada al abrir la app: el sello de la g, la palabra que se imprime y las seis cuerdas;
    luego el telón negro se recoge hasta ser la cabecera y el logo viaja a su sitio (FLIP) mientras entra el catálogo. */
 const EASE_IO='cubic-bezier(0.77,0,0.175,1)';
+/* sonido de entrada: un golpe sordo de madera cuando cae el sello y un rasgueo de Sol abierto (320003), cuerda a cuerda,
+   a la vez que se trazan las seis cuerdas (de la 1ª arriba a la 6ª abajo, como en la tablatura). Cuerdas con Karplus-Strong. */
+function cuerda(c,f,dur){
+  const sr=c.sampleRate, n=Math.floor(sr*dur), b=c.createBuffer(1,n,sr), d=b.getChannelData(0);
+  const P=Math.max(2,Math.round(sr/f)), q=new Float32Array(P); let lp=0;
+  for(let i=0;i<P;i++){ lp+=.45*((Math.random()*2-1)-lp); q[i]=lp; }        // púa blanda: ruido ya suavizado
+  const rho=Math.pow(.001,1/(f*dur*1.15)); let j=0, pk=0;                    // que se apague en algo más de dur
+  for(let i=0;i<n;i++){ const k=j+1===P?0:j+1, y=q[j]; d[i]=y; q[j]=rho*.5*(y+q[k]); j=k; if(Math.abs(y)>pk) pk=Math.abs(y); }
+  for(let i=0;i<n;i++) d[i]/=pk;
+  return b;
+}
+async function sonidoEntrada(){
+  if(UI.snd==='no') return; const c=audioCtx(); if(!c) return;
+  if(c.state!=='running') await Promise.race([c.resume(),new Promise(r=>setTimeout(r,150))]);
+  if(c.state!=='running') return;                    // sin permiso para sonar sin un clic: mejor nada que sonar tarde
+  const out=c.createGain(); out.gain.value=.26;
+  const cuerpo=c.createBiquadFilter(); cuerpo.type='peaking'; cuerpo.frequency.value=115; cuerpo.Q.value=1.2; cuerpo.gain.value=4;
+  const brillo=c.createBiquadFilter(); brillo.type='lowpass'; brillo.frequency.value=4200;
+  const sala=c.createConvolver(), ir=c.createBuffer(2,Math.floor(c.sampleRate*1.1),c.sampleRate);
+  for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)*.5; }
+  sala.buffer=ir; const humedo=c.createGain(); humedo.gain.value=.16;
+  out.connect(cuerpo).connect(brillo).connect(c.destination); brillo.connect(sala).connect(humedo).connect(c.destination);
+  const t0=c.currentTime+.02-Math.min(.02,S.lat);
+  // el sello: un toque sordo en la tapa
+  const o=c.createOscillator(), og=c.createGain(); o.frequency.setValueAtTime(130,t0+.17); o.frequency.exponentialRampToValueAtTime(70,t0+.3);
+  og.gain.setValueAtTime(0,t0+.17); og.gain.linearRampToValueAtTime(.55,t0+.175); og.gain.exponentialRampToValueAtTime(.001,t0+.32);
+  o.connect(og).connect(out); o.start(t0+.17); o.stop(t0+.34);
+  // el rasgueo: 1ª a 6ª, a la vez que las líneas
+  [392,246.94,196,146.83,123.47,98].forEach((f,k)=>{
+    const s=c.createBufferSource(), g=c.createGain(), p=c.createStereoPanner();
+    s.buffer=cuerda(c,f,2.2); g.gain.value=.5+k*.07; p.pan.value=.25-k*.1;
+    s.connect(g).connect(p).connect(out); s.start(t0+.38+k*.045);
+  });
+}
 async function intro(){
   const ov=$('#intro'), hd=$('header');
+  sonidoEntrada().catch(()=>{});
   if(!ov) return false;
   if(motionLevel()!=='todas'){ ov.remove(); return false; }
   hd.classList.add('pre');
