@@ -117,3 +117,16 @@ At his request ("actualiza toda la interfaz"), the newsprint catalogue now cover
 - **Controls:** square corners everywhere. Selected state is ink fill with paper text. The play button is a black square, the playhead an ink bar with a highlighter halo.
 - **Colour roles:** highlighter `--hl` (user-chosen) marks what is playing; red #d22a16 marks hand corrections and the root note; blue biro marks saved songs (the heart turns blue).
 - **Paper setting** (formerly "Suelo"): Periódico (default), Kraft #d3c3a2, Gris azulado #d2d7dc. The stored values are still `negro`/`madera`/`noche`, so saved preferences keep working.
+
+## Preview, colour cover and performance (13 Dec 2026)
+- **Preview in search results:** each result has a black square button in the corner of its cover that plays 30 seconds without opening the song.
+  - Apple results play their official `previewUrl`. For YouTube results, `/api/preview` downloads only the start of the audio (about 2 MB) and playback starts at about a third of the song, between 15 s and 75 s.
+  - While a preview plays, the cover shows in colour, the button turns highlighter yellow with a stop icon, and a highlighter bar runs along the bottom of the cover.
+  - Audio fades in over 220 ms and out over 160 ms.
+  - Only one preview plays at a time. It stops on a new search, when a song opens, when leaving the home, when the window is hidden, or with Escape.
+- **Song screen:** the cover is in colour at 56px with a 2px ink border. Titles drop YouTube suffixes; the full name is in the tooltip.
+- **Performance rules:**
+  - The per-frame `tick` writes only what changed. The playhead moves with `transform`, and the played overlay uses `scaleX`.
+  - The fretboard is built from stacked layers: a static background SVG that is reused across chords, one strip SVG per string, and the fingers on top.
+  - String vibration runs with WAAPI on each strip, so it is composited: no `getBBox` and no CSS animation on SVG children.
+  - Measured in Chrome, paused: 351 → 19 ms/s of main-thread work. Playing: 505 → 127 ms/s, and layouts dropped from 151/s to 24/s.

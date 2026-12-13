@@ -684,7 +684,8 @@ body[data-size=grande] #nxtName{font-size:48px}body[data-size=enorme] #nxtName{f
 @media (hover:hover) and (pointer:fine){#play:hover{background:#3a3a3a}}
 #timeline{border-radius:0;border:1.5px solid var(--ink);background:var(--floor2)}
 #timeline .blk{border-right-color:var(--paper);color:#fff}
-#playhead{background:var(--ink);width:4px;box-shadow:0 0 0 1.5px var(--hl)}
+#playhead{background:var(--ink);width:4px;box-shadow:0 0 0 1.5px var(--hl);left:-2px;margin-left:0;will-change:transform}
+#timeline .played{width:100%;transform-origin:left;transform:scaleX(0)}
 .times{color:var(--ink2)}
 .vol button{color:var(--ink)}.vol input,input[type=range].sens{accent-color:var(--ink)}
 /* la parte de abajo */
@@ -768,6 +769,43 @@ kbd{border-radius:0;border-color:var(--ink);background:var(--paper)}
   #lname{font-size:28px}
   body[data-size=grande] #curName{font-size:clamp(88px,28vw,116px)}body[data-size=enorme] #curName{font-size:clamp(98px,31vw,130px)}
 }
+
+/* ---------- preview en el buscador (13 dic 2026) ----------
+   Un cuadrado negro en la esquina de la portada. Mientras suena, la portada vuelve a color
+   y una franja del subrayador avanza por debajo durante los 30 segundos. */
+#home .cells .cov{order:0;position:relative;min-width:0}
+#home .cells .pvb{position:absolute;left:6px;bottom:6px;width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--nink);color:var(--news);border:0;border-radius:0;z-index:1;transition:background-color .15s ease,transform .12s var(--ease-out)}
+#home .cells .pvb svg{width:16px;height:16px}
+@media (hover:hover) and (pointer:fine){#home .cells .pvb:hover{background:var(--biro);color:#fff}}
+#home .cells .pvb:active{transform:scale(.94)}
+#home .cells .pvb:focus-visible{outline:3px solid var(--biro);outline-offset:2px}
+#home .cells .pvb[aria-pressed=true]{background:var(--hl);color:var(--nink)}
+#home .cells .pvbar{position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--hl);transform-origin:left;transform:scaleX(var(--pvp,0));opacity:0;pointer-events:none}
+#home .cells .res.pv .pvbar{opacity:1}
+#home .cells .res.pv img,#home .cells .res.pvwait img{filter:none;mix-blend-mode:normal}
+#home .cells .res.pv .t1{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.spinic{animation:spinic .8s linear infinite}
+@keyframes spinic{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinic{animation:none}}
+body[data-motion=ninguna] .spinic{animation:none}
+@media (hover:none){#home .cells .pvb{width:42px;height:42px}}
+/* dentro de una canción, la portada a color y un poco más grande */
+.songhead img{filter:none;width:56px;height:56px;border:2px solid var(--ink)}
+.songhead img[src=""],.songhead img:not([src]){display:none}
+.dlist .res.now img{filter:none;mix-blend-mode:normal}
+@media (max-width:640px){.songhead img{display:none}}
+
+/* mástil en dos capas apiladas: el fondo se pinta una vez; las cuerdas vibran en su propia capa */
+#neck .nstack{display:grid}
+#neck .nstack>svg{grid-area:1/1}
+#neck .nfg{will-change:transform}
+#neck .nstack{position:relative;max-width:calc(270px * var(--ar,4));margin:0 auto}
+#neck .nstack>svg{max-height:none}
+#neck .strs{grid-area:1/1;position:relative;pointer-events:none}
+#neck .strs .str{position:absolute;left:0;width:100%;display:block;overflow:visible;will-change:transform}
+#neck .str.rung line.s{stroke:color-mix(in srgb,var(--hl) 30%,#fff)}
+#neck .nfg{will-change:auto}
+@media (max-width:640px){#neck .nstack{max-width:calc(165px * var(--ar,4))}}
 </style>
 </head>
 <body>
@@ -804,7 +842,7 @@ kbd{border-radius:0;border-color:var(--ink);background:var(--paper)}
   </div>
   <div class="hall">
     <div class="cat">
-      <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<span>pulsa una para sacar sus acordes</span></h2><div id="results" class="cells"></div></div>
+      <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<span>pulsa una para sacar sus acordes; el botón negro de la portada te deja escuchar 30 segundos antes</span></h2><div id="results" class="cells"></div></div>
       <div class="setlist"><h2 class="csec"><b>S</b>Setlist<span>las últimas que has tocado; las rodeadas a boli son tus guardadas</span></h2><div id="recentWrap" class="hidden"><div id="recent" class="cells"></div></div><p class="empty">Aquí irán apareciendo las canciones que toques, cada una con su código, para volver a ellas con un clic.</p></div>
     </div>
     <aside class="cside" aria-labelledby="cFavT">
@@ -1347,7 +1385,7 @@ const mod=(a,m=12)=>((a%m)+m)%m;
 const fmt=t=>{t=Math.max(0,t|0);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg,ms){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms||1800);}
-function show(id){ ['home','loading','app'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));
+function show(id){ if(id!=='home'&&typeof pvStop==='function') pvStop(true); ['home','loading','app'].forEach(s=>$('#'+s).classList.toggle('hidden',s!==id));
   $('#newSong').classList.toggle('hidden',id!=='app'); document.body.classList.toggle('inapp',id==='app'); document.body.classList.toggle('onhome',id==='home');
   const lg=$('#loadGuitar .guitar'); if(lg) lg.classList.toggle('playing',id==='loading'); }
 
@@ -1415,11 +1453,16 @@ function neckSVG(cur,next,capo){
   s+=`<rect x="${NECK.x0-9}" y="${yTop-4}" width="11" height="${yBot-yTop+8}" rx="2" fill="#efe4cc"/>`;
   [1,3,5,7,9,12,15,17,19].forEach(f=>{ if(f<=N) s+=`<text x="${(fx(f)+fx(f-1))/2}" y="${yBot+19}" fill="#8b877d" font-size="12" text-anchor="middle" font-family="Segoe UI">${f}</text>`; });
   if(capo>0){ const x=fx(capo)-10; s+=`<rect x="${x-9}" y="${yTop-12}" width="16" height="${yBot-yTop+24}" rx="6" fill="#1b1b1b" stroke="#444" filter="url(#sh)"/><text x="${x-1}" y="${yTop-16}" style="fill:var(--hl)" font-size="11" text-anchor="middle" font-family="Segoe UI">cejilla</text>`; }
+  /* dos capas: el fondo (madera, trastes, nácar) no cambia al cambiar de acorde, y así no se repinta
+     cuando vibran las cuerdas; arriba, en su propia capa, cuerdas y dedos. */
+  const open=`<svg viewBox="0 0 ${W} 250" xmlns="http://www.w3.org/2000/svg"`, bg=s.replace(open,open+' class="nbg" aria-hidden="true"')+'</svg>';
+  s=open+' class="nfg">';
   // cuerdas
   const wid=[3.6,3.1,2.6,2,1.5,1.1];
-  for(let i=0;i<6;i++){ const y=strY(i), wound=i<3, played=vc&&vc.fr[i]>=0;
-    s+=`<g class="str" data-s="${i}"><line class="s" x1="${NECK.x0-4}" y1="${y}" x2="${W}" y2="${y}" stroke="${wound?'#d8c3a0':'#e6e6e6'}" stroke-width="${wid[i]}" ${wound?'stroke-dasharray="1.2 1"':''} opacity="${!vc||played?1:.35}"/>
-      <line x1="${NECK.x0-4}" y1="${y-wid[i]*0.25}" x2="${W}" y2="${y-wid[i]*0.25}" stroke="#fff" stroke-opacity=".35" stroke-width="${wid[i]*0.3}"/></g>`; }
+  // cada cuerda en su propia tira (una capa aparte): al vibrar la mueve la tarjeta gráfica, sin repintar el mástil
+  const strs=[];
+  for(let i=0;i<6;i++){ const y=strY(i), wound=i<3, played=vc&&vc.fr[i]>=0, t=y-8;
+    strs.push(`<svg class="str" data-s="${i}" viewBox="0 ${t} ${W} 16" preserveAspectRatio="none" style="top:${(t/2.5).toFixed(3)}%;height:6.4%" aria-hidden="true"><line class="s" x1="${NECK.x0-4}" y1="${y}" x2="${W}" y2="${y}" stroke="${wound?'#d8c3a0':'#e6e6e6'}" stroke-width="${wid[i]}" ${wound?'stroke-dasharray="1.2 1"':''} opacity="${!vc||played?1:.35}"/><line x1="${NECK.x0-4}" y1="${y-wid[i]*0.25}" x2="${W}" y2="${y-wid[i]*0.25}" stroke="#fff" stroke-opacity=".35" stroke-width="${wid[i]*0.3}"/></svg>`); }
   // siguiente acorde (contorno)
   if(vn&&!sameC(cur,next)) vn.fr.forEach((f,i)=>{ const a=abs(f); if(f>0&&!(vc&&vc.fr[i]===f)&&!(vn.barre>0&&f===vn.barre&&i>vn.from)) s+=`<circle cx="${mid(a)}" cy="${strY(i)}" r="12" fill="none" style="stroke:var(--hl)" stroke-opacity=".7" stroke-width="2.2" stroke-dasharray="4 3"/>`; });
   // acorde actual
@@ -1433,8 +1476,14 @@ function neckSVG(cur,next,capo){
       if(f>0&&isRoot) s+=`<text x="${mid(abs(f))}" y="${y+4.5}" fill="#fff" font-size="12" font-weight="800" text-anchor="middle" font-family="Segoe UI" class="dot">${esc(noteName(cur.r))}</text>`;
     });
   } else s+=`<text x="${W/2+20}" y="112" fill="#a8978a" font-size="20" text-anchor="middle" font-family="Georgia" font-style="italic">sin acordes: solo voz o percusión</text>`;
-  return s+'</svg>';
+  return {bg,strs:strs.join(''),fg:s+'</svg>',ar:(W/250).toFixed(4)};
 }
+/* pone el mástil: si el fondo es el mismo de antes, solo cambia la capa de cuerdas y dedos */
+function putNeck(o){ const n=$('#neck');
+  if(typeof o==='string'){ n.innerHTML=o; n._bg=null; return; }
+  const fg=n.querySelector(':scope>.nstack>.nfg');
+  if(n._bg!==o.bg||!fg){ n.innerHTML=`<div class="nstack" style="--ar:${o.ar}">${o.bg}<div class="strs">${o.strs}</div>${o.fg}</div>`; n._bg=o.bg; }
+  else { n.querySelector(':scope>.nstack>.strs').innerHTML=o.strs; fg.outerHTML=o.fg; } }
 function pianoBig(cur,next){
   const notes=c=>c?new Set(QI[c.q].map(iv=>{let n=c.r+iv; if(n>23) n-=12; return n;})):new Set();
   const on=notes(cur), nx=sameC(cur,next)?new Set():notes(next), W=1000/14, wk=[0,2,4,5,7,9,11];
@@ -1682,7 +1731,7 @@ function isPass(i){ const c=S.seq[i]; if(!c) return false; let a=i, b=i; while(a
 function runs(){ const out=[]; S.seq.forEach((c,i)=>{ const sg=S.U[i], l=out[out.length-1];
   if(l&&sameC(l.c,c)) {l.e=sg.e; l.n++;} else out.push({c,s:sg.s,e:sg.e,i,n:1}); }); return out; }
 function renderAll(){
-  $('#title').textContent=S.name;
+  { const [t,a]=splitName(S.name); $('#title').textContent=a?a+' - '+t:t; $('#title').title=S.name; }
   const cv=$('#cover'); cv.classList.toggle('hidden',!S.cover); if(S.cover) cv.src=S.cover;
   const kr=mod(S.key.root+S.transpose), kf=S.key.minor?[2,7,0,5,10,3].includes(kr):[5,10,3,8,1].includes(kr);
   $('#keyLbl').textContent=noteName(kr,kf)+(S.key.minor?' menor':' mayor');
@@ -1758,9 +1807,12 @@ function swapName(el,html,col,anim){
   }
   el.innerHTML=html; el.style.color=col;
 }
+/* la cuerda vibra con WAAPI sobre su tira: va por la tarjeta gráfica y no obliga a recalcular nada (antes, getBBox por cuerda) */
+const KF_E='cubic-bezier(0.23,1,0.32,1)', kf=(o,ys)=>ys.map((y,j)=>({offset:o[j],transform:`translateY(${y}px)`,easing:KF_E}));
+const KF_STRUM=kf([0,.08,.18,.30,.44,.60,1],[0,-1.3,1.1,-.8,.6,-.3,0]), KF_BIG=kf([0,.06,.14,.24,.36,.50,.66,1],[0,-2.6,2.3,-1.9,1.4,-.9,.5,0]);
 function strum(big){ if(motionLevel()!=='todas') return;
-  $$('#neck .str').forEach((g,k)=>{ const i=+g.dataset.s; if(g.querySelector('.s').getAttribute('opacity')!=='1') return;
-    g.classList.remove('strum','big'); void g.getBBox(); g.style.animationDelay=(i*22)+'ms'; g.classList.add('strum'); if(big) g.classList.add('big'); });
+  $$('#neck .strs .str').forEach(g=>{ const i=+g.dataset.s; if(g.querySelector('.s').getAttribute('opacity')!=='1') return;
+    g.classList.add('rung'); if(g._a) g._a.cancel(); g._a=g.animate(big?KF_BIG:KF_STRUM,{duration:big?800:550,delay:i*22}); });
 }
 function updateNow(i,beatOnly){
   const c=S.seq[i]; let j=i+1; while(j<S.seq.length&&sameC(S.seq[j],c)) j++;
@@ -1782,7 +1834,7 @@ function updateNow(i,beatOnly){
   if(S.nxtLbl!==ln){ swapName($('#nxtName'),nx===undefined?'Fin':labH(nx),nx?'':'#8b877d',S.nxtLbl!==undefined); S.nxtLbl=ln; }
   $('.stage').classList.toggle('tabmode-on',tabMode());
   if(tabMode()){ const sc=shown(c), sn=nx?shown(nx):null; $('#curDia').innerHTML=sc?paperGuitar(sc):''; $('#curDia').style.visibility=sc?'':'hidden'; $('#nxtDia').innerHTML=sn?paperGuitar(sn):''; $('#nxtDia').style.visibility=sn?'':'hidden'; }
-  if(!tabMode()) $('#neck').innerHTML=S.inst==='piano'?pianoBig(shown(c),nx?shown(nx):null):neckSVG(shown(c),nx?shown(nx):null,capoEff());
+  if(!tabMode()) putNeck(S.inst==='piano'?pianoBig(shown(c),nx?shown(nx):null):neckSVG(shown(c),nx?shown(nx):null,capoEff()));
   $$('#used .uc').forEach(u=>u.classList.toggle('now',u.dataset.l===label(c)));
   return changed;
 }
@@ -1801,12 +1853,17 @@ function followRow(el){
 }
 function stopFollow(){ if(!S.follow||audio.paused) return; S.follow=false; toast('Seguimiento parado: dale al play para volver'); }
 ['wheel','touchmove'].forEach(ev=>$('.lower').addEventListener(ev,stopFollow,{passive:true}));
+/* se llama en cada fotograma: solo escribe en la página lo que ha cambiado, y la barra se mueve con transform
+   (sin recalcular la maquetación). Antes reescribía todo siempre, también en pausa: ~35 % de un núcleo sin hacer nada. */
+const TK={app:$('#app'),tcur:$('#tcur'),ph:$('#playhead'),pl:$('#played'),tl:$('#timeline'),w:0,txt:'',x:-1};
+new ResizeObserver(()=>{ TK.w=TK.tl.clientWidth; TK.x=-1; }).observe(TK.tl);
 function tick(force){
-  if(!S.an||$('#app').classList.contains('hidden')) return;
+  if(!S.an||TK.app.classList.contains('hidden')) return;
   scheduleClicks();
   const t=heardTime(), d=S.an.dur;
-  $('#tcur').textContent=fmt(t);
-  $('#playhead').style.left=(t/d*100)+'%'; $('#played').style.width=(t/d*100)+'%';
+  const txt=fmt(t); if(txt!==TK.txt){ TK.txt=txt; TK.tcur.textContent=txt; }
+  const f=Math.max(0,Math.min(1,t/d)), x=Math.round(f*TK.w*2)/2;
+  if(x!==TK.x||force){ TK.x=x; TK.ph.style.transform=`translateX(${x}px)`; TK.pl.style.transform=`scaleX(${f.toFixed(5)})`; }
   const i=idxAt(t);
   if(i!==S.cur||force){
     if(S.cells[S.cur]) S.cells[S.cur].classList.remove('here');
@@ -2204,17 +2261,18 @@ $('#linkForm').onsubmit=e=>{ e.preventDefault(); clearTimeout(debT); const v=$('
   if(!isUrl(v)) return search(v);
   if(!/^https?:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be|open\.spotify\.com|spotify\.link)\//i.test(v)){ $('#err').textContent='Ese enlace no es de YouTube ni de Spotify.'; return; }
   analyzeRemote({url:v},v); };
-function card(o){ return `<div class="res ${o.yt?'yt':''}" data-k="${o.k}"><img src="${esc(o.img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-  <div class="tx"><div class="t1">${esc(o.t1)}</div><div class="t2">${esc(o.t2)}</div></div>${o.x?`<button class="x" title="Quitar" data-x="${o.k}">×</button>`:'<span class="playic">▶</span>'}</div>`; }
+function card(o){ return `<div class="res ${o.yt?'yt':''}" data-k="${o.k}"><div class="cov"><img src="${esc(o.img)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${o.pv?`<button class="pvb" data-pv="${o.k}" aria-pressed="false" title="Escuchar 30 segundos sin abrirla" aria-label="Escuchar 30 segundos de ${esc(o.t1)}">${I_PLAY}</button><i class="pvbar" aria-hidden="true"></i>`:''}</div>
+  <div class="tx"><div class="t1">${esc(o.t1)}</div><div class="t2">${esc(o.t2)}</div></div>${o.x?`<button class="x" title="Quitar" aria-label="Quitar" data-x="${o.k}">${ICON_X}</button>`:''}</div>`; }
 async function search(q){
-  const my=++sq, box=$('#results'); $('#err').textContent=''; $('#resWrap').classList.remove('hidden'); box.innerHTML='<div class="spin">Buscando…</div>';
+  const my=++sq, box=$('#results'); pvStop(true); $('#err').textContent=''; $('#resWrap').classList.remove('hidden'); box.innerHTML='<div class="spin">Buscando…</div>';
   try{ const r=await api('/api/search?src='+src+'&q='+encodeURIComponent(q)); const d=await r.json(); if(my!==sq) return;
     if(!r.ok) throw new Error(d.error||'No he podido buscar.');
     if(!d.items.length){ box.innerHTML='<div class="spin">No he encontrado nada. Prueba con otras palabras.</div>'; return; }
     box.innerHTML=d.items.map((it,i)=>card(src==='apple'
-      ?{k:i,img:it.cover,t1:it.title,t2:it.artist+(it.dur?'  ('+fmt(it.dur)+')':'')}
-      :{k:i,yt:1,img:it.thumb,t1:it.title,t2:(it.channel||'')+(it.dur?'  ('+fmt(it.dur)+')':'')})).join('');
-    box.onclick=e=>{ const c=e.target.closest('.res'); if(!c) return; const it=d.items[+c.dataset.k];
+      ?{k:i,img:it.cover,t1:it.title,t2:it.artist+(it.dur?'  ('+fmt(it.dur)+')':''),pv:!!it.preview}
+      :(()=>{ const [t,ar]=splitName(it.title); return {k:i,yt:1,img:it.thumb,t1:t,t2:(ar||it.channel||'')+(it.dur?'  ('+fmt(it.dur)+')':''),pv:1}; })())).join('');
+    box.onclick=e=>{ const pb=e.target.closest('.pvb'); if(pb){ const k=+pb.dataset.pv; PV.k===k?pvStop():pvStart(k,d.items[k]); return; }
+      const c=e.target.closest('.res'); if(!c) return; pvStop(true); const it=d.items[+c.dataset.k];
       if(src==='apple') analyzeRemote({q:it.artist+' '+it.title,dur:it.dur||''},it.artist+' - '+it.title,it.cover);
       else analyzeRemote({id:it.id},it.title,it.thumb); };
   }catch(err){ if(my===sq){ box.innerHTML=''; $('#resWrap').classList.add('hidden'); $('#err').textContent=err.message||'No he podido buscar (¿sin internet?).'; } }
@@ -2238,6 +2296,51 @@ function renderRecent(){ const rc=getRecent(), favs=typeof getFavs==='function'?
     if(x){ rc2.splice(+x.dataset.x,1); localStorage.setItem('acordes:recent',JSON.stringify(rc2)); renderRecent(); return; }
     const c=e.target.closest('.res'); if(!c) return; const it=rc2[+c.dataset.k]; analyzeRemote({id:it.id},it.name,it.cover,it.square); };
   if(typeof renderHomeFavs==='function') renderHomeFavs(); }
+
+/* ---------- preview: 30 segundos de una canción del buscador, sin abrirla ----------
+   Apple trae su trozo oficial; de YouTube el servidor baja solo el principio del audio y suena desde un tercio de la canción.
+   Una sola a la vez; entra y sale con un fundido corto para que no dé un golpe. */
+const I_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 4.8v14.4L19.5 12z"/></svg>',
+  I_STOP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11"/></svg>',
+  I_WAIT='<svg class="spinic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5"/></svg>';
+const PV={a:null,k:null,url:null,raf:0,my:0};
+const pvCell=()=>PV.k==null?null:$(`#results .res[data-k="${PV.k}"]`);
+function pvPaint(st){ const c=pvCell(); if(!c) return; const b=c.querySelector('.pvb'); if(!b) return;
+  c.classList.toggle('pv',st==='on'); c.classList.toggle('pvwait',st==='wait'); b.innerHTML=st==='off'?I_PLAY:st==='wait'?I_WAIT:I_STOP;
+  b.setAttribute('aria-pressed',st==='off'?'false':'true'); b.title=st==='off'?'Escuchar 30 segundos sin abrirla':'Parar el trozo';
+  if(st==='off') c.style.removeProperty('--pvp'); }
+function pvFade(a,to,ms,done){ cancelAnimationFrame(a._f); const v0=a.volume, t0=performance.now();
+  if(motionLevel()==='ninguna') ms=0;
+  const f=t=>{ const k=ms?Math.min(1,(t-t0)/ms):1; a.volume=Math.max(0,Math.min(1,v0+(to-v0)*k)); if(k<1) a._f=requestAnimationFrame(f); else if(done) done(); };
+  f(t0); }
+function pvStop(now){ if(PV.k==null) return; PV.my++; cancelAnimationFrame(PV.raf); pvPaint('off'); PV.k=null;
+  const a=PV.a, url=PV.url; PV.a=PV.url=null;
+  const end=()=>{ if(a){ a.pause(); a.removeAttribute('src'); a.load(); } if(url&&url.startsWith('blob:')) URL.revokeObjectURL(url); };
+  if(!a||now||a.paused) end(); else pvFade(a,0,160,end); }
+async function pvStart(k,it){ pvStop(); PV.k=k; const my=++PV.my; pvPaint('wait');
+  let url=null;
+  try{ let start=0;
+    if(it.preview) url=it.preview;
+    else { const r=await api('/api/preview?id='+encodeURIComponent(it.id)); if(!r.ok) throw new Error('preview');
+      start=+(r.headers.get('X-Start')||0); url=URL.createObjectURL(await r.blob()); }
+    if(my!==PV.my){ if(url.startsWith('blob:')) URL.revokeObjectURL(url); return; }
+    const a=new Audio(); a.preload='auto'; a.volume=0; a.src=url; PV.a=a; PV.url=url;
+    await new Promise((ok,ko)=>{ a.addEventListener('loadedmetadata',ok,{once:true}); a.addEventListener('error',ko,{once:true}); });
+    if(start) a.currentTime=start;
+    await a.play(); if(my!==PV.my){ a.pause(); return; }
+    const len=Math.max(5,Math.min(30,(isFinite(a.duration)?a.duration:30)-start));
+    pvPaint('on'); pvFade(a,Math.min(1,$('#audio').volume||1),220);
+    const tick=()=>{ if(my!==PV.my) return; const p=(a.currentTime-start)/len, c=pvCell();
+      if(c) c.style.setProperty('--pvp',Math.min(1,Math.max(0,p)).toFixed(4));
+      if(p>=1||a.ended){ pvStop(); return; } PV.raf=requestAnimationFrame(tick); };
+    a.addEventListener('ended',()=>{ if(my===PV.my) pvStop(true); },{once:true});
+    tick();
+  }catch(_){ if(my===PV.my){ pvPaint('off'); PV.k=null; if(PV.a){ PV.a.pause(); PV.a=null; } if(url&&url.startsWith('blob:')) URL.revokeObjectURL(url); PV.url=null;
+    toast('No he podido poner ese trozo; ábrela para escucharla entera'); } }
+}
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pvStop(true); });
+$('#results').addEventListener('keydown',e=>{ if(e.key==='Escape'&&PV.k!=null){ e.stopPropagation(); pvStop(); return; }
+  if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('res')){ e.preventDefault(); e.target.click(); } });
 $('#recent').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('res')){ e.preventDefault(); e.target.click(); } });
 let padT=0; addEventListener('resize',()=>{ clearTimeout(padT); padT=setTimeout(()=>{ padCells($('#recent')); padCells($('#results')); },120); });
 function addRecent(it){ const rc=getRecent().filter(x=>x.id!==it.id); rc.unshift(it); try{localStorage.setItem('acordes:recent',JSON.stringify(rc.slice(0,12)));}catch(e){} }

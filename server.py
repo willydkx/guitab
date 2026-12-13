@@ -111,8 +111,44 @@ def buscar_apple(q):
             "album": r.get("collectionName", ""),
             "cover": (r.get("artworkUrl100") or "").replace("100x100bb", "200x200bb"),
             "dur": round((r.get("trackTimeMillis") or 0) / 1000),
+            "preview": r.get("previewUrl") or "",
         })
     return out
+
+
+# ---------------------------------------------------------------- preview de un vídeo de YouTube
+# Solo se baja el trozo del principio del audio que hace falta para sonar 30 s desde un tercio de la canción
+# (unos 2 MB, en 1-2 s), no la canción entera. Se guardan las últimas en memoria por si se vuelven a pulsar.
+_previews = {}
+_previews_lock = threading.Lock()
+
+
+def preview_yt(vid):
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", vid or ""):
+        raise Fallo("Ese vídeo no es válido.")
+    with _previews_lock:
+        if vid in _previews:
+            return _previews[vid]
+    opts = {"quiet": True, "no_warnings": True, "skip_download": True, "format": "bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio"}
+    with yt_dlp.YoutubeDL(opts) as ydl:
+        info = ydl.extract_info(f"https://www.youtube.com/watch?v={vid}", download=False)
+    dur = float(info.get("duration") or 0)
+    inicio = min(max(dur * 0.3, 15), 75) if dur > 60 else 0
+    kbps = float(info.get("abr") or info.get("tbr") or 160)
+    hasta = int((inicio + 36) * kbps * 125) + 300_000
+    tam = info.get("filesize") or info.get("filesize_approx")
+    if tam:
+        hasta = min(hasta, int(tam) - 1)
+    cab = dict(info.get("http_headers") or {})
+    cab["Range"] = f"bytes=0-{min(hasta, 6_000_000)}"
+    with urllib.request.urlopen(urllib.request.Request(info["url"], headers=cab), timeout=20) as r:
+        datos = r.read()
+    res = (datos, "audio/mp4" if info.get("ext") == "m4a" else "audio/webm", inicio)
+    with _previews_lock:
+        if len(_previews) >= 12:
+            _previews.pop(next(iter(_previews)))
+        _previews[vid] = res
+    return res
 
 
 def buscar_yt(q, n=16):
@@ -501,6 +537,15 @@ class Handler(SimpleHTTPRequestHandler):
                         return self.json(200, {"items": []})
                     items = buscar_apple(texto) if q.get("src") != "yt" else buscar_yt(texto)
                     return self.json(200, {"items": items})
+                if p.path == "/api/preview":
+                    datos, tipo, inicio = preview_yt(q.get("id") or "")
+                    self.send_response(200)
+                    self.send_header("Content-Type", tipo)
+                    self.send_header("Content-Length", str(len(datos)))
+                    self.send_header("X-Start", f"{inicio:.1f}")
+                    self.end_headers()
+                    self.wfile.write(datos)
+                    return
                 if p.path == "/api/tab":
                     tab, versiones = buscar_partitura((q.get("name") or "")[:300])
                     return self.json(200, {"tab": tab, "versiones": versiones})
