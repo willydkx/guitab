@@ -226,6 +226,63 @@ class Api(private val dataDir: File) {
         tmp.renameTo(destino)
     }
 
+    // ------------------------------------------------------------ preview
+    /** Trozo de audio para escuchar 30 s sin abrir la canción. [inicio] = segundo donde empieza a sonar (-1: lo calcula la página). */
+    class Preview(val datos: ByteArray, val mime: String, val inicio: Double)
+
+    // las últimas 12 en memoria por si se vuelven a pulsar (como server.py)
+    private val previews = object : LinkedHashMap<String, Preview>(16, 0.75f, true) {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Preview>?) = size > 12
+    }
+    private val previewsEnCurso = HashMap<String, Any>()
+
+    fun preview(vid: String): Preview {
+        if (!Regex("[\\w-]{11}").matches(vid)) throw Fallo("Ese vídeo no es válido.")
+        // ya bajada (setlist o abierta antes): sale del archivo, sin preguntar a YouTube
+        enCache(vid)?.takeIf { it.length() < 25L * 1024 * 1024 }?.let {
+            return Preview(it.readBytes(), if (it.extension == "webm") "audio/webm" else "audio/mp4", -1.0)
+        }
+        synchronized(previews) { previews[vid]?.let { return it } }
+        val cerrojo = synchronized(previewsEnCurso) { previewsEnCurso.getOrPut(vid) { Any() } }
+        try {
+            synchronized(cerrojo) {
+                synchronized(previews) { previews[vid]?.let { return it } }
+                return previewBajar(vid).also { synchronized(previews) { previews[vid] = it } }
+            }
+        } finally {
+            synchronized(previewsEnCurso) { previewsEnCurso.remove(vid) }
+        }
+    }
+
+    /** Solo el principio del audio que hace falta para sonar 30 s desde un tercio de la canción (unos 2 MB). */
+    private fun previewBajar(vid: String): Preview {
+        val info = try {
+            StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$vid")
+        } catch (e: Exception) {
+            // YouTube a veces pide "confirmar que no eres un bot" en una petición suelta; la siguiente suele pasar
+            StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$vid")
+        }
+        val s = elegirAudio(info.audioStreams) ?: throw Fallo("YouTube no ha dejado escuchar ese vídeo.")
+        val dur = info.duration.toDouble()
+        val inicio = if (dur > 60) (dur * 0.3).coerceIn(15.0, 75.0) else 0.0
+        val kbps = (if (s.averageBitrate > 0) s.averageBitrate else 160).toDouble()
+        val hasta = min(((inicio + 36) * kbps * 125).toLong() + 300_000, 6_000_000L)
+        val c = abrir(s.content, UA, cabeceras = mapOf("Range" to "bytes=0-$hasta"))
+        try {
+            if (c.responseCode != 206 && c.responseCode != 200) throw Fallo("YouTube no ha dejado escuchar ese vídeo.")
+            val datos = c.inputStream.use { inp ->
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(64 * 1024)
+                while (out.size() <= hasta) { val n = inp.read(buf); if (n < 0) break; out.write(buf, 0, n) }
+                out.toByteArray()
+            }
+            val mime = if (s.format == MediaFormat.WEBMA || s.format == MediaFormat.WEBMA_OPUS) "audio/webm" else "audio/mp4"
+            return Preview(datos, mime, inicio)
+        } finally {
+            c.disconnect()
+        }
+    }
+
     private fun titulos(): JSONObject = try { JSONObject(titulosFile.readText()) } catch (_: Exception) { JSONObject() }
 
     private fun enCache(vid: String): File? =

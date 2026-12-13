@@ -75,4 +75,19 @@ class ApiRedTest {
         assertTrue(l.length() > 20)
         assertEquals(243.0, r.getDouble("dur"), 8.0)
     }
+
+    @Test fun preview() { red()
+        val id = api.buscarYt("stand by me ben e king").getJSONObject(0).getString("id")
+        val t = System.currentTimeMillis()
+        val p = api.preview(id)
+        val t2 = System.currentTimeMillis()
+        val otra = api.preview(id) // la segunda sale de memoria
+        println("preview: ${p.datos.size} bytes ${p.mime} desde ${p.inicio} s en ${t2 - t} ms; segunda en ${System.currentTimeMillis() - t2} ms")
+        assertTrue(p.datos.size > 400_000)
+        assertTrue(p.inicio >= 15)
+        assertTrue(otra === p)
+        // cabecera de un M4A o un WebM de verdad
+        val cab = String(p.datos.copyOfRange(4, 8))
+        assertTrue(cab == "ftyp" || p.datos[0] == 0x1A.toByte())
+    }
 }

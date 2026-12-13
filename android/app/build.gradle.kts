@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.willydkx.guitab"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.2.0"
+        versionCode = 3
+        versionName = "1.3.1"
     }
 
     buildTypes {
@@ -36,6 +36,8 @@ android {
 val copiarPagina by tasks.registering(Copy::class) {
     from(rootProject.file("../index.html"))
     into(layout.projectDirectory.dir("src/main/assets"))
+    // y el modelo de IA de acordes (se baja con tools/bajar_nn.py)
+    from(rootProject.file("../nn")) { into("nn") }
 }
 tasks.named("preBuild") { dependsOn(copiarPagina) }
 

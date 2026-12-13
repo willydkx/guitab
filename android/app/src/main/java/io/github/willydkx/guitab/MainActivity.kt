@@ -176,6 +176,12 @@ class MainActivity : Activity() {
             return when {
                 path == "/" || path == "/index.html" -> WebResourceResponse("text/html", "utf-8", assets.open("index.html"))
                 path.startsWith("/api/") -> responder(path, r)
+                // el modelo de IA de acordes (onnxruntime-web), como en el escritorio
+                path.startsWith("/nn/") && Regex("/nn/[\\w.-]+").matches(path) -> try {
+                    val f = path.removePrefix("/")
+                    val mime = when (f.substringAfterLast('.')) { "js", "mjs" -> "text/javascript"; "wasm" -> "application/wasm"; else -> "application/octet-stream" }
+                    WebResourceResponse(mime, null, 200, "OK", mapOf("Access-Control-Allow-Origin" to ORIGEN), assets.open(f))
+                } catch (_: IOException) { error(404, "No existe.") }
                 else -> error(404, "No existe.")
             }
         }
@@ -196,6 +202,12 @@ class MainActivity : Activity() {
                         else -> api.buscarApple(texto)
                     }
                     json(200, JSONObject().put("items", items))
+                }
+                "/api/preview" -> {
+                    val pv = api.preview(q["id"] ?: "")
+                    WebResourceResponse(pv.mime, null, 200, "OK", mapOf(
+                        "Content-Length" to pv.datos.size.toString(), "X-Start" to String.format(java.util.Locale.ROOT, "%.1f", pv.inicio),
+                    ), ByteArrayInputStream(pv.datos))
                 }
                 "/api/tab" -> json(200, partituras.buscar((q["name"] ?: "").take(300)))
                 "/api/tabtxt" -> json(200, partituras.texto(q["url"] ?: ""))
