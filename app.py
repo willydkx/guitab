@@ -40,7 +40,7 @@ def main():
     api = Api()
     api._ventana = webview.create_window(
         "guitab", url, width=1300, height=900, min_size=(860, 620), background_color="#141311",
-        fullscreen=True, js_api=api,
+        maximized=True, js_api=api,
     )
     webview.start(private_mode=False, storage_path=os.path.join(server.DATA_DIR, "ventana"))
 
