@@ -734,6 +734,16 @@ body[data-size=grande] #nxtName{font-size:48px}body[data-size=enorme] #nxtName{f
 .drawer.left{transform:translateX(calc(-100% - 200px))}.drawer.right{transform:translateX(calc(100% + 200px))}
 .drawer.open{transform:none}
 #scrim{transition:opacity .22s ease}
+
+/* ---------- entrada al abrir (13 dic 2026): el sello de la g, la palabra y la tablatura; el telón se recoge en la cabecera ----------
+   Una vez por arranque. Un clic o una tecla lo saltan. Sin él con Animaciones Pocas/Ninguna o movimiento reducido. */
+#intro{position:fixed;inset:0;z-index:1000;background:var(--ink,#151515);cursor:pointer;
+  animation:introSeguro 0s 4s forwards}            /* por si algo falla, nunca se queda tapando la app */
+@keyframes introSeguro{to{visibility:hidden}}
+#intro .logo{position:fixed;transform-origin:0 0;pointer-events:none}
+#intro .istr{position:fixed;left:0;top:0;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+#intro .istr i{display:block;height:2px;background:#5d5a53;transform-origin:left}
+header.pre .menu,header.pre .songmenu,header.pre #logo .lg{opacity:0}
 @media (prefers-reduced-motion:reduce){.drawer,.drawer.left,.drawer.right{transition:opacity .2s ease,visibility 0s linear .2s;transform:none;opacity:0}.drawer.open{opacity:1;transition:opacity .2s ease,visibility 0s}}
 .dpaper{border-radius:0;box-shadow:none;border:0;padding:26px 28px 22px}
 .drawer.left .dpaper{border-right:4px solid var(--ink)}.drawer.right .dpaper{border-left:4px solid var(--ink)}
@@ -832,6 +842,7 @@ body[data-motion=ninguna] .spinic{animation:none}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"></div>
 <header>
   <div class="logo" id="logo" title="guitab"><span class="lg" role="img" aria-label="guitab"><b aria-hidden="true">g</b><span aria-hidden="true">guitab</span></span></div>
   <nav class="menu" id="menu" aria-label="Menú principal">
@@ -2710,11 +2721,52 @@ function enterScreen(id){ const m=motionLevel(); if(m==='ninguna') return; let k
 const _show=show;
 show=function(id){ const prev=screenNow; _show(id); screenNow=id; $('#songMenuWrap').classList.toggle('hidden',id!=='app'); closeSongMenu(); if(id!=='app') cancelCount(); if(prev!==id) enterScreen(id); };
 
-/* el logo, al abrir: el cuadrado rojo entra y luego la palabra (una vez por arranque) */
-function logoArp(){ if(motionLevel()!=='todas') return; const g=$('#logo .lg b'), w=$('#logo .lg span'); if(!g||!w) return;
-  g.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],{duration:320,delay:160,easing:EASE,fill:'backwards'});
-  w.animate([{opacity:0,transform:'translateX(-6px)'},{opacity:1,transform:'translateX(0)'}],{duration:320,delay:240,easing:EASE,fill:'backwards'}); }
-logoArp(); enterScreen('home');
+/* el logo, al abrir sin la entrada grande (Animaciones: Pocas): el cuadrado y luego la palabra, suave */
+function logoArp(){ if(motionLevel()==='ninguna') return; const g=$('#logo .lg b'), w=$('#logo .lg span'); if(!g||!w) return;
+  g.animate([{opacity:0},{opacity:1}],{duration:240,delay:120,easing:EASE,fill:'backwards'});
+  w.animate([{opacity:0},{opacity:1}],{duration:240,delay:200,easing:EASE,fill:'backwards'}); }
+
+/* entrada al abrir la app: el sello de la g, la palabra que se imprime y las seis cuerdas;
+   luego el telón negro se recoge hasta ser la cabecera y el logo viaja a su sitio (FLIP) mientras entra el catálogo. */
+const EASE_IO='cubic-bezier(0.77,0,0.175,1)';
+async function intro(){
+  const ov=$('#intro'), hd=$('header');
+  if(!ov) return false;
+  if(motionLevel()!=='todas'){ ov.remove(); return false; }
+  hd.classList.add('pre');
+  await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,500))]);
+  const hl=$('#logo .lg'), r=hl.getBoundingClientRect(), hh=hd.getBoundingClientRect().height;
+  const W=innerWidth, H=innerHeight, S=Math.min(3.4,(W*.58)/r.width);
+  const big=document.createElement('div'); big.className='logo'; big.innerHTML=hl.outerHTML; ov.appendChild(big);
+  const str=document.createElement('div'); str.className='istr'; str.innerHTML='<i></i>'.repeat(6); ov.appendChild(str);
+  const bx=W/2-r.width*S/2, by=H/2-r.height*S/2-30;
+  const desde=`translate(${bx-r.left}px,${by-r.top}px) scale(${S})`;
+  big.style.left=r.left+'px'; big.style.top=r.top+'px'; big.style.transform=desde;
+  str.style.width=r.width*S+'px'; str.style.transform=`translate(${bx}px,${by+r.height*S+26}px)`;
+  const g=big.querySelector('b'), w=big.querySelector('span'), A=[];
+  const T=1000;                                      // cuándo empieza a recogerse el telón
+  // 1. el sello: baja de un poco más grande a su tamaño, como al apretar un tampón
+  A.push(g.animate([{opacity:0,transform:'scale(1.18)'},{opacity:1,transform:'scale(1)'}],{duration:300,delay:100,easing:EASE,fill:'backwards'}));
+  // 2. la palabra se imprime de izquierda a derecha
+  A.push(w.animate([{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0 -20% 0)'}],{duration:420,delay:300,easing:EASE,fill:'backwards'}));
+  // 3. las seis cuerdas se trazan, de la 1ª a la 6ª, como un rasgueo
+  [...str.children].forEach((l,k)=>A.push(l.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:460,delay:380+k*45,easing:EASE,fill:'backwards'})));
+  // 4. el telón se recoge en la cabecera y el logo viaja a su sitio
+  A.push(str.animate([{opacity:1},{opacity:0}],{duration:160,delay:T,easing:'ease',fill:'forwards'}));
+  A.push(big.animate([{transform:desde},{transform:'none'}],{duration:560,delay:T,easing:EASE_IO,fill:'forwards'}));
+  A.push(ov.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:`inset(0 0 ${H-hh}px 0)`}],{duration:560,delay:T,easing:EASE_IO,fill:'forwards'}));
+  let entro=false; const entrar=()=>{ if(!entro){ entro=true; enterScreen('home'); } };
+  const tEnt=setTimeout(entrar,T+180);
+  const saltar=()=>{ clearTimeout(tEnt); A.forEach(a=>{ try{ a.finish(); }catch(_){} }); };
+  ov.addEventListener('pointerdown',saltar,{once:true}); addEventListener('keydown',saltar,{once:true,capture:true});
+  try{ await A[A.length-1].finished; }catch(_){}
+  removeEventListener('keydown',saltar,{capture:true}); clearTimeout(tEnt); entrar();
+  ov.remove(); hd.classList.remove('pre');
+  [...hd.querySelectorAll('.menu > *, .songmenu')].filter(e=>e.offsetParent).forEach((e,k)=>
+    e.animate([{opacity:0,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],{duration:220,delay:k*40,easing:EASE,fill:'backwards'}));
+  return true;
+}
+intro().then(hecho=>{ if(!hecho){ logoArp(); enterScreen('home'); } });
 
 /* resultados de búsqueda: entran escalonados, como una lista que se escribe */
 new MutationObserver(ms=>{ if(ms.every(m=>[...m.addedNodes,...m.removedNodes].every(n=>n.classList&&n.classList.contains('pad')))) return; padCells($('#results')); $$('#results .res').forEach(r=>{ r.tabIndex=0; r.setAttribute('role','button'); }); if(motionLevel()!=='todas') return; [...$('#results').querySelectorAll('.res')].slice(0,16).forEach((r,i)=>r.animate([{opacity:0},{opacity:1}],{duration:180,delay:i*28,easing:'linear',fill:'backwards'})); }).observe($('#results'),{childList:true});
