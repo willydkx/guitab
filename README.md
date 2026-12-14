@@ -12,6 +12,7 @@ Busca una canción (o pega un enlace de YouTube o Spotify, o arrastra un MP3) y 
 - Te deja cambiar el tono, poner cejilla (y te sugiere dónde), elegir entre C D E y Do Re Mi, bajar la velocidad, poner un metrónomo y corregir a mano cualquier acorde con el clic derecho.
 - Busca mientras escribes y te deja escuchar 30 segundos de cada resultado antes de abrirlo.
 - Guarda tus canciones favoritas (el corazón junto al título, o la tecla F) y las tiene siempre a mano en la portada.
+- Trae un afinador: escucha la guitarra por el micrófono, te dice la nota y cuántos cents le faltan o le sobran, y marca las cuerdas que ya están afinadas.
 
 ## Descargar
 
@@ -21,7 +22,7 @@ Windows puede avisar de que el programa no es conocido, porque no está firmado:
 
 ### Android
 
-La última versión para Android es la 1.3.2, la misma que la de Windows: `guitab-android.apk` está en [su release](../../releases/tag/v1.3.2). Ábrelo en el móvil y acepta instalar apps de fuera de Google Play. Hace lo mismo que el programa de Windows, y además puedes compartir una canción desde YouTube, YouTube Music o Spotify con «Compartir > guitab», o abrir con guitab un audio que tengas en el móvil. No está en Google Play porque baja el audio de YouTube.
+La última versión para Android es la 1.3.3, la misma que la de Windows: `guitab-android.apk` está en [su release](../../releases/tag/v1.3.3). Ábrelo en el móvil y acepta instalar apps de fuera de Google Play. Hace lo mismo que el programa de Windows, y además puedes compartir una canción desde YouTube, YouTube Music o Spotify con «Compartir > guitab», o abrir con guitab un audio que tengas en el móvil. No está en Google Play porque baja el audio de YouTube.
 
 ## Ejecutarlo desde el código
 

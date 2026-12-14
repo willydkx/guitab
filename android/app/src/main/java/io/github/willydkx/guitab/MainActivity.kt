@@ -3,7 +3,9 @@ package io.github.willydkx.guitab
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.Manifest
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -14,6 +16,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -39,6 +42,7 @@ class MainActivity : Activity() {
     private lateinit var partituras: Partituras
     private val token = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     private var elegirArchivo: ValueCallback<Array<Uri>>? = null
+    private var pedirMicro: PermissionRequest? = null
     private var paginaLista = false
     private var pendiente: String? = null // JS que hay que ejecutar cuando la página termine de cargar
 
@@ -66,6 +70,17 @@ class MainActivity : Activity() {
             overScrollMode = View.OVER_SCROLL_NEVER
             webViewClient = Cliente()
             webChromeClient = object : WebChromeClient() {
+                // el afinador pide el micrófono: solo a nuestra página, y con el permiso de Android pedido la primera vez
+                override fun onPermissionRequest(r: PermissionRequest) {
+                    if (r.origin.host != HOST || PermissionRequest.RESOURCE_AUDIO_CAPTURE !in r.resources) { r.deny(); return }
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        r.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)); return
+                    }
+                    pedirMicro?.deny()
+                    pedirMicro = r
+                    requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PEDIR_MICRO)
+                }
+                override fun onPermissionRequestCanceled(r: PermissionRequest) { if (pedirMicro === r) pedirMicro = null }
                 override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                     elegirArchivo?.onReceiveValue(null)
                     elegirArchivo = cb
@@ -145,6 +160,13 @@ class MainActivity : Activity() {
     }
 
     @Deprecated("Activity sin androidx")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        if (requestCode == PEDIR_MICRO) {
+            val r = pedirMicro; pedirMicro = null
+            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) r?.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else r?.deny()
+        } else super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == PEDIR_ARCHIVO) {
             val uri = if (resultCode == RESULT_OK) data?.data else null
@@ -275,6 +297,7 @@ class MainActivity : Activity() {
         const val ORIGEN = "https://$HOST"
         const val FONDO = "#141311"
         const val PEDIR_ARCHIVO = 7
+        const val PEDIR_MICRO = 8
         private var iniciado = false
     }
 }

@@ -533,6 +533,49 @@ body.android .onlykeys,body.android #keysSheet{display:none!important}
   .dd{position:fixed;left:10px;right:10px;top:auto;bottom:14px;min-width:0;transform-origin:bottom center}
   .dd [role^=menuitem]{padding:12px 10px}
 }
+
+/* ---------- afinador (14 dic 2026): la nota en grande, una regla de cents con aguja y las seis cuerdas en celdas ----------
+   Afinada = la nota se imprime en el cuadrado rojo, como la g del logo. Se lee a un metro, con la guitarra en las manos. */
+#tunerDrawer{width:min(480px,100vw)}
+.tunpaper{display:flex;flex-direction:column}
+.tun{flex:1;display:flex;flex-direction:column;align-items:stretch;min-height:0;overflow:auto;padding-bottom:6px;font-family:var(--nar,"Archivo Narrow",sans-serif)}
+.tnote{align-self:center;display:flex;align-items:flex-start;justify-content:center;min-width:184px;height:184px;margin:6px 0 10px;padding:0 18px;border:3px solid var(--ink);color:var(--ink);background:var(--paper);transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.tnote b{font:128px/180px var(--cat);letter-spacing:-.04em}
+.tnote sub{font:22px/1 var(--cat);margin:auto 0 26px 4px;vertical-align:baseline}
+.tun[data-st=ok] .tnote{background:var(--spot,#d22a16);border-color:var(--spot,#d22a16);color:#fff}
+.tun[data-st=wait] .tnote,.tun[data-st=off] .tnote{color:#15151538;border-color:#15151538}
+.tread{text-align:center;font:30px/1.1 var(--cat);margin:0 0 14px;min-height:33px;text-transform:none}
+.tun[data-st=wait] .tread,.tun[data-st=off] .tread{font:600 20px/33px var(--nar,"Archivo Narrow",sans-serif);color:var(--ink2)}
+.tgauge{position:relative;height:74px;margin:0 6px}
+.tscale{position:absolute;left:0;right:0;top:0;height:46px;border-bottom:3px solid var(--ink);
+  background:linear-gradient(90deg,transparent calc(50% - 3%),#1515151f calc(50% - 3%),#1515151f calc(50% + 3%),transparent calc(50% + 3%)),
+    repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 10%) bottom/100% 18px no-repeat,
+    repeating-linear-gradient(90deg,var(--ink2) 0 1px,transparent 1px 2%) bottom/100% 9px no-repeat}
+.tscale::after{content:"";position:absolute;right:-1.5px;bottom:0;width:1.5px;height:18px;background:var(--ink)}
+.tscale span{position:absolute;top:52px;font:13px/1 var(--cat);color:var(--ink2);translate:-50% 0}
+.tscale span:nth-child(1){left:0;translate:0 0}.tscale span:nth-child(2){left:50%;color:var(--ink)}.tscale span:nth-child(3){left:auto;right:0;translate:0 0}
+#tNeedle{position:absolute;left:50%;top:-6px;width:5px;margin-left:-2.5px;height:58px;background:var(--ink);will-change:transform;transition:opacity .15s ease,background-color .15s ease}
+.tun[data-st=ok] #tNeedle{background:var(--spot,#d22a16)}
+.tun[data-st=wait] #tNeedle,.tun[data-st=off] #tNeedle{opacity:.18}
+.thz{text-align:center;color:var(--ink2);font-size:14px;margin:4px 0 16px;font-variant-numeric:tabular-nums}
+.tstrs{display:grid;grid-template-columns:repeat(6,1fr);border-left:1.5px solid var(--ink);border-top:1.5px solid var(--ink)}
+.tstrs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 8px;min-height:64px;border:0;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);background:none;color:var(--ink);font-weight:400;transition:background-color .12s ease,color .12s ease}
+.tstrs b{font:22px/1 var(--cat)}
+.tstrs small{font:600 12px/1 var(--nar,"Archivo Narrow",sans-serif);color:var(--ink2)}
+.tstrs .tick{position:absolute;top:4px;right:4px;width:13px;height:13px;fill:none;stroke:var(--spot,#d22a16);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .2s ease}
+.tstrs button.done .tick{opacity:1}
+.tstrs button.cur{background:var(--ink);color:var(--paper)}.tstrs button.cur small{color:#cfcabd}
+.tstrs button.lock{box-shadow:inset 0 0 0 3px var(--spot,#d22a16)}
+@media (hover:hover) and (pointer:fine){.tstrs button:not(.cur):hover{background:#1515150d}}
+.tmode{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:12px;color:var(--ink2);font-size:14px}
+.tmode button{border:1.5px solid var(--ink);padding:6px 12px;font:700 14px var(--nar,"Archivo Narrow",sans-serif);background:none;color:var(--ink)}
+.tmode button.on{background:var(--ink);color:var(--paper)}
+.terr{margin-top:14px;border:2px solid var(--spot,#d22a16);padding:12px 14px}
+.terr p{margin:0 0 10px;font-size:15px;line-height:1.35;max-width:46ch}
+.terr button{border:2px solid var(--ink);padding:7px 14px;font:700 14px var(--nar,"Archivo Narrow",sans-serif)}
+.tun:focus-visible,.tstrs button:focus-visible,.tmode button:focus-visible,.terr button:focus-visible{outline:3px solid var(--biro,#1d4ed8);outline-offset:-3px}
+@media (max-width:640px){.tnote{height:150px;min-width:150px}.tnote b{font-size:104px;line-height:148px}.tread{font-size:26px}.tstrs button{min-height:58px}}
+@media (max-height:640px){.tnote{height:120px;min-width:120px;margin:0 0 6px}.tnote b{font-size:84px;line-height:118px}.tnote sub{margin-bottom:16px}}
 /* ---------- portada: catálogo de feria en papel de periódico (13 dic 2026) ----------
    Cada canción es una celda con su código, en una cuadrícula apretada; las guardadas tienen su propia sección, la G.
    Tinta negra sobre papel de periódico; el rojo solo en la letra de sección y en "la última"; el azul solo para la letra de las guardadas y los focos. */
@@ -841,6 +884,7 @@ body[data-motion=ninguna] .spinic{animation:none}
   <nav class="menu" id="menu" aria-label="Menú principal">
     <button data-m="setlist" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg><span>Setlist</span></button>
     <button data-m="favs" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 8 3.6 4.5 7.1 4.5c2.1 0 3.6 1.2 4.9 3 1.3-1.8 2.8-3 4.9-3 3.5 0 5.4 3.5 4.3 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg><span>Guardadas</span></button>
+    <button data-m="tuner" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v7a4 4 0 0 0 8 0V3M12 14v7M9.5 21h5"/></svg><span>Afinador</span></button>
     <button data-m="config" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span>Configuración</span></button>
     <button data-m="keys" aria-haspopup="dialog" class="onlykeys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></svg><span>Atajos</span></button>
   </nav>
@@ -959,6 +1003,20 @@ body[data-motion=ninguna] .spinic{animation:none}
     <div id="dFavs" class="dlist"></div>
   </div>
 </aside>
+<aside id="tunerDrawer" class="drawer right" role="dialog" aria-modal="true" aria-labelledby="dTunT" inert>
+  <div class="dpaper sheet-paper tunpaper">
+    <div class="dhead"><h2 id="dTunT">Afinador</h2><button class="dclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="tun" id="tun" data-st="wait">
+      <div class="tnote" aria-hidden="true"><b id="tNote">Mi</b><sub id="tOct"></sub></div>
+      <p class="tread" id="tRead" role="status" aria-live="polite">Toca una cuerda al aire</p>
+      <div class="tgauge" aria-hidden="true"><div class="tscale"><span>−50</span><span>0</span><span>+50</span></div><i id="tNeedle"></i></div>
+      <p class="thz" id="tHz">&nbsp;</p>
+      <div class="tstrs" id="tStrs" role="group" aria-label="Cuerda que afinas"><button data-s="6" data-m="40"><b></b><small>6ª</small><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button><button data-s="5" data-m="45"><b></b><small>5ª</small><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button><button data-s="4" data-m="50"><b></b><small>4ª</small><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button><button data-s="3" data-m="55"><b></b><small>3ª</small><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button><button data-s="2" data-m="59"><b></b><small>2ª</small><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button><button data-s="1" data-m="64"><b></b><small>1ª</small><svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg></button></div>
+      <div class="tmode" id="tMode"><button data-v="auto" class="on">Detectar la cuerda</button><span>o toca una de arriba para fijarla</span></div>
+      <div class="terr" id="tErr" hidden><p id="tErrTx"></p><button id="tRetry">Volver a intentarlo</button></div>
+    </div>
+  </div>
+</aside>
 <aside id="configDrawer" class="drawer right" role="dialog" aria-modal="true" aria-labelledby="dCfgT" inert>
   <div class="dpaper sheet-paper">
     <div class="dhead"><h2 id="dCfgT">Configuración</h2><button class="dclose" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1002,6 +1060,7 @@ body[data-motion=ninguna] .spinic{animation:none}
     <dt><kbd>S</kbd></dt><dd>Abrir el setlist</dd>
     <dt><kbd>G</kbd></dt><dd>Abrir tus guardadas</dd>
     <dt><kbd>F</kbd></dt><dd>Guardar la canción o quitarla</dd>
+    <dt><kbd>A</kbd></dt><dd>Abrir el afinador</dd>
     <dt><kbd>,</kbd></dt><dd>Abrir la configuración</dd>
     <dt><kbd>?</kbd></dt><dd>Ver estos atajos</dd>
     <dt><kbd>F11</kbd></dt><dd>Pantalla completa o ventana</dd>
@@ -2560,6 +2619,7 @@ function openDrawer(name,viaKey){
   if(name==='setlist') renderDrawerRecent(!viaKey);
   if(name==='config') renderData();
   if(name==='favs') renderFavs(!viaKey);
+  if(name==='tuner') tunerStart();
   el.classList.toggle('instant',!!viaKey);
   if(name==='keys') el.hidden=false; else { el.inert=false; el.classList.add('open'); }
   $('#scrim').classList.add('on'); openD=name;
@@ -2567,7 +2627,7 @@ function openDrawer(name,viaKey){
   el.querySelector('.dclose').focus({preventScroll:true});
 }
 function closeDrawer(viaKey,keepScrim){
-  if(!openD) return; const el=dEl(openD); openD=null;
+  if(!openD) return; const el=dEl(openD); if(openD==='tuner') tunerStop(); openD=null;
   el.classList.toggle('instant',!!viaKey);
   if(el.id==='keysSheet') el.hidden=true; else { el.classList.remove('open'); el.inert=true; }
   if(!keepScrim) $('#scrim').classList.remove('on');
@@ -2703,6 +2763,72 @@ $('#drop').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.p
 if(ANDROID) $('.favsec .empty').textContent=KEYHINT($('.favsec .empty').textContent);
 renderHomeFavs(); renderRecent(); document.body.classList.toggle('onhome',!$('#home').classList.contains('hidden'));
 
+
+/* ---------- afinador: micrófono + YIN en la página, sin nada de fuera ----------
+   Detecta la nota más cercana (o la cuerda fijada) y los cents de diferencia. La aguja se suaviza en JS
+   (sigue al sonido cada fotograma; una transición CSS iría siempre detrás). */
+const TUN={st:null,ctx:null,an:null,buf:null,raf:0,hist:[],shown:0,lastHit:0,lock:0,okSince:0,okStr:0,done:new Set(),frame:0,w:0};
+const T_STR=[[6,40],[5,45],[4,50],[3,55],[2,59],[1,64]];
+const T_EN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], T_LA=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const tName=m=>(S.latin?T_LA:T_EN)[((m%12)+12)%12];
+const mHz=m=>440*Math.pow(2,(m-69)/12);
+function tPaintStrings(){ $$('#tStrs button').forEach(b=>{ const m=+b.dataset.m; b.querySelector('b').textContent=tName(m);
+  b.classList.toggle('lock',TUN.lock===m); b.classList.toggle('done',TUN.done.has(m));
+  b.setAttribute('aria-pressed',TUN.lock===m?'true':'false'); b.setAttribute('aria-label',`${b.dataset.s}ª cuerda, ${tName(m)}${TUN.done.has(m)?', afinada':''}`); });
+  $('#tMode button').classList.toggle('on',!TUN.lock); }
+function tSet(st){ $('#tun').dataset.st=st; }
+async function tunerStart(){
+  if(!audio.paused) audio.pause();
+  tPaintStrings(); $('#tErr').hidden=true; tSet('wait'); $('#tRead').textContent='Toca una cuerda al aire'; $('#tHz').innerHTML='&nbsp;'; $('#tNote').textContent=tName(TUN.lock||64); $('#tOct').textContent='';
+  if(TUN.st) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ tErr('Este aparato no deja usar el micrófono desde guitab.'); return; }
+  try{
+    TUN.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    if(openD!=='tuner'){ tunerStop(); return; }
+    TUN.ctx=new (window.AudioContext||window.webkitAudioContext)(); if(TUN.ctx.state==='suspended') await TUN.ctx.resume();
+    const src=TUN.ctx.createMediaStreamSource(TUN.st); TUN.an=TUN.ctx.createAnalyser(); TUN.an.fftSize=4096; src.connect(TUN.an);
+    TUN.buf=new Float32Array(TUN.an.fftSize); TUN.hist=[]; TUN.w=$('.tgauge').clientWidth; tLoop();
+  }catch(e){ tunerStop(); tErr(e&&e.name==='NotAllowedError'
+      ?(ANDROID?'guitab no tiene permiso para usar el micrófono. Pulsa «Volver a intentarlo» y dale permiso; si no sale la pregunta, ve a Ajustes del móvil, Apps, guitab, Permisos.':'guitab no tiene permiso para usar el micrófono. Dale permiso y pulsa «Volver a intentarlo».')
+      :'No encuentro ningún micrófono. Conecta uno y pulsa «Volver a intentarlo».'); }
+}
+function tunerStop(){ cancelAnimationFrame(TUN.raf); TUN.raf=0;
+  if(TUN.st){ TUN.st.getTracks().forEach(t=>t.stop()); TUN.st=null; }
+  if(TUN.ctx){ TUN.ctx.close().catch(()=>{}); TUN.ctx=null; } TUN.an=null; }
+function tErr(msg){ tSet('off'); $('#tRead').textContent='Sin micrófono'; $('#tErrTx').textContent=msg; $('#tErr').hidden=false; }
+// YIN (de Cheveigné y Kawahara, 2002): frecuencia fundamental de una ventana, o 0 si no hay nota clara
+function yin(b,sr){ const W=2048, tMin=Math.floor(sr/1100), tMax=Math.min(Math.ceil(sr/68),b.length-W-1);
+  let rms=0; for(let i=0;i<W;i++) rms+=b[i]*b[i]; if(Math.sqrt(rms/W)<0.008) return 0;
+  const d=new Float32Array(tMax+1); for(let t=1;t<=tMax;t++){ let s=0; for(let i=0;i<W;i++){ const x=b[i]-b[i+t]; s+=x*x; } d[t]=s; }
+  let run=0; for(let t=1;t<=tMax;t++){ run+=d[t]; d[t]=run?d[t]*t/run:1; }
+  let t=tMin; for(;t<tMax;t++) if(d[t]<0.12){ while(t+1<tMax&&d[t+1]<d[t]) t++; break; }
+  if(t>=tMax) return 0;
+  const a=d[t-1],c=d[t+1],den=a+c-2*d[t], sh=den?(a-c)/(2*den):0; return sr/(t+sh); }
+function tLoop(){ TUN.raf=requestAnimationFrame(tLoop); if(!TUN.an) return; const now=performance.now();
+  if(++TUN.frame%2===0){ TUN.an.getFloatTimeDomainData(TUN.buf); const f=yin(TUN.buf,TUN.ctx.sampleRate);
+    if(f){ TUN.hist.push(f); if(TUN.hist.length>5) TUN.hist.shift(); TUN.lastHit=now;
+      const fm=[...TUN.hist].sort((x,y)=>x-y)[TUN.hist.length>>1], midi=69+12*Math.log2(fm/440);
+      const tgt=TUN.lock||(TUN.hist.length>=3?Math.round(midi):0); if(tgt) tShow(fm,midi,tgt,now); }
+    else if(now-TUN.lastHit>700&&$('#tun').dataset.st!=='wait'){ TUN.hist=[]; TUN.okSince=0; tSet('wait'); $('#tRead').textContent='Toca una cuerda al aire'; $$('#tStrs button').forEach(b=>b.classList.remove('cur')); } }
+  // la aguja: suavizado exponencial hacia el último valor
+  const k=motionLevel()==='ninguna'?1:0.28; TUN.shown+=(TUN.target||0)*k-TUN.shown*k;
+  if(TUN.w) $('#tNeedle').style.transform=`translateX(${(Math.max(-50,Math.min(50,TUN.shown))/50*(TUN.w/2-3)).toFixed(1)}px)`; }
+function tShow(f,midi,tgt,now){ const c=1200*Math.log2(f/mHz(tgt)), st=$('#tun').dataset.st, ok=st==='ok'?Math.abs(c)<=6:Math.abs(c)<=3;
+  TUN.target=c; tSet(ok?'ok':c<0?'low':'high');
+  $('#tNote').textContent=tName(tgt); $('#tOct').textContent=Math.floor(tgt/12)-1;
+  const n=Math.round(Math.abs(c)), big=Math.abs(c)>50;
+  $('#tRead').textContent=ok?'Afinada':(c<0?(big?'Muy baja, sube':'Baja, sube'):(big?'Muy alta, baja':'Alta, baja'))+(big?'':` ${n} cents`);
+  $('#tHz').textContent=`Suena a ${f.toFixed(1).replace('.',',')} Hz; tiene que dar ${mHz(tgt).toFixed(1).replace('.',',')} Hz`;
+  const str=T_STR.find(x=>x[1]===tgt);
+  $$('#tStrs button').forEach(b=>b.classList.toggle('cur',+b.dataset.m===tgt));
+  if(ok&&str){ if(TUN.okStr!==tgt){ TUN.okStr=tgt; TUN.okSince=now; } else if(now-TUN.okSince>600&&!TUN.done.has(tgt)){ TUN.done.add(tgt); tPaintStrings(); } }
+  else TUN.okStr=0; }
+$('#tStrs').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const m=+b.dataset.m; TUN.lock=TUN.lock===m?0:m; TUN.hist=[]; tPaintStrings(); $('#tNote').textContent=tName(TUN.lock||64); };
+$('#tMode button').onclick=()=>{ TUN.lock=0; TUN.hist=[]; tPaintStrings(); };
+$('#tRetry').onclick=()=>{ $('#tErr').hidden=true; tunerStart(); };
+addEventListener('resize',()=>{ if(TUN.an) TUN.w=$('.tgauge').clientWidth; });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) tunerStop(); else if(openD==='tuner') tunerStart(); });
+
 /* teclado: atajos generales, Esc cierra lo de encima, y el foco no se sale de un cajón abierto */
 document.addEventListener('keydown',e=>{
   const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range';
@@ -2715,6 +2841,7 @@ document.addEventListener('keydown',e=>{
   if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key==='?'&&!ANDROID){ e.preventDefault(); openD==='keys'?closeDrawer(true):openDrawer('keys',true); }
   else if(e.key===','){ e.preventDefault(); openD==='config'?closeDrawer(true):openDrawer('config',true); }
+  else if(e.code==='KeyA'&&!openD){ e.preventDefault(); openDrawer('tuner',true); }
   else if(e.code==='KeyS'&&!openD){ e.preventDefault(); openDrawer('setlist',true); }
   else if(e.code==='KeyG'&&!openD){ e.preventDefault(); openDrawer('favs',true); }
   else if(e.code==='KeyF'&&!openD&&curSong&&!$('#app').classList.contains('hidden')){ e.preventDefault(); toggleFav(true); }
