@@ -517,6 +517,7 @@ body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion
   .dd,.keys{transition:opacity .15s ease}.dd[hidden],.keys[hidden]{transform:none;scale:1}
   button:active{transform:none}
 }
+body.android .onlykeys,body.android #keysSheet{display:none!important}
 @media (max-width:980px){.menu span,.songmenu>button span{display:none}.menu button,.songmenu>button{padding:8px 10px}}
 @media (max-width:640px){
   header{gap:6px}.menu{margin-left:2px;gap:0}.menu .onlykeys{display:none}
@@ -2257,8 +2258,12 @@ document.addEventListener('drop',e=>{ const f=e.dataTransfer&&e.dataTransfer.fil
 
 /* ---------- móvil: textos para el dedo y lo que pide la app de Android ---------- */
 const ANDROID=new URLSearchParams(location.search).get('app')==='android', TOUCH=matchMedia('(pointer:coarse)').matches;
+/* en la app del móvil no hay teclado: fuera el botón y la hoja de atajos, y las pistas de teclas */
+if(ANDROID){ document.body.classList.add('android'); document.querySelectorAll('[title*="(tecla"]').forEach(b=>b.title=b.title.replace(/\s*\(tecla [^)]*\)/,'')); }
+const KEYHINT=t=>ANDROID?t.replace(/\s*\(o la tecla \w\)/,''):t;
 if(TOUCH){
   $('#sheetcol .colhead .hint').textContent='Toca un compás para saltar ahí; mantén pulsado para corregir el acorde.';
+  $('.cside .cnote').textContent=ANDROID?'Una canción que ya tengas en el móvil.':'Una canción que ya tengas en este aparato.';
   $('#drop div').innerHTML=ANDROID?'<b>¿La tienes en el móvil?</b><br>Toca aquí para elegirla (MP3, M4A, WAV…)':'<b>¿La tienes en este aparato?</b><br>Toca aquí para elegirla (MP3, M4A, WAV…)';
 }
 // "Compartir con guitab" desde YouTube o Spotify
@@ -2669,7 +2674,7 @@ function toggleFav(viaKey){ if(!curSong) return; const f=getFavs(), on=f.some(x=
 $('#favBtn').onclick=()=>toggleFav();
 function renderFavs(anim){ const f=getFavs(), box=$('#dFavs'), e=$('#dFavEmpty');
   e.classList.toggle('hidden',f.length>0);
-  e.textContent=hasServer?'Aún no tienes ninguna. Dentro de una canción, pulsa el corazón que hay junto al título (o la tecla F) y se queda aquí para siempre.':'Tus guardadas necesitan el programa guitab abierto.';
+  e.textContent=hasServer?KEYHINT('Aún no tienes ninguna. Dentro de una canción, pulsa el corazón que hay junto al título (o la tecla F) y se queda aquí para siempre.'):'Tus guardadas necesitan el programa guitab abierto.';
   const playing=curSong&&!$('#app').classList.contains('hidden')?curSong.id:null;
   box.innerHTML=f.map((it,i)=>card({k:i,x:1,yt:!it.square,img:it.cover,t1:it.name,t2:it.id===playing?'Sonando ahora':'Tocarla'})).join('');
   box.querySelectorAll('.res').forEach((r,i)=>{ if(f[i].id===playing) r.classList.add('now'); const x=r.querySelector('.x'); if(x){ x.title='Quitar de tus guardadas'; x.setAttribute('aria-label','Quitar de tus guardadas'); } });
@@ -2695,6 +2700,7 @@ $('#homeFavs').onclick=e=>{ const pb=e.target.closest('.pvb'); if(pb){ const c=p
   if(x){ f.splice(+x.dataset.x,1); setFavs(f); toast('Quitada de tus guardadas'); return; }
   const c=e.target.closest('.res'); if(!c||!hasServer) return; const it=f[+c.dataset.k]; if(it) analyzeRemote({id:it.id},it.name,it.cover,it.square); };
 $('#drop').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('#file').click(); } });
+if(ANDROID) $('.favsec .empty').textContent=KEYHINT($('.favsec .empty').textContent);
 renderHomeFavs(); renderRecent(); document.body.classList.toggle('onhome',!$('#home').classList.contains('hidden'));
 
 /* teclado: atajos generales, Esc cierra lo de encima, y el foco no se sale de un cajón abierto */
@@ -2707,7 +2713,7 @@ document.addEventListener('keydown',e=>{
     if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyT','KeyM','KeyF'].includes(e.code)){ e.stopImmediatePropagation(); return; } }
   if(e.key==='F11'){ e.preventDefault(); pantallaCompleta(); return; }
   if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
-  if(e.key==='?'){ e.preventDefault(); openD==='keys'?closeDrawer(true):openDrawer('keys',true); }
+  if(e.key==='?'&&!ANDROID){ e.preventDefault(); openD==='keys'?closeDrawer(true):openDrawer('keys',true); }
   else if(e.key===','){ e.preventDefault(); openD==='config'?closeDrawer(true):openDrawer('config',true); }
   else if(e.code==='KeyS'&&!openD){ e.preventDefault(); openDrawer('setlist',true); }
   else if(e.code==='KeyG'&&!openD){ e.preventDefault(); openDrawer('favs',true); }
