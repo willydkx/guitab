@@ -533,8 +533,8 @@ body[data-motion=ninguna] *,body[data-motion=ninguna] *::before,body[data-motion
   .dd [role^=menuitem]{padding:12px 10px}
 }
 /* ---------- portada: catálogo de feria en papel de periódico (13 dic 2026) ----------
-   Cada canción es una celda con su código, en una cuadrícula apretada; las guardadas, rodeadas a boli azul.
-   Tinta negra sobre papel de periódico; el rojo solo en la letra de sección y en "la última"; el azul solo para las guardadas. */
+   Cada canción es una celda con su código, en una cuadrícula apretada; las guardadas tienen su propia sección, la G.
+   Tinta negra sobre papel de periódico; el rojo solo en la letra de sección y en "la última"; el azul solo para la letra de las guardadas y los focos. */
 :root{--news:#e4e1d8;--news2:#d9d5ca;--nink:#151515;--nink2:#4a4842;--biro:#1d4ed8;--spot:#d22a16;--cat:"Archivo Black","Arial Black",sans-serif;--nar:"Archivo Narrow","Segoe UI",sans-serif}
 body.onhome{background:var(--news)}
 #home{max-width:none;margin:0;padding:0;min-height:calc(100vh - 64px);background:var(--news) radial-gradient(#00000012 .8px,transparent 1px) 0 0/4px 4px;color:var(--nink);font-family:var(--nar)}
@@ -580,35 +580,27 @@ body.onhome{background:var(--news)}
 #home #recent{counter-reset:s}#home #recent .res{counter-increment:s}#home #recent .res::before{content:"S-" counter(s,decimal-leading-zero)}
 #home #results{counter-reset:r}#home #results .res{counter-increment:r}#home #results .res::before{content:"R-" counter(r,decimal-leading-zero)}
 #home .cells .res.last .tag{position:absolute;left:7px;top:7px;background:var(--spot);color:#fff;font:12px/1 var(--cat);padding:4px 6px 3px;text-transform:uppercase;letter-spacing:.02em}
-#home .cells .biro{position:absolute;inset:-5px -6px -4px -5px;width:calc(100% + 11px);height:calc(100% + 9px);pointer-events:none;overflow:visible;transform:rotate(-2.5deg)}
-#home .cells .biro path{fill:none;stroke:var(--biro);stroke-width:2.6;stroke-linecap:round;vector-effect:non-scaling-stroke}
 #home .cells .pad{border-right:1.5px solid var(--nink);border-bottom:1.5px solid var(--nink);background:repeating-linear-gradient(45deg,transparent 0 7px,#15151514 7px 8px)}
 #home .cells .spin{grid-column:1/-1;border-right:1.5px solid var(--nink);border-bottom:1.5px solid var(--nink);padding:18px 14px;color:var(--nink2);font-size:15px}
 #home .setlist{padding:0;transform:none;min-height:0;margin:0;background:none;box-shadow:none}
 #home .setlist .empty{display:none;color:var(--nink2);font-size:15px;max-width:52ch;margin:10px 0 0}
-#home #recentWrap.hidden + .empty{display:block}
+#home #recentWrap.hidden + .empty,#home #favWrap.hidden + .empty{display:block}
+#home .favsec{margin-top:26px}
+#home .favsec .csec b{background:var(--biro)}
+#home #homeFavs{counter-reset:g}#home #homeFavs .res{counter-increment:g}#home #homeFavs .res::before{content:"G-" counter(g,decimal-leading-zero)}
 /* columna negra: guardadas y abrir un archivo */
 #home .cside{background:var(--nink);color:var(--news);padding:22px 24px 28px;display:flex;flex-direction:column}
 #home .cside h2{font:30px/1 var(--cat);text-transform:uppercase;letter-spacing:-.01em;margin:0}
-#home .cnote{color:#b5b1a6;font-size:14.5px;margin:8px 0 14px}
-#homeFavs .frow{display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff2a;padding:9px 0;min-width:0}
-#homeFavs .frow:last-child{border-bottom:1px solid #ffffff2a}
-#homeFavs .fgo{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;background:none;border:0;padding:2px 0;color:var(--news);text-align:left;cursor:pointer}
-#homeFavs .fgo em{font:13px var(--cat);font-style:normal;color:#8fb0ff;flex:none;width:40px}
-#homeFavs .fgo b{font:700 17px/1.15 var(--nar);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#homeFavs .fgo small{font:500 13px var(--nar);color:#b5b1a6;white-space:nowrap}
-#homeFavs .fx{width:28px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;color:#8a867c;flex:none}
-#homeFavs .fx svg{width:14px;height:14px}
-@media (hover:hover) and (pointer:fine){#homeFavs .fgo:hover b{text-decoration:underline;text-underline-offset:3px}#homeFavs .fx:hover{color:var(--news)}}
-#homeFavs .fgo:focus-visible,#homeFavs .fx:focus-visible,#home #drop:focus-visible{outline:2px solid var(--news);outline-offset:2px}
-#home #drop{margin:auto 0 0;padding:16px;border:2px dashed #6d6a62;border-radius:0;color:#b5b1a6;font-size:14px;background:none;margin-top:28px}
+#home .cnote{color:#b5b1a6;font-size:14.5px;margin:8px 0 0}
+#home #drop:focus-visible{outline:2px solid var(--news);outline-offset:2px}
+#home #drop{flex:1;flex-direction:column;justify-content:center;text-align:center;gap:12px;min-height:170px;padding:22px 18px;border:2px dashed #6d6a62;border-radius:0;color:#b5b1a6;font-size:14px;background:none;margin-top:28px}
 #home #drop b{color:var(--news)}
 #home #drop svg{width:26px;color:var(--news)}
 #home #drop:hover,#home #drop.over{border-color:var(--news);background:#ffffff0d}
 @media (max-width:980px){
   #home .cband{grid-template-columns:minmax(0,1fr);padding:24px 22px 18px}#home .csearch{justify-self:stretch;min-width:0}
   #home h1{font-size:64px}
-  #home .hall{grid-template-columns:1fr}#home .cat{padding:12px 22px 28px}
+  #home .hall{grid-template-columns:1fr}#home .cat{padding:12px 22px 28px}#home #drop{flex:none;min-height:0;padding:18px 16px}
 }
 @media (max-width:640px){
   #home h1{font-size:50px}#home .sub{font-size:15px}
@@ -878,12 +870,12 @@ body[data-motion=ninguna] .spinic{animation:none}
   <div class="hall">
     <div class="cat">
       <div id="resWrap" class="hidden"><h2 class="csec"><b>R</b>Resultados<em class="busy">buscando…</em><span>pulsa una para sacar sus acordes; <i class="hovsi">deja el ratón encima para escuchar 30 segundos</i><i class="hovno">el botón negro de la portada te deja escuchar 30 segundos</i></span></h2><div id="results" class="cells"></div></div>
-      <div class="setlist"><h2 class="csec"><b>S</b>Setlist<span>las últimas que has tocado; las rodeadas a boli son tus guardadas</span></h2><div id="recentWrap" class="hidden"><div id="recent" class="cells"></div></div><p class="empty">Aquí irán apareciendo las canciones que toques, cada una con su código, para volver a ellas con un clic.</p></div>
+      <div class="setlist"><h2 class="csec"><b>S</b>Setlist<span>las últimas que has tocado</span></h2><div id="recentWrap" class="hidden"><div id="recent" class="cells"></div></div><p class="empty">Aquí irán apareciendo las canciones que toques, cada una con su código, para volver a ellas con un clic.</p></div>
+      <div class="setlist favsec"><h2 class="csec"><b>G</b>Guardadas<span id="homeFavNote"></span></h2><div id="favWrap" class="hidden"><div id="homeFavs" class="cells"></div></div><p class="empty">Aún no tienes ninguna. Dentro de una canción, pulsa el corazón junto al título (o la tecla F) y aparecerá aquí, con su código G.</p></div>
     </div>
-    <aside class="cside" aria-labelledby="cFavT">
-      <h2 id="cFavT">Guardadas</h2>
-      <p class="cnote" id="homeFavNote"></p>
-      <div id="homeFavs"></div>
+    <aside class="cside" aria-labelledby="cFileT">
+      <h2 id="cFileT">Tu archivo</h2>
+      <p class="cnote">Una canción que ya tengas en el ordenador.</p>
       <div id="drop" role="button" tabindex="0">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <div><b>¿Tienes la canción en el ordenador?</b><br>Arrástrala aquí o haz clic para elegirla (MP3, WAV, M4A…)</div>
@@ -2333,7 +2325,6 @@ $('#linkClr').onclick=clearSearch;
 $('#link').addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#link').value){ e.preventDefault(); e.stopPropagation(); clearSearch(); } });
 const getRecent=()=>{try{return JSON.parse(localStorage.getItem('acordes:recent')||'[]');}catch(e){return [];}};
 const ICON_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const BIRO='<svg class="biro" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M54 3C82 4 98 24 97 51C96 80 74 98 46 97C19 96 2 76 3 48C4 22 24 5 51 4C64 4 73 9 79 14"/></svg>';
 /* el título sin coletillas de YouTube: (Official Video), (Audio), [Lyrics]… */
 const cleanT=t=>t.replace(/\s*[(\[][^)\]]*\b(official|oficial|audio|video|v[ií]deo|lyrics?|letra|visuali[sz]er|hd|4k|remaster(ed)?)\b[^)\]]*[)\]]/gi,'').trim()||t;
 const splitName=n=>{ const i=(n||'').indexOf(' - '); return i>0?[cleanT(n.slice(i+3)),n.slice(0,i)]:[cleanT(n||'Canción'),'']; };
@@ -2344,7 +2335,7 @@ function padCells(box){ box.querySelectorAll(':scope>.pad').forEach(x=>x.remove(
 function renderRecent(){ const rc=getRecent(), favs=typeof getFavs==='function'?getFavs():[]; $('#recentWrap').classList.toggle('hidden',!rc.length);
   if(typeof pvStopIn==='function') pvStopIn($('#recent'));
   $('#recent').innerHTML=rc.map((it,i)=>{ const [t,a]=splitName(it.name), fav=favs.some(f=>f.id===it.id);
-    return `<div class="res${it.square?'':' yt'}${i===0?' last':''}" data-k="${i}" role="button" tabindex="0" aria-label="${esc(it.name)}${fav?', guardada':''}"><div class="cov"><img src="${esc(it.cover)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${it.id?pvBtn(t):''}</div>${i===0?'<span class="tag">La última</span>':''}<div class="tx"><div class="t1">${esc(t)}</div><div class="t2">${esc(a)}</div></div><button class="x" title="Quitar del setlist" aria-label="Quitar ${esc(t)} del setlist" data-x="${i}">${ICON_X}</button>${fav?BIRO:''}</div>`; }).join('');
+    return `<div class="res${it.square?'':' yt'}${i===0?' last':''}" data-k="${i}" role="button" tabindex="0" aria-label="${esc(it.name)}${fav?', guardada':''}"><div class="cov"><img src="${esc(it.cover)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${it.id?pvBtn(t):''}</div>${i===0?'<span class="tag">La última</span>':''}<div class="tx"><div class="t1">${esc(t)}</div><div class="t2">${esc(a)}</div></div><button class="x" title="Quitar del setlist" aria-label="Quitar ${esc(t)} del setlist" data-x="${i}">${ICON_X}</button></div>`; }).join('');
   padCells($('#recent'));
   [...$('#recent').querySelectorAll('.res')].forEach((c,i)=>{ if(rc[i]&&rc[i].id) c._pv={id:rc[i].id}; });
   $('#recent').onclick=e=>{ const pb=e.target.closest('.pvb'); if(pb){ const c=pb.closest('.res'); clearTimeout(pvHT); PV.el===c?pvStop():pvStart(c,c._pv); return; }
@@ -2420,7 +2411,7 @@ async function pvStart(el,it,hov){ pvStop(true); PV.el=el; PV.hov=!!hov; const m
    Solo con ratón (en táctil no hay "encima") y si no se ha quitado en Configuración. */
 const PV_FINE=matchMedia('(hover: hover) and (pointer: fine)');
 let pvHT=0, pvIT=0, pvHC=null;
-['#results','#recent'].forEach(sel=>{ const box=$(sel);
+['#results','#recent','#homeFavs'].forEach(sel=>{ const box=$(sel);
   box.addEventListener('mouseover',e=>{ const c=e.target.closest('.res'); if(!c||c===pvHC) return; pvHC=c; clearTimeout(pvHT); clearTimeout(pvIT);
     if(!c._pv||!PV_FINE.matches||UI.hov==='no'||PV.el===c) return;
     pvIT=setTimeout(()=>{ if(pvHC===c&&c.isConnected) pvPrep(c._pv).catch(()=>{}); },120);
@@ -2431,8 +2422,8 @@ let pvHT=0, pvIT=0, pvHC=null;
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) pvStop(true); });
 $('#results').addEventListener('keydown',e=>{ if(e.key==='Escape'&&PV.el){ e.stopPropagation(); pvStop(); return; }
   if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('res')){ e.preventDefault(); e.target.click(); } });
-$('#recent').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('res')){ e.preventDefault(); e.target.click(); } });
-let padT=0; addEventListener('resize',()=>{ clearTimeout(padT); padT=setTimeout(()=>{ padCells($('#recent')); padCells($('#results')); },120); });
+['#recent','#homeFavs'].forEach(sel=>$(sel).addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('res')){ e.preventDefault(); e.target.click(); } }));
+let padT=0; addEventListener('resize',()=>{ clearTimeout(padT); padT=setTimeout(()=>{ padCells($('#recent')); padCells($('#results')); padCells($('#homeFavs')); },120); });
 function addRecent(it){ const rc=getRecent().filter(x=>x.id!==it.id); rc.unshift(it); try{localStorage.setItem('acordes:recent',JSON.stringify(rc.slice(0,12)));}catch(e){} }
 async function analyzeRemote(params,name,cover,square){
   $('#err').textContent=''; show('loading'); $('#lname').textContent=name;
@@ -2691,13 +2682,18 @@ function afterDrawer(fn){ const m=motionLevel(); setTimeout(fn,m==='todas'?300:m
 function pickFromDrawer(it){ if(!it) return; closeDrawer(); closePop(); audio.pause(); afterDrawer(()=>analyzeRemote({id:it.id},it.name,it.cover,it.square)); }
 showFav();
 
-/* portada: las guardadas en la columna negra, con su código G-01, G-02… */
-function renderHomeFavs(){ const f=getFavs(), box=$('#homeFavs');
-  $('#homeFavNote').textContent=f.length?(f.length===1?'1 canción guardada. ':f.length+' canciones guardadas. ')+'En el setlist van rodeadas a boli.':'Aún no tienes ninguna. Dentro de una canción, pulsa el corazón junto al título (o la tecla F).';
-  box.innerHTML=f.map((it,i)=>{ const [t,a]=splitName(it.name); return `<div class="frow"><button class="fgo" data-k="${i}"><em>G-${String(i+1).padStart(2,'0')}</em><b>${esc(t)}</b><small>${esc(a)}</small></button><button class="fx" data-x="${i}" title="Quitar de tus guardadas" aria-label="Quitar ${esc(t)} de tus guardadas">${ICON_X}</button></div>`; }).join(''); }
-$('#homeFavs').onclick=e=>{ const f=getFavs(), x=e.target.closest('[data-x]');
+/* portada: las guardadas en su propia sección, la G, con su código G-01, G-02… */
+function renderHomeFavs(){ const f=getFavs(), box=$('#homeFavs'); $('#favWrap').classList.toggle('hidden',!f.length);
+  $('#homeFavNote').textContent=f.length?(f.length===1?'1 canción, siempre a mano':f.length+' canciones, siempre a mano'):'';
+  if(typeof pvStopIn==='function') pvStopIn(box);
+  box.innerHTML=f.map((it,i)=>{ const [t,a]=splitName(it.name);
+    return `<div class="res${it.square?'':' yt'}" data-k="${i}" role="button" tabindex="0" aria-label="${esc(it.name)}"><div class="cov"><img src="${esc(it.cover)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">${it.id?pvBtn(t):''}</div><div class="tx"><div class="t1">${esc(t)}</div><div class="t2">${esc(a)}</div></div><button class="x" title="Quitar de tus guardadas" aria-label="Quitar ${esc(t)} de tus guardadas" data-x="${i}">${ICON_X}</button></div>`; }).join('');
+  padCells(box);
+  [...box.querySelectorAll('.res')].forEach((c,i)=>{ if(f[i]&&f[i].id) c._pv={id:f[i].id}; }); }
+$('#homeFavs').onclick=e=>{ const pb=e.target.closest('.pvb'); if(pb){ const c=pb.closest('.res'); clearTimeout(pvHT); PV.el===c?pvStop():pvStart(c,c._pv); return; }
+  const f=getFavs(), x=e.target.closest('[data-x]');
   if(x){ f.splice(+x.dataset.x,1); setFavs(f); toast('Quitada de tus guardadas'); return; }
-  const g=e.target.closest('.fgo'); if(!g||!hasServer) return; const it=f[+g.dataset.k]; if(it) analyzeRemote({id:it.id},it.name,it.cover,it.square); };
+  const c=e.target.closest('.res'); if(!c||!hasServer) return; const it=f[+c.dataset.k]; if(it) analyzeRemote({id:it.id},it.name,it.cover,it.square); };
 $('#drop').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('#file').click(); } });
 renderHomeFavs(); renderRecent(); document.body.classList.toggle('onhome',!$('#home').classList.contains('hidden'));
 
