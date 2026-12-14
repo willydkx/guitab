@@ -21,7 +21,7 @@ Windows puede avisar de que el programa no es conocido, porque no está firmado:
 
 ### Android
 
-La última versión para Android es la 1.3.1, la misma que la de Windows: `guitab-android.apk` está en [su release](../../releases/tag/v1.3.1). Ábrelo en el móvil y acepta instalar apps de fuera de Google Play. Hace lo mismo que el programa de Windows, y además puedes compartir una canción desde YouTube, YouTube Music o Spotify con «Compartir > guitab», o abrir con guitab un audio que tengas en el móvil. No está en Google Play porque baja el audio de YouTube.
+La última versión para Android es la 1.3.2, la misma que la de Windows: `guitab-android.apk` está en [su release](../../releases/tag/v1.3.2). Ábrelo en el móvil y acepta instalar apps de fuera de Google Play. Hace lo mismo que el programa de Windows, y además puedes compartir una canción desde YouTube, YouTube Music o Spotify con «Compartir > guitab», o abrir con guitab un audio que tengas en el móvil. No está en Google Play porque baja el audio de YouTube.
 
 ## Ejecutarlo desde el código
 
