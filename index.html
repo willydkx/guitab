@@ -107,27 +107,27 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 
 /* ---------- canción ---------- */
 #app{display:grid;grid-template-rows:auto auto 1fr;height:calc(100vh - 64px)}
-.stage{padding:14px 24px 22px;border-bottom:1px solid var(--rule)}
-.songhead{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.stage{padding:16px 24px 24px;border-bottom:1px solid var(--rule)}
+.songhead{display:flex;align-items:center;gap:16px;margin-bottom:16px}
 .songhead img{width:44px;height:44px;border-radius:3px;object-fit:cover}
 #title{font-size:20px;font-weight:650;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow{display:flex;align-items:center;gap:6px;min-width:0}
-#favBtn{flex:none;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;color:var(--muted)}
+.trow{display:flex;align-items:center;gap:8px;min-width:0;min-height:32px}
+#favBtn{flex:none;width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;color:var(--muted)}
 #favBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;transition:fill .15s ease}
 #favBtn[aria-pressed=true]{color:var(--red)}#favBtn[aria-pressed=true] svg{fill:currentColor}
 @media (hover:hover) and (pointer:fine){#favBtn:hover{background:var(--floor3);color:var(--text)}#favBtn[aria-pressed=true]:hover{color:var(--red)}}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .chip{border:1px solid var(--rule);border-radius:4px;padding:1px 9px;color:var(--muted);font-size:13px}
 .chip b{color:var(--text);font-weight:600}
 .chip.capchip{border-color:color-mix(in srgb,var(--hl) 38%,var(--floor));color:var(--hl)}
 .viewseg{margin-left:auto;flex:none}
-.stage-main{display:grid;grid-template-columns:minmax(380px,32%) 1fr;gap:34px;align-items:center}
+.stage-main{display:grid;grid-template-columns:minmax(380px,32%) 1fr;gap:32px;align-items:center}
 /* la hoja del acorde que suena */
-.nowsheet{padding:30px 30px 20px;transform:rotate(-1.2deg)}
+.nowsheet{padding:28px 32px 20px;transform:rotate(-1.2deg)}
 .nowrow{position:relative;display:flex;align-items:flex-start;gap:18px;justify-content:space-between}
 #curName{font:156px/.92 var(--marker);margin:6px 0 10px;white-space:nowrap}
 .q{font-family:var(--ui);font-weight:800;font-size:.62em;letter-spacing:-.01em;margin-left:.04em}
-.beatdots{display:flex;gap:10px}
+.beatdots{display:flex;gap:8px}
 .beatdots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);opacity:.35}
 .beatdots i.one{opacity:.6}
 .beatdots i.on{background:var(--ink);opacity:1}
@@ -152,7 +152,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .dot{transform-box:fill-box;transform-origin:center;animation:dotin .14s var(--ease-out)}
 @keyframes dotin{from{transform:scale(.9);opacity:0}}
 /* reproductor */
-.transport{display:flex;align-items:center;gap:18px;padding:12px 24px;border-bottom:1px solid var(--rule);background:var(--floor2)}
+.transport{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--rule);background:var(--floor2)}
 #play{width:52px;height:52px;border-radius:50%;padding:0;background:var(--hl);border:0;color:var(--ink);flex:none;display:flex;align-items:center;justify-content:center;transition:background-color .15s ease,transform .1s ease}
 @media (hover:hover) and (pointer:fine){#play:hover{background:color-mix(in srgb,var(--hl) 78%,#fff)}}
 #play:active{transform:scale(.96)}
@@ -167,21 +167,21 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .vol button{border:0;background:none;padding:4px;color:var(--text);display:flex}
 .vol button svg{width:22px;height:22px}
 .vol input{width:96px;accent-color:var(--hl)}
-.speed{display:flex;gap:4px;flex:none}
+.speed{flex:none}
 .speed button{padding:4px 10px;font-size:13px}
 /* parte de abajo */
 .lower{display:grid;grid-template-columns:1fr 320px;min-height:0}
 .sheetcol{overflow:auto;padding:20px 24px 40px}
-.side{overflow:auto;padding:20px 22px 40px;border-left:1px solid var(--rule)}
-.colhead{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.side{overflow:auto;padding:20px 24px 40px;border-left:1px solid var(--rule)}
+.colhead{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .colhead h2,.colhead h3{font:28px/1 var(--marker);margin:0;font-weight:400;color:var(--paper)}
 .side .colhead h2{font:600 16px/1.2 var(--ui);color:var(--text)}
 .colhead .sp{flex:1}
 .colhead button{font-size:13px;padding:5px 11px}
 /* el cancionero: un folio con los compases */
-#sheet{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);color:var(--ink);padding:14px 16px 18px;border-left:0;box-shadow:0 14px 30px -10px #000c}
+#sheet{display:grid;grid-template-columns:repeat(4,1fr);background:var(--paper);color:var(--ink);padding:16px;border-left:0;box-shadow:0 14px 30px -10px #000c}
 .bar{display:grid;grid-template-columns:repeat(var(--u,8),1fr);position:relative;min-height:66px;border-right:2px solid #151412bb;border-bottom:1px solid #15141220}
-.bar .bn{position:absolute;top:4px;left:6px;font-size:10.5px;color:var(--pencil)}
+.bar .bn{position:absolute;top:4px;left:6px;font-size:12px;line-height:1;color:var(--ink2)}
 .beat{position:relative;cursor:pointer;min-width:0}
 .beat.on::after{content:"";position:absolute;left:10px;bottom:9px;width:3px;height:14px;border-radius:2px;background:#15141255;transform:skewX(-22deg)}
 .beat .cn{position:absolute;left:6px;bottom:28px;z-index:1;font:23px/1 var(--marker);white-space:nowrap;pointer-events:none}
@@ -266,7 +266,7 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .step span.wide{min-width:62px}
 .sug{width:100%;margin-top:8px;font-size:13px;color:var(--hl);background:none;border:1px dashed color-mix(in srgb,var(--hl) 38%,var(--floor));padding:7px}
 input[type=range].sens{accent-color:var(--hl);width:110px}
-#used{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+#used{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
 #used.piano{grid-template-columns:repeat(2,1fr)}
 .uc{background:var(--paper);color:var(--ink);border-radius:2px;padding:6px 4px 3px;text-align:center;box-shadow:0 6px 14px -6px #000c;border-bottom:4px solid transparent}
 .uc.now{border-bottom-color:var(--hl)}
@@ -376,13 +376,13 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   .transport{order:3;flex:none;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;row-gap:2px;padding:10px 14px 12px;border-top:1px solid var(--rule);border-bottom:0}
   #play{grid-row:1/3;width:58px;height:58px;align-self:center}
   #play svg{width:22px;height:22px}
-  .tlwrap{grid-column:2;grid-row:1/3}
+  .tlwrap{grid-column:2;grid-row:1/3;align-self:start}
   #timeline{height:34px}
   .times{justify-content:flex-start;gap:5px;margin-top:8px;font-size:13px}
   .times #tdur::before{content:"/ "}
   .vol{display:none}
-  .speed{grid-column:2;grid-row:2;justify-self:end;align-self:end;gap:3px}
-  .speed button{padding:6px 9px;font-size:13px}
+  .speed{grid-column:2;grid-row:2;justify-self:end;align-self:end;margin-top:40px;padding:0}   /* 40 = la línea de tiempo (34) + 6: así no la pisa */
+  .speed button{padding:8px 10px;font-size:13px}
 
   #pop{width:auto;left:10px!important;right:10px;top:auto!important;bottom:14px;padding:16px}
   #pop .roots button,#pop .qs button,#pop .acts button{padding:10px 0;min-height:42px}
@@ -700,14 +700,14 @@ header :focus-visible{outline-color:var(--floor)}
 @media (hover:hover) and (pointer:fine){#favBtn:hover{background:var(--floor2);color:var(--ink)}}
 #favBtn[aria-pressed=true]{color:var(--biro)}
 @media (hover:hover) and (pointer:fine){#favBtn[aria-pressed=true]:hover{color:var(--biro)}}
-.chip{border:1.5px solid var(--ink);border-radius:0;color:var(--ink2);font-size:13.5px;padding:3px 9px}
-.chip.srcchip{padding:3px 9px}
+.chip{border:1.5px solid var(--ink);border-radius:0;color:var(--ink2);font-size:13.5px;padding:4px 8px}
+.chip.srcchip{padding:4px 8px}
 .chip b{color:var(--ink);font-weight:700}
 .chip.capchip{background:var(--hl);border-color:var(--ink);color:var(--ink)}
 .chip.srcchip{border-radius:0;color:var(--ink2)}.chip.srcchip.ok{color:var(--ink);border-color:var(--ink)}
 .chip.srcchip.ok::before{background:#2f8a3a}
 @media (hover:hover) and (pointer:fine){.chip.srcchip:hover{background:var(--floor2)}}
-#curName{font-size:132px;letter-spacing:-.04em;margin:10px 0 12px}
+#curName{font-size:132px;letter-spacing:-.04em;margin:8px 0 12px}
 .q{font:700 .6em var(--ui);letter-spacing:0}
 .beatdots i{border-radius:0;border-width:2.5px}
 .nextrow{border-top:2px solid var(--ink)}
@@ -731,7 +731,10 @@ body[data-size=grande] #nxtName{font-size:48px}body[data-size=enorme] #nxtName{f
 /* la parte de abajo */
 .side{border-left:3px solid var(--ink);background:var(--paper)}
 .colhead h2,.colhead h3{font:24px/1 var(--marker);text-transform:uppercase;letter-spacing:-.015em;color:var(--ink)}
-.side .colhead h2{font:22px/1 var(--marker);text-transform:uppercase;color:var(--ink)}
+.side .colhead h2{font:16px/1.2 var(--marker);letter-spacing:0;color:var(--ink)}
+.side .setrow{padding:8px 0}
+/* el texto del botón acaba en el mismo borde que los controles de abajo */
+#moreSet{padding:4px 8px;margin-right:-8px}
 #sheet,#orig,.ugpaper{box-shadow:none;border:2px solid var(--ink)}
 .bar{border-right-color:var(--ink)}
 .beat .cn{font-size:19px;letter-spacing:-.02em}
@@ -745,7 +748,8 @@ body[data-size=grande] #nxtName{font-size:48px}body[data-size=enorme] #nxtName{f
 .seg button{border-radius:0}
 .seg button.on{background:var(--ink);color:var(--floor)}
 @media (hover:hover) and (pointer:fine){.seg button:not(.on):hover,.step button:hover{background:var(--floor2)}}
-.sug{color:var(--ink);background:color-mix(in srgb,var(--hl) 45%,transparent);border:1.5px dashed var(--ink);border-radius:0;font-weight:700}
+/* sin amarillo: el subrayador es solo para lo que suena */
+.sug{color:var(--ink);background:none;border:1.5px dashed var(--ink);border-radius:0;font-weight:700;margin:12px 0;padding:8px}
 .uc{box-shadow:none;border:1.5px solid var(--ink);border-bottom-width:5px;border-radius:0}
 .uc.now{border-bottom-color:var(--hl)}
 .uc .n{font-size:17px}
@@ -807,7 +811,9 @@ header.pre .menu,header.pre .songmenu,header.pre #logo .lg{opacity:0}
 kbd{border-radius:0;border-color:var(--ink);background:var(--paper)}
 @media (max-width:640px){
   html,body{font-size:15px}
-  #title{font-size:18px}
+  #title{font-size:18px}.trow{gap:6px}
+  #moreSet{padding:9px 12px;margin-right:-12px}
+  .side .setrow{padding:9px 0}
   #curName{font-size:clamp(76px,24vw,100px)}
   .tabmode-on #curName{font-size:clamp(62px,19vw,84px)}
   #nxtName{font-size:38px}
@@ -963,7 +969,7 @@ body[data-motion=ninguna] .spinic{animation:none}
     <div class="tlwrap"><div id="timeline"><div class="played" id="played"></div><div id="playhead"></div></div>
       <div class="times"><span id="tcur">0:00</span><span id="tdur">0:00</span></div></div>
     <div class="vol"><button id="muteBtn" title="Silenciar"></button><input type="range" id="vol" min="0" max="1" step="0.01" title="Volumen"></div>
-    <div class="speed" id="speedSeg" title="Velocidad"><button data-v="0.5">0,5×</button><button data-v="0.75">0,75×</button><button data-v="1" class="on">1×</button></div>
+    <div class="speed seg" id="speedSeg" title="Velocidad"><button data-v="0.5">0,5×</button><button data-v="0.75">0,75×</button><button data-v="1" class="on">1×</button></div>
   </div>
   <div class="lower">
     <div class="sheetcol" id="sheetcol">
@@ -982,7 +988,7 @@ body[data-motion=ninguna] .spinic{animation:none}
       <div class="setrow"><span class="k">Acordes</span><div class="seg" id="sevSeg"><button data-v="0">Sencillos</button><button data-v="1">Con 7ª</button></div></div>
       <div class="setrow"><span class="k">Cambios</span><span class="hint">menos</span><input type="range" class="sens" id="sens" min="1" max="5" step="1"><span class="hint">más</span></div>
       <div class="setrow"><span class="k">Compás</span><div class="seg" id="bpbSeg"><button data-v="4">4/4</button><button data-v="3">3/4</button></div></div>
-                  <div class="colhead" style="margin-top:22px"><h2>Acordes de la canción</h2></div>
+                  <div class="colhead" style="margin-top:24px"><h2>Acordes de la canción</h2></div>
       <div id="used"></div>
     </aside>
   </div>
@@ -1530,8 +1536,6 @@ function neckSVG(cur,next,capo){
   <defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2416"/><stop offset=".5" stop-color="#4a2c1a"/><stop offset="1" stop-color="#2e1a10"/></linearGradient>
   <linearGradient id="fretg" x1="0" x2="1"><stop offset="0" stop-color="#8d8d8d"/><stop offset=".5" stop-color="#f2f2f2"/><stop offset="1" stop-color="#9a9a9a"/></linearGradient>
   <radialGradient id="pearl" cx=".35" cy=".35"><stop offset="0" stop-color="#fffdf6"/><stop offset=".6" stop-color="#d9d2c3"/><stop offset="1" stop-color="#a99f8c"/></radialGradient>
-  <radialGradient id="fing" cx=".35" cy=".3"><stop offset="0" style="stop-color:color-mix(in srgb,var(--hl) 55%,#fff)"/><stop offset=".55" style="stop-color:var(--hl)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--hl) 82%,#000)"/></radialGradient>
-  <radialGradient id="froot" cx=".35" cy=".3"><stop offset="0" stop-color="#ff9a8a"/><stop offset=".55" stop-color="#e0402e"/><stop offset="1" stop-color="#a82818"/></radialGradient>
   <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000" flood-opacity=".55"/></filter></defs>
   <rect x="${NECK.x0}" y="${yTop}" width="${X1-NECK.x0+10}" height="${yBot-yTop}" fill="url(#wood)"/>`;
   for(let k=0;k<14;k++){ const y=yTop+6+((k*37)%((yBot-yTop)-12)), o=(0.05+((k*13)%7)/100).toFixed(2);
@@ -1558,11 +1562,11 @@ function neckSVG(cur,next,capo){
   // acorde actual
   if(vc){
     if(vc.barre>0){ const x=mid(abs(vc.barre)), y1=strY(5)-13, y2=strY(vc.from)+13;
-      s+=`<rect class="dot" x="${x-12}" y="${y1}" width="24" height="${y2-y1}" rx="12" fill="url(#fing)" filter="url(#sh)"/>`; }
+      s+=`<rect class="dot" x="${x-12}" y="${y1}" width="24" height="${y2-y1}" rx="12" style="fill:var(--hl)" stroke="#151515" stroke-width="2"/>`; }
     vc.fr.forEach((f,i)=>{ const y=strY(i), isRoot=f>=0&&mod(OPEN_PC[i]+f)===cur.r;
       if(f<0) s+=`<text x="${NECK.x0-24}" y="${y+5}" fill="#c98a6a" font-size="16" font-weight="700" text-anchor="middle" font-family="Segoe UI">×</text>`;
       else if(f===0) s+=`<circle cx="${NECK.x0-24}" cy="${y}" r="7" fill="none" stroke="${isRoot?'#d22a16':'#151515'}" stroke-width="2.2"/>`;
-      if(f>0&&!(vc.barre>0&&f===vc.barre&&i>=vc.from&&!isRoot)) s+=`<circle class="dot" cx="${mid(abs(f))}" cy="${y}" r="13" fill="url(#${isRoot?'froot':'fing'})" filter="url(#sh)"/>`;
+      if(f>0&&!(vc.barre>0&&f===vc.barre&&i>=vc.from&&!isRoot)) s+=`<circle class="dot" cx="${mid(abs(f))}" cy="${y}" r="13" style="fill:var(--${isRoot?'red':'hl'})" stroke="#151515" stroke-width="2"/>`;
       if(f>0&&isRoot) s+=`<text x="${mid(abs(f))}" y="${y+4.5}" fill="#fff" font-size="12" font-weight="800" text-anchor="middle" font-family="Segoe UI" class="dot">${esc(noteName(cur.r))}</text>`;
     });
   } else s+=`<text x="${W/2+20}" y="112" fill="#a8978a" font-size="20" text-anchor="middle" font-family="Georgia" font-style="italic">sin acordes: solo voz o percusión</text>`;

@@ -130,3 +130,12 @@ At his request ("actualiza toda la interfaz"), the newsprint catalogue now cover
   - The fretboard is built from stacked layers: a static background SVG that is reused across chords, one strip SVG per string, and the fingers on top.
   - String vibration runs with WAAPI on each strip, so it is composited: no `getBBox` and no CSS animation on SVG children.
   - Measured in Chrome, paused: 351 → 19 ms/s of main-thread work. Playing: 505 → 127 ms/s, and layouts dropped from 151/s to 24/s.
+
+## Song screen polish (15 Dec 2026)
+
+- **Spacing:** 4px steps (16 / 24 / 32) on the stage, the transport and the side column.
+- **Side column:** headings at 16px Archivo Black, the same step as the Configuración sections, so "Esta canción" shares its line with the Configuración button and "Acordes de la canción" fits on one.
+- **Capo suggestion:** dashed ink outline with no fill. Yellow stays for what is sounding.
+- **Fretboard fingers:** flat `--hl` (root in `--red`) with a 2px ink outline. No gradients, no shadows.
+- **Speed:** one joined `.seg`, like every other selector. On phone it sits fully below the timeline.
+- **Bar numbers:** 12px in `--ink2`.
