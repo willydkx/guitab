@@ -137,8 +137,8 @@ h2.sec{font:30px/1 var(--marker);margin:40px 0 14px;font-weight:400;color:var(--
 .pdia{display:none;width:104px;flex:none}
 .pdia.small{width:74px;margin-left:auto}
 .pdia svg{width:100%;height:auto;display:block}
-.tabmode-on .pdia{display:block}
-.tabmode-on #curName{font-size:118px}
+.dia-on .pdia{display:block}
+.dia-on #curName{font-size:118px}
 #neck{min-width:0}
 #neck svg{width:100%;height:auto;display:block;max-height:270px}
 .tabmode-on #neck{background:var(--paper);padding:6px 10px 0;box-shadow:0 14px 30px -8px #000c;transform:rotate(.4deg)}
@@ -349,7 +349,7 @@ input[type=range].sens{accent-color:var(--hl);width:110px}
   .nextrow{grid-area:next;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:4px;margin:0;padding:0 0 0 14px;border-top:0;border-left:2px solid #15141218;min-width:84px}
   #nxtName{font-size:44px;white-space:nowrap}
   #nxtIn{font-size:12.5px;line-height:1.2;max-width:12ch}
-  .tabmode-on #curName{font-size:clamp(70px,21vw,92px)}
+  .dia-on #curName{font-size:clamp(70px,21vw,92px)}
   .pdia{width:78px}.pdia.small{width:62px;margin:6px 0 0}
   #neck svg{max-height:165px}
   .tabmode-on #neck{padding:4px 6px 0}
@@ -402,8 +402,8 @@ header{background:var(--floor)}
 .hero>*{min-width:0}
 body[data-hl=verde]{--hl:#8be36f}body[data-hl=rosa]{--hl:#ff86bd}body[data-hl=naranja]{--hl:#ffa23f}body[data-hl=azul]{--hl:#6ccbff}
 /* tamaño del acorde */
-body[data-size=grande] #curName{font-size:186px}body[data-size=grande].tabmode-on #curName,body[data-size=grande] .tabmode-on #curName{font-size:140px}
-body[data-size=enorme] #curName{font-size:218px}body[data-size=enorme] .tabmode-on #curName{font-size:162px}
+body[data-size=grande] #curName{font-size:186px}body[data-size=grande].dia-on #curName,body[data-size=grande] .dia-on #curName{font-size:140px}
+body[data-size=enorme] #curName{font-size:218px}body[data-size=enorme] .dia-on #curName{font-size:162px}
 body[data-size=grande] #nxtName{font-size:54px}body[data-size=enorme] #nxtName{font-size:62px}
 body[data-size=enorme] .stage-main{grid-template-columns:minmax(420px,38%) 1fr}
 /* botones: se hunden un poco al pulsar */
@@ -713,10 +713,10 @@ header :focus-visible{outline-color:var(--floor)}
 .nextrow{border-top:2px solid var(--ink)}
 #nxtName{font-size:40px;letter-spacing:-.03em}
 #countIn{font-size:150px}
-.tabmode-on #curName{font-size:100px}
+.dia-on #curName{font-size:100px}
 .tabmode-on #neck{box-shadow:none;border:2px solid var(--ink);transform:none}
 body[data-size=grande] #curName{font-size:160px}body[data-size=enorme] #curName{font-size:188px}
-body[data-size=grande] .tabmode-on #curName{font-size:120px}body[data-size=enorme] .tabmode-on #curName{font-size:140px}
+body[data-size=grande] .dia-on #curName{font-size:120px}body[data-size=enorme] .dia-on #curName{font-size:140px}
 body[data-size=grande] #nxtName{font-size:48px}body[data-size=enorme] #nxtName{font-size:56px}
 /* reproductor: una franja de papel con raya arriba y abajo */
 .transport{background:var(--paper);border-bottom:3px solid var(--ink)}
@@ -815,7 +815,7 @@ kbd{border-radius:0;border-color:var(--ink);background:var(--paper)}
   #moreSet{padding:9px 12px;margin-right:-12px}
   .side .setrow{padding:9px 0}
   #curName{font-size:clamp(76px,24vw,100px)}
-  .tabmode-on #curName{font-size:clamp(62px,19vw,84px)}
+  .dia-on #curName{font-size:clamp(62px,19vw,84px)}
   #nxtName{font-size:38px}
   .nextrow{border-top:0;border-left:2px solid var(--ink)}
   .transport{border-top:3px solid var(--ink);border-bottom:0}
@@ -871,6 +871,23 @@ body[data-motion=ninguna] .spinic{animation:none}
 #neck .str.rung line.s{stroke:color-mix(in srgb,var(--hl) 30%,#fff)}
 #neck .nfg{will-change:auto}
 @media (max-width:640px){#neck .nstack{max-width:calc(165px * var(--ar,4))}}
+/* con la hoja de internet arriba no hay mástil: el dibujo del acorde va en la hoja de Ahora, más grande que en Tablatura */
+.ug-on .nowrow{align-items:center}
+.ug-on #curDia{width:136px}
+.ug-on #nxtDia{width:72px}
+@media (min-width:2000px),(min-width:641px) and (max-width:980px){
+  /* pantalla grande y tableta de pie: Luego pasa a su columna, como en el móvil, y los dibujos se leen a un metro */
+  .ug-on .nowsheet{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lbl next" "now next" "dots next";column-gap:28px}
+  .ug-on .nowsheet>.lbl{grid-area:lbl}.ug-on .nowrow{grid-area:now;min-width:0}.ug-on .beatdots{grid-area:dots}
+  .ug-on .nextrow{grid-area:next;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:8px;margin:0;padding:0 0 0 28px;border-top:0;border-left:2px solid var(--ink);min-width:150px}
+  .ug-on #curDia{width:204px}
+  .ug-on #nxtDia{width:120px;margin:8px 0 0}
+}
+@media (max-width:640px){
+  .ug-on #curDia{width:96px}
+  .ug-on #nxtDia{width:70px}
+  .ugpaper.sheetmode{height:clamp(170px,100dvh - 544px,300px)}
+}
 /* búsqueda en vivo: los resultados viejos se atenúan mientras llegan los nuevos */
 #home #results{transition:opacity .15s ease}
 #home #resWrap.stale #results{opacity:.45}
@@ -1634,10 +1651,10 @@ function asciiTab(){
 /* ---------- diagramas en papel ---------- */
 function paperGuitar(c){
   const v=voicing(c.r,c.q), fr=v.fr, mx=Math.max(...fr), start=mx<=4?1:(v.barre||Math.min(...fr.filter(f=>f>0))), X=i=>16+i*13, top=24, sp=17, ink='#2b2019';
-  let s=`<svg viewBox="0 0 98 ${top+sp*5+8}" xmlns="http://www.w3.org/2000/svg">`;
+  let s=`<svg viewBox="0 0 104 ${top+sp*5+8}" xmlns="http://www.w3.org/2000/svg">`;
   for(let i=0;i<6;i++) s+=`<line x1="${X(i)}" y1="${top}" x2="${X(i)}" y2="${top+sp*5}" stroke="${ink}" stroke-width="${1.4-i*0.12}"/>`;
   for(let j=0;j<=5;j++) s+=`<line x1="${X(0)}" y1="${top+j*sp}" x2="${X(5)}" y2="${top+j*sp}" stroke="${ink}" stroke-width="${j===0&&start===1?4:1}"/>`;
-  if(start>1) s+=`<text x="${X(5)+6}" y="${top+sp*0.68}" fill="${ink}" font-size="10" font-family="Georgia" font-style="italic">${start}</text>`;
+  if(start>1) s+=`<text x="${X(5)+8}" y="${top+sp*0.5+5}" fill="${ink}" font-size="14" font-weight="700" style="font-family:var(--ui)">${start}</text>`;
   if(v.barre>0){ const y=top+(v.barre-start+0.5)*sp; s+=`<rect x="${X(v.from)-5.5}" y="${y-5.5}" width="${X(5)-X(v.from)+11}" height="11" rx="5.5" fill="${ink}"/>`; }
   fr.forEach((f,i)=>{ const root=f>=0&&mod(OPEN_PC[i]+f)===c.r;
     if(f<0) s+=`<text x="${X(i)}" y="${top-7}" fill="${ink}" font-size="11" text-anchor="middle">×</text>`;
@@ -1908,6 +1925,12 @@ function strum(big){ if(motionLevel()!=='todas') return;
   $$('#neck .strs .str').forEach(g=>{ const i=+g.dataset.s; if(g.querySelector('.s').getAttribute('opacity')!=='1') return;
     g.classList.add('rung'); if(g._a) g._a.cancel(); g._a=g.animate(big?KF_BIG:KF_STRUM,{duration:big?800:550,delay:i*22}); });
 }
+// el dibujo del acorde (guitarra o piano); sin acorde se queda el hueco, para que la hoja no cambie de alto
+function putDia(el,c){ el.innerHTML=(S.inst==='piano'?paperPiano:paperGuitar)(c||{r:0,q:'maj'}); el.style.visibility=c?'':'hidden'; }
+// un nombre largo (Sol#m) encoge lo justo para no pisar el dibujo
+function fitName(dia){ const e=$('#curName'); e.style.fontSize=''; if(!dia) return;
+  const row=e.parentNode, free=row.clientWidth-$('#curDia').offsetWidth-(parseFloat(getComputedStyle(row).columnGap)||0), w=e.offsetWidth;
+  if(free>0&&w>free) e.style.fontSize=Math.floor(parseFloat(getComputedStyle(e).fontSize)*free/w)+'px'; }
 function updateNow(i,beatOnly){
   const c=S.seq[i]; let j=i+1; while(j<S.seq.length&&sameC(S.seq[j],c)) j++;
   const nx=j<S.seq.length?S.seq[j]:undefined, left=Math.ceil((j-i)/2);
@@ -1926,8 +1949,9 @@ function updateNow(i,beatOnly){
   S.neckKey=key;
   if(S.curLbl!==lc){ swapName($('#curName'),labH(c),c?'':'#8b877d',S.curLbl!==undefined); S.curLbl=lc; }
   if(S.nxtLbl!==ln){ swapName($('#nxtName'),nx===undefined?'Fin':labH(nx),nx?'':'#8b877d',S.nxtLbl!==undefined); S.nxtLbl=ln; }
-  $('.stage').classList.toggle('tabmode-on',tabMode());
-  if(tabMode()){ const sc=shown(c), sn=nx?shown(nx):null; $('#curDia').innerHTML=sc?paperGuitar(sc):''; $('#curDia').style.visibility=sc?'':'hidden'; $('#nxtDia').innerHTML=sn?paperGuitar(sn):''; $('#nxtDia').style.visibility=sn?'':'hidden'; }
+  const ug=S.view==='ug', dia=tabMode()||ug, sg=$('.stage').classList; sg.toggle('tabmode-on',tabMode()); sg.toggle('ug-on',ug); sg.toggle('dia-on',dia);
+  if(dia){ putDia($('#curDia'),shown(c)); putDia($('#nxtDia'),nx?shown(nx):null); }
+  fitName(dia);
   if(!tabMode()) putNeck(S.inst==='piano'?pianoBig(shown(c),nx?shown(nx):null):neckSVG(shown(c),nx?shown(nx):null,capoEff()));
   $$('#used .uc').forEach(u=>u.classList.toggle('now',u.dataset.l===label(c)));
   return changed;
